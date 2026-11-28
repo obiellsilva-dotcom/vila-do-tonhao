@@ -281,7 +281,7 @@ input,select,textarea{font-size:16px!important}button{touch-action:manipulation}
 
 /* layout novo: topo numa linha, menu embaixo abrindo para cima */
 body.jogando #top{right:131px}body.jogando #top .row:first-child{flex-wrap:nowrap}
-#rankTop{padding:4px 8px;font-size:15px;line-height:1}#irBtn{font:600 12.5px Fredoka,sans-serif;color:#9fffb0;cursor:pointer;padding:5px 9px}#fomeP.ok,#sedeP.ok{display:none}
+#rankTop,#recTop{padding:4px 8px;font-size:15px;line-height:1}#recTop.pulsa{animation:recPulsa 1.1s ease-in-out infinite;box-shadow:0 0 0 2px #ffd23f}@keyframes recPulsa{50%{transform:scale(1.15)}}#irBtn{font:600 12.5px Fredoka,sans-serif;color:#9fffb0;cursor:pointer;padding:5px 9px}#fomeP.ok,#sedeP.ok{display:none}
 body.jogando #top .row:first-child{gap:4px}body.jogando #top .row:first-child .pill{padding:5px 6px;font-size:12px}body.jogando .lvl{gap:4px}body.jogando .lvl i{width:18px}body.jogando #rankTop{padding:4px 6px}body.jogando #top{right:127px}
 .irLista{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:46vh;overflow-y:auto}
 .irLista button{text-align:left;font-size:13.5px;padding:8px 9px}
@@ -324,7 +324,7 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
 <div id="top">
   <div class="row">
     <div class="brand">🍺 Vila do Tonhão</div>
-    <div class="pill lvl hidden" id="lvl"><span id="lvlTxt">⭐ Nv 1</span><i><b id="lvlBar"></b></i></div><div class="pill money hidden" id="money">💰 R$ 0</div><div class="pill clock" id="clock">--:--</div><button id="rankTop" class="btn ghost hidden" aria-label="ranking">🏆</button>
+    <div class="pill lvl hidden" id="lvl"><span id="lvlTxt">⭐ Nv 1</span><i><b id="lvlBar"></b></i></div><div class="pill money hidden" id="money">💰 R$ 0</div><div class="pill clock" id="clock">--:--</div><button id="rankTop" class="btn ghost hidden" aria-label="ranking">🏆</button><button id="recTop" class="btn ghost hidden" aria-label="recompensa diária">🎁</button>
   </div>
   <div class="row"><button id="irBtn" class="pill hidden" aria-label="pessoas online">🟢 1 online</button><div class="pill hidden" id="peixeP">🐟 0</div><div class="pill hidden" id="fomeP">🍗 100%</div><div class="pill hidden" id="sedeP">💧 100%</div><div class="pill hidden" id="gasP">⛽ 100%</div><div class="pill small" id="barstat">🍺 Caixa do bar hoje: R$ 0</div></div>
 </div>
@@ -653,7 +653,7 @@ const CORES_N=['Vermelha','Azul','Amarela','Verde','Branca','Roxa','Laranja','Tu
 const VIPCOR=['#d4af37','#c9ced6','#39ff14'],VIPCOR_N=['Dourada','Prata','Neon'];
 const corRoupa=i=>i>=50?VIPCOR[i-50]||CORES[0]:CORES[i]||CORES[0];  // cor da roupa (sem "padrão")
 const corOpc=i=>!i?null:i>=50?VIPCOR[i-50]||null:CORES[i-1]||null;  // 0 = cor padrão da peça
-const ESTILO_BASE={listrada:'camiseta',colete:'camiseta',camisaJeans:'social',agasalho:'jaqueta',banda:'camiseta',degrade:'curto',lateral:'curto',surfista:'curto',mullet:'curto',espetado:'curto',couro:'jaqueta',bomberOuro:'jaqueta',moletomNeon:'puffer',veludo:'jaqueta',smoking:'terno',lantejoula:'vestido',tenisNeon:'tenis',boneNeon:'bone',tonhao:'time',ternoBranco:'terno',gala:'vestidoLongo',havaiana:'camiseta',cargo:'bege',boneOuro:'bone',diamante:'corrente',tenisOuro:'tenis'};
+const ESTILO_BASE={moletomVila:'moletom',timeVila:'time',jaquetaPatch:'jaquetaJeans',tenisRaio:'tenis',botaCouro:'bota',canoVila:'cano',listrada:'camiseta',colete:'camiseta',camisaJeans:'social',agasalho:'jaqueta',banda:'camiseta',degrade:'curto',lateral:'curto',surfista:'curto',mullet:'curto',espetado:'curto',couro:'jaqueta',bomberOuro:'jaqueta',moletomNeon:'puffer',veludo:'jaqueta',smoking:'terno',lantejoula:'vestido',tenisNeon:'tenis',boneNeon:'bone',tonhao:'time',ternoBranco:'terno',gala:'vestidoLongo',havaiana:'camiseta',cargo:'bege',boneOuro:'bone',diamante:'corrente',tenisOuro:'tenis'};
 // Cada opção do provador tem nome (o que o jogador vê) e estilo (o que o desenho usa), por sexo.
 // sexo 0 = masculino (é o padrão dos códigos antigos, que continuam iguais), 1 = feminino.
 const OPC={
@@ -665,10 +665,10 @@ const OPC={
   f:[['Nenhum','nenhum'],['Boné','bone'],['Chapéu de palha','palha'],['Touca','touca'],['Bandana','bandana'],['Tiara','tiara'],['Flor no cabelo','flor'],['Chapéu de cowboy','cowboy'],['Laço','laco'],['Chapéu de pescador','pescador']]},
  extra:{lux:[['Relógio de prata','relogioPrata'],['Relógio de ouro','relogioOuro'],['Cordão de ouro grosso','cordao']],luxm:[['Corrente com pingente','pingente']],luxf:[['Brincos de pérola','brincoPerola'],['Brincos de diamante','brincoDiamante'],['Colar de esmeralda','esmeralda'],['Choker de ouro','choker']],vip:[['Corrente de diamante','diamante']],m:[['Nada','nada'],['Óculos','oculos'],['Bigode','bigode'],['Óculos escuros','escuros'],['Barba','barba'],['Palito na boca','palito'],['Corrente de ouro','corrente'],['Brinco','brinco']],
   f:[['Nada','nada'],['Óculos','oculos'],['Batom','batom'],['Óculos escuros','escuros'],['Argola grande','argola'],['Colar de pérolas','perolas'],['Corrente de ouro','corrente'],['Brinco','brinco']]},
- roupa:{vip:[['Jaqueta de couro','couro'],['Camisa do Tonhão','tonhao']],vipm:[['Terno branco','ternoBranco'],['Bomber dourada com pelo','bomberOuro'],['Puffer neon','moletomNeon'],['Sobretudo de veludo','veludo'],['Smoking com capa','smoking']],vipf:[['Vestido de gala','gala'],['Bomber dourada com pelo','bomberOuro'],['Puffer neon','moletomNeon'],['Sobretudo de veludo','veludo'],['Vestido de lantejoulas','lantejoula']],m:[['Camiseta','camiseta'],['Regata','regata'],['Camisa social','social'],['Jaqueta','jaqueta'],['Moletom','moletom'],['Camisa polo','polo'],['Camisa de time','time'],['Macacão','macacao'],['Camisa xadrez','xadrez'],['Terno','terno'],['Camisa havaiana','havaiana'],['Camiseta listrada','listrada'],['Colete','colete'],['Camisa jeans','camisaJeans'],['Agasalho esportivo','agasalho'],['Camiseta de banda','banda'],['Camiseta oversized','oversized'],['Jaqueta jeans','jaquetaJeans'],['Corta-vento','cortaVento'],['Jaqueta puffer','puffer'],['Blazer','blazer'],['Suéter de tricô','sueter'],['Camisa aberta florida','camisaAberta']],
+ roupa:{exc:[['Moletom da Vila','moletomVila'],['Camisa de time da Vila','timeVila'],['Jaqueta jeans com patches','jaquetaPatch']],vip:[['Jaqueta de couro','couro'],['Camisa do Tonhão','tonhao']],vipm:[['Terno branco','ternoBranco'],['Bomber dourada com pelo','bomberOuro'],['Puffer neon','moletomNeon'],['Sobretudo de veludo','veludo'],['Smoking com capa','smoking']],vipf:[['Vestido de gala','gala'],['Bomber dourada com pelo','bomberOuro'],['Puffer neon','moletomNeon'],['Sobretudo de veludo','veludo'],['Vestido de lantejoulas','lantejoula']],m:[['Camiseta','camiseta'],['Regata','regata'],['Camisa social','social'],['Jaqueta','jaqueta'],['Moletom','moletom'],['Camisa polo','polo'],['Camisa de time','time'],['Macacão','macacao'],['Camisa xadrez','xadrez'],['Terno','terno'],['Camisa havaiana','havaiana'],['Camiseta listrada','listrada'],['Colete','colete'],['Camisa jeans','camisaJeans'],['Agasalho esportivo','agasalho'],['Camiseta de banda','banda'],['Camiseta oversized','oversized'],['Jaqueta jeans','jaquetaJeans'],['Corta-vento','cortaVento'],['Jaqueta puffer','puffer'],['Blazer','blazer'],['Suéter de tricô','sueter'],['Camisa aberta florida','camisaAberta']],
   f:[['Blusinha','blusinha'],['Cropped','cropped'],['Vestido','vestido'],['Vestido longo','vestidoLongo'],['Jaqueta','jaqueta'],['Moletom','moletom'],['Camisa de time','time'],['Macacão','macacao'],['Camisa xadrez','xadrez'],['Regata','regataF'],['Camisa havaiana','havaiana'],['Top de alcinha','topAlca'],['Blusa ombro a ombro','ombro'],['Cardigan','cardigan'],['Jaqueta jeans','jaquetaJeans'],['Jaqueta puffer','puffer'],['Blazer','blazer'],['Vestido tubinho','tubinho'],['Camiseta oversized','oversized']]},
  barba:{m:[['Nenhuma','nenhuma'],['Por fazer','rala'],['Cheia','cheia'],['Cavanhaque','cavanhaque'],['Bigode grosso','bigodeGrosso'],['Bigodinho','bigodinho'],['Lenhador','lenhador'],['Costeleta','costeleta'],['Bode','bode']],f:[['Nenhuma','nenhuma']]},
- calcado:{vip:[['Tênis de ouro','tenisOuro'],['Tênis neon','tenisNeon']],m:[['Tênis','tenis'],['Chinelo','chinelo'],['Bota','bota'],['Sapato social','social'],['Tênis chunky','chunky'],['Tênis cano alto','cano'],['Coturno','coturno'],['Mocassim','mocassim'],['Sandália','sandalia']],
+ calcado:{exc:[['Tênis raio','tenisRaio'],['Botinha de couro','botaCouro'],['Tênis cano alto da Vila','canoVila']],vip:[['Tênis de ouro','tenisOuro'],['Tênis neon','tenisNeon']],m:[['Tênis','tenis'],['Chinelo','chinelo'],['Bota','bota'],['Sapato social','social'],['Tênis chunky','chunky'],['Tênis cano alto','cano'],['Coturno','coturno'],['Mocassim','mocassim'],['Sandália','sandalia']],
   f:[['Tênis','tenis'],['Chinelo','chinelo'],['Bota','bota'],['Salto','salto'],['Sapatilha','sapatilha'],['Tênis chunky','chunky'],['Tênis cano alto','cano'],['Coturno','coturno'],['Sandália','sandalia'],['Mocassim','mocassim']]}
 };
 const FIELDS=[ // a ordem dos 10 primeiros não pode mudar (códigos antigos TH)
@@ -1164,12 +1164,12 @@ function estampa(c,P,e,shirt,bw,by,bh,back,lado,dir){if(!e)return;
 function drawPersonReal0(c,x,y,v,o={}){
  const dir=o.dir||1,s=o.s||1,sit=!!o.sit,ph=o.walk,back=!!o.back,fem=v.sexo===1;
  const roupaR=o.policia?'social':o.suit?'terno':o.tonhao?'polo':o.regata?'regata':estilo('roupa',v),roupa=ESTILO_BASE[roupaR]||roupaR,baixoR=o.policia?'cargo':o.suit?'preta':estilo('calca',v),baixo=ESTILO_BASE[baixoR]||baixoR,calcR=o.policia?'coturno':o.suit?'social':estilo('calcado',v),calc=ESTILO_BASE[calcR]||calcR,ex2R=estilo('extra',v),ex2=ESTILO_BASE[ex2R]||ex2R;
- const CC=o.policia?'#5b626c':o.suit?null:corOpc(v.corCalca),SC=o.policia?'#141418':o.suit?null:(calcR==='tenisOuro'?'#d4af37':calcR==='tenisNeon'?'#13d6b4':corOpc(v.corCalcado));
+ const CC=o.policia?'#5b626c':o.suit?null:corOpc(v.corCalca),SC=o.policia?'#141418':o.suit?null:(calcR==='tenisOuro'?'#d4af37':calcR==='tenisNeon'?'#13d6b4':calcR==='tenisRaio'?'#ff6b3d':calcR==='botaCouro'?'#7a4a2a':calcR==='canoVila'?'#2e6f95':corOpc(v.corCalcado));
  const BX=o.perfil||o.lado?.8:o.c34?.9:(!o.cara&&!o.back&&!o.sit&&o.walk!=null)?.93:1;c.save();c.translate(x,y);if(o.bebado)c.rotate(Math.sin(now*2.2+x*.01)*.08*o.bebado);c.scale(s*BX,s);
  if(o.ring){c.strokeStyle='#ffc94a';c.lineWidth=2;c.beginPath();c.ellipse(0,0,12,4.5,0,0,Math.PI*2);c.stroke()}
  {const sw0=o.belly?11:8.5;c.save();c.scale(1,.32);const g=c.createRadialGradient(1.5,0,0,1.5,0,sw0);g.addColorStop(0,'rgba(0,0,0,.34)');g.addColorStop(.7,'rgba(0,0,0,.16)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;circ(c,1.5,0,sw0);c.restore()}
  const skin=PELE[v.pele],skinD=shade(skin,-22);
- const shirt=o.policia?'#7f8891':o.tonhao?'#3f9a4a':roupaR==='camisaJeans'?'#4a6fa5':roupaR==='jaquetaJeans'?'#5b7fb5':roupaR==='banda'?'#1d1d22':roupaR==='couro'?'#2a2220':roupaR==='ternoBranco'?'#f2f2f2':roupaR==='bomberOuro'?'#c9a227':roupaR==='moletomNeon'?'#13d6b4':roupaR==='veludo'?'#5b1f86':roupaR==='smoking'?'#2a2a33':roupaR==='lantejoula'?'#b0124f':corRoupa(v.camisa),shirtD=shade(shirt,-28),shirtL=shade(shirt,22);
+ const shirt=o.policia?'#7f8891':o.tonhao?'#3f9a4a':roupaR==='camisaJeans'?'#4a6fa5':roupaR==='moletomVila'?'#2e6f95':roupaR==='timeVila'?'#f2c14e':roupaR==='jaquetaPatch'?'#4f74ad':roupaR==='jaquetaJeans'?'#5b7fb5':roupaR==='banda'?'#1d1d22':roupaR==='couro'?'#2a2220':roupaR==='ternoBranco'?'#f2f2f2':roupaR==='bomberOuro'?'#c9a227':roupaR==='moletomNeon'?'#13d6b4':roupaR==='veludo'?'#5b1f86':roupaR==='smoking'?'#2a2a33':roupaR==='lantejoula'?'#b0124f':corRoupa(v.camisa),shirtD=shade(shirt,-28),shirtL=shade(shirt,22);
  const PANT={jeans:'#2d4a7a',preta:'#26262b',marrom:'#6b4a2e',bege:'#c7b48a',verde:'#2f5d43',bermudaJeans:'#3f5f8f',bermudaCaqui:'#b59d70',moletomCalca:'#6b6b72',legging:'#1d1d22',saiaJeans:'#3f5f8f',saiaRodada:CAMISA[((v.camisa%10)+4)%10],shortJeans:'#5577aa',branca:'#ece8df',saiaPreta:'#222226',saiaLonga:CAMISA[((v.camisa%10)+2)%10],baggy:'#6f8fbf',wide:'#3b3b40',barrel:'#4d6a96',flare:'#35558a',jogger:'#2f3036',cargoLarga:'#5c6146',skinny:'#1f2f4f',pantalona:'#efe6d6',alfaiataria:'#2a2d36',bermudaCargo:'#7a7550',tactel:CAMISA[((v.camisa%10)+3)%10],saiaMidi:CAMISA[((v.camisa%10)+7)%10],saiaLapis:'#24242a',saiaMaxi:'#4a6c9c',saiaTenis:'#f2f2f2',saiaMiniJeans:'#5a7db0',saiaEnvelope:CAMISA[((v.camisa%10)+1)%10],saiaTule:'#f4b6c8',saiaMiniCouro:'#1e1c1e',shortSaia:CAMISA[((v.camisa%10)+6)%10]};
  // modelagem da calça: largura no quadril, no joelho e no tornozelo (x largura da perna) + detalhes
  const FITS={legging:[.95,.9,.82],skinny:[1,.92,.82],jeans:[1.14,1.1,1.08,'vinco'],preta:[1.14,1.1,1.08,'vinco'],marrom:[1.14,1.1,1.08,'vinco'],bege:[1.14,1.1,1.08,'vinco'],verde:[1.14,1.1,1.08,'vinco'],branca:[1.14,1.1,1.1,'vinco'],moletomCalca:[1.28,1.22,.92,'punho'],jogger:[1.28,1.22,.92,'punho'],cargo:[1.42,1.42,1.36,'cargo'],cargoLarga:[1.48,1.48,1.42,'cargo'],baggy:[1.5,1.52,1.58,'dobras'],wide:[1.36,1.5,1.92,'vinco'],pantalona:[1.4,1.56,2,'vinco'],alfaiataria:[1.2,1.18,1.16,'vinco'],barrel:[1.42,1.7,1.04,'dobras'],flare:[1.04,.98,1.8,'vinco'],bermudaJeans:[1.3,1.3,1.3],bermudaCaqui:[1.3,1.3,1.3],bermudaCargo:[1.45,1.45,1.45,'cargo'],tactel:[1.4,1.4,1.4],shortJeans:[1.15,1.15,1.15]};
@@ -1182,7 +1182,7 @@ function drawPersonReal0(c,x,y,v,o={}){
  const sw=ph!=null?Math.sin(ph):0,dy=sit?7:0,F=!sit&&(!!o.cara||back)&&!o.arms&&!o.c34,rotK=F?0:1;
  const shoe=(sx,sy2)=>{
   const tipo=calc,SH={tenis:[2.3,'#f4f4f4',.9],chunky:[2.6,'#efece6',1.5],cano:[4.2,'#f4f4f4',.9],chinelo:[.5,'#e8d8b8',.5],sandalia:[.6,'#8a5a36',.5],bota:[5,'#5a3a22',1],coturno:[5.4,'#1d1d20',1.3],social:[2,'#141414',.45],mocassim:[1.9,'#6b4024',.45],salto:[1.6,'#c0213a',.3],sapatilha:[1.3,'#2a2a30',.3]}[tipo]||[2.3,'#f4f4f4',.9];
-  const hh=SH[0],cor=SC||(calcR==='tenisOuro'?'#d4af37':SH[1]),sola=SH[2],pele=['chinelo','sandalia','salto','sapatilha'].includes(tipo),acc=calcR==='tenisOuro'?'#fff6c9':calcR==='tenisNeon'?'#ff3dd2':CAMISA[((v.camisa%10)+2)%10];
+  const hh=SH[0],cor=SC||(calcR==='tenisOuro'?'#d4af37':SH[1]),sola=SH[2],pele=['chinelo','sandalia','salto','sapatilha'].includes(tipo),acc=calcR==='tenisOuro'?'#fff6c9':calcR==='tenisNeon'?'#ff3dd2':calcR==='tenisRaio'?'#ffe14d':calcR==='canoVila'?'#ffd23f':CAMISA[((v.camisa%10)+2)%10];
   const solaCor=tipo==='tenis'||tipo==='chunky'||tipo==='cano'?'#fbfbf8':tipo==='chinelo'?'#d9c39a':shade(cor,-45);
   const lado=!F,d=dir,bk=back&&F;c.save();c.translate(sx,sy2);c.scale(1.22,1.22);c.translate(-sx,-sy2);c.lineCap='round';c.lineJoin='round';
   if(!lado){ // ---------- de frente / de costas ----------
@@ -1413,6 +1413,8 @@ if(!o.tonhao&&!macacao&&!vest){c.lineCap='round';c.strokeStyle='rgba(0,0,0,.16)'
  if(roupaR==='banda'&&!back){c.fillStyle='#f4f4f4';circ(c,0,by+6.5,2.6);c.fillRect(-1.6,by+8,3.2,2);c.fillStyle='#1d1d22';circ(c,-1,by+6.3,.7);circ(c,1,by+6.3,.7);c.fillStyle='#e74c3c';c.fillRect(-bw/2+2,by+11,bw-4,1)}
  if(!back&&roupaR==='tonhao'){c.fillStyle='#f3c13a';c.font='700 6px Fredoka, sans-serif';c.textAlign='center';c.fillText('T',0,by+10.5);c.textAlign='left'}
  if(roupaR==='couro'&&!back){c.fillStyle='#c9ced6';c.fillRect(-.3,by+1,.6,bh-2)}
+  if(!back&&(roupaR==='moletomVila'||roupaR==='timeVila')){c.fillStyle=roupaR==='timeVila'?'#1d6b3a':'#ffd23f';c.font='bold 2px sans-serif';c.textAlign='center';c.fillText('VILA',0,by+6.2);if(roupaR==='timeVila'){c.fillText('10',0,by+9)}else{c.fillStyle='rgba(255,255,255,.5)';c.fillRect(-bw/2+.5,by+bh-2.2,bw-1,.6)}c.textAlign='left'}
+  if(!back&&roupaR==='jaquetaPatch'){for(const [px,py,cl] of [[-bw*.25,by+3,'#e74c3c'],[bw*.22,by+5.5,'#ffd23f'],[-bw*.18,by+7.5,'#2ecc71']]){c.fillStyle=cl;circ(c,px,py,.9)}}
  if(roupaR==='gala'){c.fillStyle='rgba(255,246,201,.9)';for(let i=0;i<7;i++)circ(c,Math.sin(i*2.1)*bw*.35,by+3+i*3.4,.5)}
  // roupas VIP novas (por cima do tronco)
  {c.save();c.clip(CORPO);
@@ -5161,6 +5163,7 @@ const api=ONLINE?(()=>{
   propor:(n,c,v)=>rpc('propor_venda',{p_nome:n,p_carro:c,p_valor:v}),
   responder:(id,ok)=>rpc('responder_proposta',{p_id:id,p_aceitar:ok}),
   assumirPref:()=>rpc('assumir_prefeitura'),
+   recompensa:()=>rpc('recompensa'),recompensaResgatar:()=>rpc('recompensa_resgatar'),
    eleicao:()=>rpc('eleicao'),candidatar:m=>rpc('candidatar',{p_msg:m}),votar:id=>rpc('votar',{p_cand:id}),
    deixarPref:()=>rpc('deixar_prefeitura'),
    vistoNovidades:v=>ONLINE?rpc('visto_novidades',{p_v:v}):Promise.resolve(null),
@@ -5279,6 +5282,12 @@ const api=ONLINE?(()=>{
   async assumirPref(){if(lme().nivel<30)fail('A prefeitura libera no nível 30.');return{}},
   async pelada(){const m=lme(),s=peladaSlot();L.pel=L.pel||[];let ganho=0;for(const a of L.pel)if(!a.pago&&a.slot<s){const r=peladaResLocal(a.slot),v=r[0]>r[1]?'a':r[1]>r[0]?'b':'e';a.pago=true;if(a.palpite===v){a.premio=v==='e'?a.valor*4:Math.floor(a.valor*2.2);ganho+=a.premio}}m.dinheiro+=ganho;lsave();const r=peladaResLocal(s);return{slot:s,a:r[0],b:r[1],ganho,eu:lest(),apostas:L.pel.slice(-6).reverse()}},
   async peladaApostar(p,v){const m=lme(),s=peladaSlot()+1;L.pel=L.pel||[];if(v<100||v>5000)fail('A aposta vai de R$ 100 a R$ 5.000.');if(L.pel.some(a=>a.slot===s))fail('Você já apostou no próximo jogo.');if(m.dinheiro<v)fail('Dinheiro insuficiente.');m.dinheiro-=v;L.pel.push({slot:s,palpite:p,valor:v,premio:0,pago:false});lsave();return this.pelada()},
+  async recompensa(){const m=lme(),R=L.rec=L.rec||{dia:0,ultimo:null,sem:0,mov:{}},hoje=new Date().toDateString(),ont=new Date(Date.now()-864e5).toDateString();let d=R.dia;if(R.ultimo&&R.ultimo!==hoje&&R.ultimo!==ont)d=0;
+   return{dia:d+1,pode:R.ultimo!==hoje,semana:R.sem,vip:false,premios:[1,2,3,4,5,6,7].map(k=>recPremio(R.sem,k)),cupom:m.cupom&&m.cupom.ate>Date.now()?m.cupom:null,moveis:R.mov}},
+  async recompensaResgatar(){const m=lme(),R=L.rec=L.rec||{dia:0,ultimo:null,sem:0,mov:{}},hoje=new Date().toDateString(),ont=new Date(Date.now()-864e5).toDateString();if(R.ultimo===hoje)fail('Você já pegou o prêmio de hoje. Volte amanhã! 🎁');if(R.ultimo&&R.ultimo!==ont)R.dia=0;
+   const p=recPremio(R.sem,R.dia+1);let v=0,ja=false;if(p.tipo==='dinheiro')v=p.valor;else if(p.tipo==='movel')R.mov[p.item]=(R.mov[p.item]|0)+1;else if(p.tipo==='cupom')m.cupom={pct:20,ate:Date.now()+7*864e5};
+   else{m.roupas=m.roupas||[];const sx2=decode(m.visual||'')&&decode(m.visual).sexo===1?'f':'m';ja=m.roupas.includes(p.tipo+'_'+sx2+':'+p.item);if(ja)v=1500;else for(const g of['m','f'])m.roupas.push(p.tipo+'_'+g+':'+p.item);if(p.tipo==='roupa')v+=p.valor}
+   m.dinheiro+=v;R.dia=(R.dia+1)%7;if(!R.dia)R.sem++;R.ultimo=hoje;lsave();return{premio:p,dinheiro:v,ja_tinha:ja,estado:await this.recompensa(),eu:lest()}},
   async eleicao(){const m=lme(),d=new Date().getDay(),E=L.ele=L.ele||{c:[{id:'b1',nome:'Dona Cida',nivel:24,foto:null,msg:'Vou colocar mais bancos na praça e festa todo sábado!'},{id:'b2',nome:'Zé do Fusca',nivel:31,foto:null,msg:'Asfalto novo e gasolina mais barata pra todo mundo.'}]};
    const fase=E.fase||(d===5?'candidatura':d===6?'votacao':'fechada'),tn=fase==='votacao'?1:fase==='segundo'?2:0,souc=E.c.some(c=>c.id==='local'),mot=!tn?'A votação é no sábado.':souc?'Candidato não vota.':m.nivel<5?'Para votar precisa ser nível 5.':null;
    return{fase,turno:tn,candidatos:E.c,sou_candidato:souc,pode_votar:!mot,motivo:mot,meu_voto:E.voto||null,pode_candidatar:fase==='candidatura'&&m.nivel>=20&&!souc,resultado:E.res||null}},
@@ -5546,13 +5555,12 @@ async function celAvisos(){if(!eu)return;try{const r=await api.naoLidas();if(!r)
 setInterval(()=>{if(eu&&!document.hidden)celAvisos()},25000);
 
 /* ----- novidades da atualização: aparece 1 vez para cada pessoa ----- */
-const NOVID='v20261130'; // praça, bar e quiosques
+const NOVID='v20261201'; // recompensa diária
 const novEmo=(g,t,a,b)=>{g.textAlign='center';g.font='70px sans-serif';g.fillText(a,110,128+Math.sin(t*2.2)*6);if(b){g.font='44px sans-serif';const L=b.split(' ');g.fillText(L[Math.floor(t/1.1)%L.length],220,122+Math.cos(t*2)*5)}};
 const NOV_VID='novidades/v20261128/';
 const NOV_SLIDES=[
- {t:'🌳 Praça do Tonhão nova',x:'A praça agora ocupa o <b>quarteirão inteiro</b>: chão de <b>pedra portuguesa</b>, <b>coreto</b> que acende à noite, <b>ipês</b>, postes antigos, bancos em volta do coreto e <b>pombos</b> que voam quando você chega perto. E tem <b>árvore de Natal gigante</b>, <b>Papai Noel</b> e <b>trenó com renas</b>! 🎄',d:(g,t)=>novEmo(g,t,'🌳','🎪 🎄 🐦')},
- {t:'🍺 Bar com cara de boteco',x:'O <b>Bar do Tonhão</b> ganhou <b>toldo listrado</b>, <b>portas de enrolar</b>, azulejo, <b>letreiro de neon</b> que acende à noite, engradados de cerveja, piso de ladrilho, geladeira de vidro e <b>ventilador de teto</b>. A <b>Lanchonete</b> e a <b>Loja de Roupas da Vila</b> mudaram para o lado do bar.',d:(g,t)=>novEmo(g,t,'🍺','🍻 💡 🎶')},
- {t:'🛒 Compre um quiosque na praça',x:'4 quiosques à venda: <b>🍿 Pipoca</b> e <b>📰 Banca</b> (R$ 30 mil), <b>🥟 Pastel e caldo de cana</b> (R$ 40 mil) e <b>🍇 Açaí</b> (R$ 50 mil). Compre mercadoria, escolha o preço e ganhe <b>lucro por produto vendido</b> — os moradores compram mesmo com você offline. Tem <b>painel de lucros</b>! (a partir do nível 8, um comércio por pessoa)',d:(g,t)=>novEmo(g,t,'🛒','🍿 🍇 🥟 📰')}
+ {t:'🎁 Recompensa diária',x:'Entre <b>todo dia</b> e pegue um prêmio no botão <b>🎁</b> lá em cima. São <b>7 dias seguidos</b>: dinheiro, <b>móvel dourado</b>, <b>tênis exclusivo</b>, <b>cupom de 20%</b> e, no dia 7, uma <b>roupa exclusiva</b> + R$ 3.000! Faltou um dia? Volta para o dia 1. 👑 VIP ganha o <b>dobro</b> do dinheiro.',d:(g,t)=>novEmo(g,t,'🎁','💰 👟 👕 🪴')},
+ {t:'👕 Itens que não vendem na loja',x:'<b>Moletom da Vila</b>, <b>camisa de time da Vila</b>, <b>jaqueta jeans com patches</b>, <b>tênis raio</b>, <b>botinha de couro</b>, <b>tênis cano alto da Vila</b> e móveis <b>dourados</b> (luminária de lava, quadro e aquário). Os prêmios mudam a cada semana!',d:(g,t)=>novEmo(g,t,'👕','👟 🖼️ 🐠')}
 ];
 let novAnim=null,NOV_OFF=null;
 async function mostrarNovidades(){if(!eu||document.getElementById('novid'))return;const kk='cidadeTonhao.novid.'+NOVID+'.'+eu.id;try{if(localStorage.getItem(kk))return}catch(_){}
@@ -5574,7 +5582,7 @@ async function aplicarPerfil(m,anunciar){
  if(!novo){refreshHud();return}
  {const h=m.casa_id>1000?{front:[27,-10]}:m.casa_id?houses[m.casa_id-1]:null;if(h){eu.x=(h.front[0]+.5)*TILE;eu.y=(h.front[1]+.5)*TILE}else{eu.x=T(rand(19,29));eu.y=T(29.5)}}
  follow=eu;cam.x=eu.x;cam.y=eu.y;cam.z=Math.max(cam.z,1.5);
- setTimeout(()=>{celAvisos();if(ONLINE)api.amigos().then(l=>{CEL_AMIGOS.clear();l.forEach(x=>CEL_AMIGOS.set(x.id,x.status))}).catch(()=>{})},4000);['zpasse','zcel','rankTop','irBtn','chatbar','money','salaPill','zme','zperfil','lvl','fomeP','sedeP','zloja','zjobs','zdanca','zfotos','zcarro','zmochila'].forEach(id=>$(id).classList.remove('hidden'));if(matchMedia('(pointer: coarse)').matches)$('joy').classList.remove('hidden');$('join').classList.add('hidden');$('barstat').classList.add('hidden');document.body.classList.add('jogando');
+ setTimeout(()=>{celAvisos();if(ONLINE)api.amigos().then(l=>{CEL_AMIGOS.clear();l.forEach(x=>CEL_AMIGOS.set(x.id,x.status))}).catch(()=>{})},4000);['zpasse','zcel','rankTop','recTop','irBtn','chatbar','money','salaPill','zme','zperfil','lvl','fomeP','sedeP','zloja','zjobs','zdanca','zfotos','zcarro','zmochila'].forEach(id=>$(id).classList.remove('hidden'));if(matchMedia('(pointer: coarse)').matches)$('joy').classList.remove('hidden');$('join').classList.add('hidden');$('barstat').classList.add('hidden');document.body.classList.add('jogando');
  await carregarVagas();for(const [id,i] of vagasInfo)if(i.morador===eu.id)eu.parked=id;
  if(m.trabalho&&JOBS[m.trabalho]){const J=JOBS[m.trabalho];iniciarTurno(m.trabalho,Date.parse(m.trabalho_inicio),J.duracao)}
  conectar();if(souVip())later(5,()=>emitEv('chegou',{}));setTimeout(cobrarAluguel,6000);
@@ -6005,6 +6013,11 @@ const TAREFAS={
   if(r<.8){const v=pk([15,25,35,45,60,75,90,120]);return{tipo:'soma',tit:'💵 Repasse: mande o valor exato para o bairro',ped:`<span class="cli">🏘️</span>"Precisamos de R$ ${v} pra reformar a pracinha!"`}}
   const a=.25+Math.random()*.5;return{tipo:'timing',tit:'✂️ Inauguração: corte a fita na marca!',ped:`<span class="cli">🎀✂️</span>Corte a fita bem no meio da faixa verde!`,zona:[a,a+.1],vel:.6,bot:'✂️ Cortar a fita'}}},
 };
+// móveis de prêmio da recompensa diária: versões douradas (não vendem na loja)
+{const ouro=c=>{if(typeof c!=='string'||c[0]!=='#'||c.length<7)return c;const n=parseInt(c.slice(1,7),16),a=[n>>16,n>>8&255,n&255],g=[255,210,63];return'#'+a.map((v,k)=>Math.round(v*.62+g[k]*.38).toString(16).padStart(2,'0')).join('')};
+ for(const [k,base,n,ic] of [['rec_lava','lava','Luminária de lava dourada','🫠'],['rec_quadro','quadro2','Quadro dourado da Vila','🖼️'],['rec_aquario','aquario','Aquário dourado','🐠']]){const B0=MOV[base];if(!B0)continue;
+  MOV[k]=Object.assign({},B0,{n,ic,cat:'premio',pr:0,premio:1,p:(...a)=>B0.p(...a).map(q=>Array.isArray(q)?q.map(ouro):q)})}}
+
 TAREFAS.oficina.gerar=function(){const d=pk(DEFEITOS),op=emb(DEFEITOS.filter(x=>x!==d)).slice(0,3).concat([d]);return{ped:`<span class="cli">🚗💨</span>"${d[0]}"`,ops:emb(op).map(x=>({t:x[1],ok:x===d}))}};
 let tarAnim=null;
 function abrirTarefa(){if(!trabalho||!TAREFAS[trabalho.job])return;const T0=TAREFAS[trabalho.job],lug=lugarDoJob(trabalho.job);
@@ -6290,7 +6303,7 @@ function mobUI(){let el=$('mobUI');if(el)return el;el=document.createElement('di
 .mobCard{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:6px;text-align:center;color:#fff;font:600 12px Fredoka,sans-serif}.mobCard canvas{width:92px;height:70px;display:block;margin:0 auto}.mobCard .pr{color:#9dff7a;font-weight:700}.mobCard.sem{opacity:.45}
 </style><div id="mobBar" class="hidden"></div><div id="mobSheet" class="hidden"><div class="hd"><h3>🛋️ Decorar a casa</h3><button id="mobFecha">✔ Pronto</button></div><div id="mobTabs"></div><div id="mobGrid"></div></div>`;document.body.appendChild(el);
  $('mobFecha').onclick=()=>fecharMob();return el}
-const MOB_CATS=[['estilo','🎨 Cor e piso'],['obra','🧱 Paredes'],['quarto','🛏️ Quarto'],['sala','🛋️ Sala'],['cozinha','🍳 Cozinha'],['banho','🛁 Banheiro'],['lazer','🌴 Lazer'],['decor','🪴 Decoração'],['efeito','✨ Efeitos'],['luxo','💎 Luxo e VIP'],['meus','✋ Meus móveis']];let mobCat='quarto';
+const MOB_CATS=[['premio','🎁 Prêmios'],['estilo','🎨 Cor e piso'],['obra','🧱 Paredes'],['quarto','🛏️ Quarto'],['sala','🛋️ Sala'],['cozinha','🍳 Cozinha'],['banho','🛁 Banheiro'],['lazer','🌴 Lazer'],['decor','🪴 Decoração'],['efeito','✨ Efeitos'],['luxo','💎 Luxo e VIP'],['meus','✋ Meus móveis']];let mobCat='quarto';
 function previaMovel(cvs,t,r){const g=cvs.getContext('2d'),[w,h]=movTam(t,r);cvs.width=184;cvs.height=140;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,184,140);const W=w*32,H=h*32,cx=(W-H)*IA/2,cy=(W+H)*IB/2,esc=Math.min(1.5,120/((W+H)*IA+10),110/((W+H)*IB+80));
  const vX=p=>p;const old={setWorld,setCam};g.save();g.translate(92-cx*esc,118-cy*esc);g.scale(esc,esc);const sw=g.setTransform.bind(g);
  const ctxOld=g;const P=movPartes(t,r,null).sort((a,b)=>a.k-b.k);for(const p of P){const col=typeof (p.c||(p.b&&p.b[6]))==='function'?(p.c||p.b[6])():(p.c||(p.b&&p.b[6]));if(p.o){if(p.r<=0)continue;const q=isoP(p.cx,p.cy);g.fillStyle=col;g.beginPath();g.arc(q[0],q[1]-p.cz,p.r,0,7);g.fill()}else{const b=p.b;isoBoxG(g,b[0],b[1],b[2],b[3],b[4],b[5],col)}}{const D=MOV[t];if(D&&D.fx){const P=(x,y,z)=>{const q=isoP(x,y);return[q[0],q[1]-z]};g.save();try{D.fx(g,P,1)}catch(e){}g.restore()}}g.restore()}
@@ -6314,19 +6327,20 @@ function renderSheet(){const tb=$('mobTabs'),gr=$('mobGrid');tb.innerHTML='';MOB
  if(mobCat==='meus'){const INV=(eu.rm.moveis||[]).map((m,i)=>[m,i]).filter(([m])=>m.g&&MOV[m.t]);if(INV.length){gr.insertAdjacentHTML('beforeend','<div style="grid-column:1/-1;color:#ffd23f;font-weight:700">📦 Inventário (guardados) — toque para colocar</div>');INV.forEach(([m,i])=>{const d=document.createElement('button');d.className='mobCard';const cv=document.createElement('canvas');d.appendChild(cv);d.insertAdjacentHTML('beforeend',`<div>${MOV[m.t].ic} ${MOV[m.t].n}</div><div class="pr">📦 guardado</div>`);d.onclick=()=>{MOB.modo='mover';MOB.inv=true;MOB.i=i;MOB.t=m.t;MOB.r=m.r|0;[MOB.x,MOB.y]=lugarLivrePerto(m.t,MOB.r);$('mobSheet').classList.add('hidden');mobBar()};gr.appendChild(d);previaMovel(cv,m.t,m.r|0)});gr.insertAdjacentHTML('beforeend','<div style="grid-column:1/-1;color:#ffd23f;font-weight:700;margin-top:6px">🏠 Neste andar</div>')}
   const L2=(eu.rm.moveis||[]).map((m,i)=>[m,i]).filter(([m])=>movAqui(m)&&MOV[m.t]);if(!L2.length&&!INV.length){gr.innerHTML='<div style="grid-column:1/-1;opacity:.7;padding:10px">Nenhum móvel neste andar ainda.</div>';return}
   L2.forEach(([m,i])=>{const d=document.createElement('button');d.className='mobCard';const cv=document.createElement('canvas');d.appendChild(cv);d.insertAdjacentHTML('beforeend',`<div>${MOV[m.t].n}</div><div class="pr">tocar p/ mexer</div>`);d.onclick=()=>{selMovel(i)};gr.appendChild(d);previaMovel(cv,m.t,m.r|0)});return}
- Object.entries(MOV).filter(([,D])=>D.cat===mobCat).forEach(([k,D])=>{const d=document.createElement('button');d.className='mobCard'+(eu.dinheiro<D.pr||(D.vip&&!souVip())?' sem':'');const cv=document.createElement('canvas');d.appendChild(cv);d.insertAdjacentHTML('beforeend',`<div>${D.ic} ${D.n}</div><div class="pr">${money(D.pr)}${D.vip?' <span style="color:#5fd0ff">👑 VIP</span>':''}</div><div style="opacity:.6;font-size:10px">${D.w}×${D.h}${D.fx||D.aq?' · ✨ animado':''}</div>`);d.onclick=()=>{if(D.vip&&!souVip()){confirmar('👑 Móvel VIP','<b>'+D.n+'</b> é exclusivo para quem tem VIP.',null,[['💎 Ver o VIP',()=>{fecharMob();abrirLoja()}],['OK',()=>{}]]);return}novoMovel(k)};gr.appendChild(d);previaMovel(cv,k,0)})}
+ if(mobCat==='premio')gr.insertAdjacentHTML('beforeend','<div style="grid-column:1/-1;opacity:.8;font-size:12px;padding:4px">🎁 Móveis dourados que você ganha na <b>recompensa diária</b>. Não vendem na loja!</div>');
+ Object.entries(MOV).filter(([,D])=>D.cat===mobCat).forEach(([k,D])=>{const qp=D.premio?((REC.est&&REC.est.moveis)||{})[k]|0:0;const d=document.createElement('button');d.className='mobCard'+(eu.dinheiro<D.pr||(D.vip&&!souVip())||(D.premio&&!qp)?' sem':'');const cv=document.createElement('canvas');d.appendChild(cv);d.insertAdjacentHTML('beforeend',`<div>${D.ic} ${D.n}</div><div class="pr">${D.premio?(qp?'🎁 você tem '+qp:'🔒 ganhe na recompensa'):money(D.pr)}${D.vip?' <span style="color:#5fd0ff">👑 VIP</span>':''}</div><div style="opacity:.6;font-size:10px">${D.w}×${D.h}${D.fx||D.aq?' · ✨ animado':''}</div>`);d.onclick=()=>{if(D.premio&&!qp){toast('🎁 Esse móvel é prêmio da recompensa diária.',2500);return}if(D.vip&&!souVip()){confirmar('👑 Móvel VIP','<b>'+D.n+'</b> é exclusivo para quem tem VIP.',null,[['💎 Ver o VIP',()=>{fecharMob();abrirLoja()}],['OK',()=>{}]]);return}novoMovel(k)};gr.appendChild(d);previaMovel(cv,k,0)})}
 function lugarLivrePerto(t,r){const R=eu.rm.R,[w,h]=movTam(t,r),px=Math.floor(eu.x/TILE)-R.x0,py=Math.floor(eu.y/TILE)-R.y0;let best=null,bd=1e9;for(let y=0;y<=R.y1-R.y0;y++)for(let x=0;x<=R.x1-R.x0;x++){if(!movLivre(t,r,x,y,MOB.modo==='mover'?MOB.i:-1))continue;const d=(x+w/2-px)**2+(y+h/2-py)**2;if(d<bd){bd=d;best=[x,y]}}return best||[0,0]}
 function novoMovel(t){MOB.inv=false;MOB.modo='novo';MOB.t=t;MOB.r=0;[MOB.x,MOB.y]=lugarLivrePerto(t,0);$('mobSheet').classList.add('hidden');mobBar()}
 function selMovel(i){const m=eu.rm.moveis[i];if(!m)return;MOB.inv=false;MOB.modo='sel';MOB.i=i;MOB.t=m.t;MOB.r=m.r|0;MOB.x=m.x;MOB.y=m.y;$('mobSheet').classList.add('hidden');mobBar()}
 function mobBar(){const bar=$('mobBar'),D=MOB.t&&MOV[MOB.t];bar.innerHTML='';const B=(t,fn,cl)=>{const b=document.createElement('button');b.textContent=t;if(cl)b.className=cl;b.onclick=fn;bar.appendChild(b)};
  if(!MOB.modo){bar.insertAdjacentHTML('beforeend','<span>Toque num móvel para mexer</span>');B('🛒 Loja',()=>{renderSheet();$('mobSheet').classList.remove('hidden')});B('✔ Pronto',fecharMob,'g')}
  else if(MOB.modo==='novo'||MOB.modo==='mover'){bar.insertAdjacentHTML('beforeend',`<b>${D.ic} ${D.n}</b><span style="opacity:.75;font-size:11px">toque no chão p/ mover</span>`);B('↻ Girar',()=>{MOB.r=(MOB.r+1)&3;if(!movLivre(MOB.t,MOB.r,MOB.x,MOB.y,MOB.modo==='mover'?MOB.i:-1))[MOB.x,MOB.y]=lugarLivrePerto(MOB.t,MOB.r)});
-  B(MOB.modo==='novo'?'✔ Comprar '+money(D.pr):'✔ Salvar',confirmaMob);B('✖',()=>{MOB.modo=null;mobBar()},'g')}
+  B(MOB.modo==='novo'?(D.premio?'✔ Colocar (prêmio)':'✔ Comprar '+money(D.pr)):'✔ Salvar',confirmaMob);B('✖',()=>{MOB.modo=null;mobBar()},'g')}
  else if(MOB.modo==='sel'){bar.insertAdjacentHTML('beforeend',`<b>${D.ic} ${D.n}</b>`);B('✋ Mover',()=>{MOB.modo='mover';mobBar()});B('↻ Girar',()=>{MOB.modo='mover';MOB.r=(MOB.r+1)&3;if(!movLivre(MOB.t,MOB.r,MOB.x,MOB.y,MOB.i))[MOB.x,MOB.y]=lugarLivrePerto(MOB.t,MOB.r);mobBar()});
   B('📦 Guardar',()=>acao(async()=>{const i=MOB.i;MOB.modo=null;mobOk(await api.guardarMovel(i));Som.play('clique');toast('📦 Guardado no inventário (aba ✋ Meus móveis).',2200);mobBar()}));B('💰 Vender',()=>confirmar('💰 Vender '+D.n+'?','Você recebe '+money(Math.floor(D.pr/2))+' (metade do preço).',()=>acao(async()=>{const i=MOB.i;MOB.modo=null;mobOk(await api.mexerMovel(i,0,0,0,true));Som.play('moeda');mobBar()})),'r');B('✖',()=>{MOB.modo=null;mobBar()},'g')}
  bar.classList.remove('hidden')}
 function confirmaMob(){if(!movLivre(MOB.t,MOB.r,MOB.x,MOB.y,MOB.modo==='mover'?MOB.i:-1))return toast('Esse lugar está ocupado. Toque em outro lugar do chão.',2200);
- const mo=MOB.modo,inv=MOB.inv,t=MOB.t,r=MOB.r,x=MOB.x,y=MOB.y;acao(async()=>{mobOk(mo==='novo'?await api.comprarMovel(t,x,y,eu.rm.andar|0,r):inv?await api.colocarMovel(MOB.i,x,y,r,eu.rm.andar|0):await api.mexerMovel(MOB.i,x,y,r,false));Som.play(mo==='novo'?'compra':'clique');MOB.modo=null;MOB.inv=false;
+ const mo=MOB.modo,inv=MOB.inv,t=MOB.t,r=MOB.r,x=MOB.x,y=MOB.y;acao(async()=>{if(mo==='novo'&&MOV[t].premio){REC.est=REC.est||{};REC.est.moveis=REC.est.moveis||{};REC.est.moveis[t]=Math.max(0,(REC.est.moveis[t]|0)-1)}mobOk(mo==='novo'?await api.comprarMovel(t,x,y,eu.rm.andar|0,r):inv?await api.colocarMovel(MOB.i,x,y,r,eu.rm.andar|0):await api.mexerMovel(MOB.i,x,y,r,false));Som.play(mo==='novo'?'compra':'clique');MOB.modo=null;MOB.inv=false;
   if(mo==='novo'&&t==='parede'){const nx=x+((r&1)?0:1),ny=y+((r&1)?1:0);MOB.modo='novo';MOB.t=t;MOB.r=r;if(movLivre(t,r,nx,ny,-1)){MOB.x=nx;MOB.y=ny}else[MOB.x,MOB.y]=lugarLivrePerto(t,r);toast('🧱 Próxima parede pronta. Ajuste e confirme, ou ✖ para parar.',2200)}mobBar()})}
 function tocarSala(wx,wy){const R=eu.rm.R,tx=Math.floor(wx/TILE)-R.x0,ty=Math.floor(wy/TILE)-R.y0;
  if(MOB.modo==='novo'||MOB.modo==='mover'){const [w,h]=movTam(MOB.t,MOB.r);MOB.x=Math.max(0,Math.min(R.x1-R.x0-w+1,tx-Math.floor((w-1)/2)));MOB.y=Math.max(0,Math.min(R.y1-R.y0-h+1,ty-Math.floor((h-1)/2)));return}
@@ -6610,6 +6624,7 @@ $('zme').onclick=()=>{if(!eu)return;follow=eu;cam.z=Math.max(cam.z,1.3)};
 
 /* ----- ranking ----- */
 $('rankTop').onclick=()=>$('rankBtn').click();
+$('recTop').onclick=()=>{Som.play('clique');recCarregar().then(()=>abrirRecompensa())};
 $('rankBtn').onclick=async()=>{
  const box=$('rankList');box.textContent='Carregando…';$('mRank').classList.remove('hidden');
  try{const rows=await api.ranking();box.innerHTML='';
@@ -7310,7 +7325,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
 $('cardSocial').onclick=()=>{if(selected&&selected.isPlayer)verPerfil(selected)};
 
 /* ----- aviso de versão nova do site ----- */
-const VERSAO_JOGO='v20261130c';
+const VERSAO_JOGO='v20261201a';
 setInterval(()=>{if(location.protocol!=='https:')return;fetch('/?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t.includes("VERSAO_JOGO='v")&&!t.includes(VERSAO_JOGO))confirmar('🆕 Atualização!','Saiu uma versão nova da cidade. Recarregue para jogar com as novidades.',()=>location.reload())}).catch(()=>{})},180000);
 
 /* ----- menu lateral, empregos e boas-vindas ----- */
@@ -7467,6 +7482,30 @@ function checaEleicao(){if(!eu||ELE_ABERTA)return;api.eleicao().then(r=>{if(!r||
   if(!v){try{localStorage.setItem(k,1)}catch(_){}if(res.vencedor)bannerGrande('🗳️ RESULTADO DA ELEIÇÃO','🏛️ '+esc(res.vencedor_nome||'')+' é o novo prefeito!');else bannerGrande('🗳️ DEU EMPATE!','2º turno hoje (domingo). Vote de novo!');carregaPref()}}
  if(r.turno&&r.pode_votar&&!r.meu_voto&&(r.candidatos||[]).length)abrirEleicao(r,true)}).catch(()=>{})}
 setInterval(checaEleicao,120000);setTimeout(checaEleicao,7000);
+/* ===== RECOMPENSA DIÁRIA: 7 dias seguidos (faltou um dia, volta ao dia 1) ===== */
+const REC={est:null,aberto:false,visto:0};
+const recPremio=(s,k)=>[null,{tipo:'dinheiro',valor:500},{tipo:'movel',item:['rec_lava','rec_quadro','rec_aquario'][s%3]},{tipo:'dinheiro',valor:1000},{tipo:'calcado',item:30+s%3},{tipo:'cupom',valor:20},{tipo:'dinheiro',valor:2000},{tipo:'roupa',item:30+s%3,valor:3000}][k];
+function recInfo(p,vip){const m=vip?2:1;if(p.tipo==='dinheiro')return['💰',money(p.valor*m),'Dinheiro'];if(p.tipo==='movel'){const D=MOV[p.item]||{};return[D.ic||'🪴',D.n||'Móvel','Móvel exclusivo']}
+ if(p.tipo==='cupom')return['🏷️','20% OFF','Cupom: 1 compra de roupa ou móvel (7 dias)'];const f=FIELDS.find(g=>g[0]===(p.tipo==='roupa'?'roupa':'calcado')),o=(f[2].exc||[])[p.item-30]||['?'];
+ return[p.tipo==='roupa'?'👕':'👟',o[0],p.tipo==='roupa'?'Roupa exclusiva + '+money(p.valor*m):'Tênis exclusivo']}
+async function recCarregar(){if(!eu)return null;try{REC.est=await api.recompensa();recBadge()}catch(e){}return REC.est}
+function recBadge(){const b=$('recTop');if(!b)return;b.classList.toggle('hidden',!eu);b.classList.toggle('pulsa',!!(REC.est&&REC.est.pode))}
+function abrirRecompensa(){const E=REC.est;if(!E)return recCarregar().then(e=>e&&abrirRecompensa());let m=$('mRec');if(!m){m=document.createElement('div');m.id='mRec';m.className='modal';m.style.zIndex=55;document.body.appendChild(m)}REC.aberto=true;
+ const cards=E.premios.map((p,i)=>{const k=i+1,[ic,nm,ds]=recInfo(p,E.vip),feito=k<E.dia,hoje=k===E.dia;return`<div style="background:${hoje?'linear-gradient(#ffcf4a,#e8a317)':feito?'rgba(80,190,110,.25)':'rgba(255,255,255,.07)'};color:${hoje?'#3a1d10':'#fff'};border-radius:14px;padding:7px 4px;text-align:center;${k===7?'grid-column:span 2;':''}border:2px solid ${hoje?'#fff3b0':'transparent'};position:relative">
+  <div style="font-size:10.5px;font-weight:700;opacity:.85">Dia ${k}</div><div style="font-size:${k===7?30:24}px;line-height:1.25">${feito?'✅':ic}</div><div style="font-size:11px;font-weight:700;line-height:1.15">${esc(nm)}</div><div style="font-size:9.5px;opacity:.75;line-height:1.15;margin-top:2px">${esc(ds)}</div></div>`}).join('');
+ m.innerHTML=`<div class="box" style="width:min(430px,100%);max-height:90dvh;overflow:auto"><h3 style="margin:0 0 2px">🎁 Recompensa diária</h3>
+  <p style="margin:0 0 8px;font-size:13px;opacity:.85">Entre todo dia e pegue seu prêmio. <b>Faltou um dia, volta para o dia 1!</b>${E.vip?' 👑 VIP ganha o <b>dobro</b> do dinheiro.':' 👑 Quem tem VIP ganha o dobro do dinheiro.'}</p>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${cards}</div>
+  ${E.cupom?`<div style="margin-top:8px;font-size:12.5px;background:rgba(255,201,74,.15);border-radius:10px;padding:6px 8px">🏷️ Cupom de <b>${E.cupom.pct}%</b> ativo: vale na próxima compra de roupa ou móvel (até ${new Date(E.cupom.ate).toLocaleDateString('pt-BR')}).</div>`:''}
+  <button class="btn" id="recPega" style="width:100%;margin-top:10px" ${E.pode?'':'disabled'}>${E.pode?'🎁 Pegar o prêmio do dia '+E.dia:'✅ Prêmio de hoje já pego. Volte amanhã!'}</button>
+  <button class="btn ghost" id="recFecha" style="width:100%;margin-top:6px">Fechar</button></div>`;
+ m.classList.remove('hidden');const fecha=()=>{m.classList.add('hidden');REC.aberto=false};$('recFecha').onclick=fecha;m.onclick=e=>{if(e.target===m)fecha()};
+ if(E.pode)$('recPega').onclick=()=>acao(async()=>{const r=tratar(await api.recompensaResgatar());REC.est=r.estado;recBadge();Som.play('nivel');const [ic,nm]=recInfo(r.premio,r.estado.vip);
+  floatText(eu.x,eu.y-40,ic+' '+nm,'#ffd23f');if(r.dinheiro)floatText(eu.x,eu.y-58,'+'+money(r.dinheiro),'#7dff9a');
+  toast(r.ja_tinha?'Você já tinha esse item: ganhou '+money(r.dinheiro)+' no lugar!':r.premio.tipo==='movel'?'🪴 Móvel no Decorar → aba 🎁 Prêmios!':r.premio.tipo==='cupom'?'🏷️ Cupom de 20% guardado! Use na loja de roupas ou de móveis.':(r.premio.tipo==='roupa'||r.premio.tipo==='calcado')?'👕 Está no seu guarda-roupa!':'💰 Dinheiro na carteira!',4200);
+  try{if(r.premio.tipo==='roupa'||r.premio.tipo==='calcado'){lrTem&&['m','f'].forEach(g=>lrTem.add(r.premio.tipo+'_'+g+':'+r.premio.item))}}catch(e){}abrirRecompensa()})}
+function recChecar(){if(!eu||REC.aberto||document.getElementById('novid')||(typeof ELE_ABERTA!=='undefined'&&ELE_ABERTA)){if(eu&&!REC.aberto)setTimeout(recChecar,20000);return}recCarregar().then(E=>{if(!E||!E.pode)return;const k='cidadeTonhao.rec.'+new Date().toDateString()+'.'+eu.id;let ja=null;try{ja=localStorage.getItem(k)}catch(_){}if(ja)return;try{localStorage.setItem(k,1)}catch(_){}abrirRecompensa()})}
+setTimeout(recChecar,9000);setInterval(()=>{recChecar();recBadge()},180000);
 let TOP_ID=null;function carregaTop(){api.ranking().then(r=>{TOP_ID=r&&r[0]?r[0].id:null;if(TOP_ID==='local'&&eu)TOP_ID=eu.id}).catch(()=>{})}setInterval(carregaTop,120000);setTimeout(carregaTop,4000);
 
 // ===== Títulos (aparecem em cima do nome; cada raridade tem uma cor/efeito) =====
