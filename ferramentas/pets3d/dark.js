@@ -16,12 +16,12 @@ export function mats(){const S=(c,o)=>new THREE.MeshPhysicalMaterial(Object.assi
 // st: [{p:Vector3, w, h, n(expoente), dy (desloca o centro p/ cima, fração de h)}]
 export function loft(st,mat,seg=28,caps=true){const pos=[],idx=[];const X=V(1,0,0);
  for(let i=0;i<st.length;i++){const a=st[Math.max(0,i-1)].p,b=st[Math.min(st.length-1,i+1)].p;const t=b.clone().sub(a).normalize();
-  let s=st[i].side?st[i].side.clone():X.clone();s.sub(t.clone().multiplyScalar(s.dot(t))).normalize();const u=t.clone().cross(s).normalize();if(u.y<0&&!st[i].side){u.negate();}
+  let s=st[i].side?st[i].side.clone():X.clone();s.sub(t.clone().multiplyScalar(s.dot(t))).normalize();const u=t.clone().cross(s).normalize();if(u.y<0&&!st[i].side){u.negate();s.negate();}
   const {w,h}=st[i],n=st[i].n||2.2,bot=st[i].bot==null?1:st[i].bot;
   for(let k=0;k<seg;k++){const ang=k/seg*Math.PI*2,c=Math.cos(ang),sn=Math.sin(ang);const cx=Math.sign(c)*Math.pow(Math.abs(c),2/n),cy=Math.sign(sn)*Math.pow(Math.abs(sn),2/n);
    const hh=cy<0?h*bot:h;const q=st[i].p.clone().add(s.clone().multiplyScalar(cx*w)).add(u.clone().multiplyScalar(cy*hh));pos.push(q.x,q.y,q.z)}}
- for(let i=0;i<st.length-1;i++)for(let k=0;k<seg;k++){const a=i*seg+k,b=i*seg+(k+1)%seg,c=a+seg,d=b+seg;idx.push(a,c,b,b,c,d)}
- if(caps){for(const [i,rev] of [[0,1],[st.length-1,0]]){const c=pos.length/3;const p=st[i].p;pos.push(p.x,p.y,p.z);for(let k=0;k<seg;k++){const a=i*seg+k,b=i*seg+(k+1)%seg;rev?idx.push(c,a,b):idx.push(c,b,a)}}}
+ for(let i=0;i<st.length-1;i++)for(let k=0;k<seg;k++){const a=i*seg+k,b=i*seg+(k+1)%seg,c=a+seg,d=b+seg;idx.push(a,b,c,b,d,c)}
+ if(caps){for(const [i,rev] of [[0,1],[st.length-1,0]]){const c=pos.length/3;const p=st[i].p;pos.push(p.x,p.y,p.z);for(let k=0;k<seg;k++){const a=i*seg+k,b=i*seg+(k+1)%seg;rev?idx.push(c,b,a):idx.push(c,a,b)}}}
  const uv=[];for(let i=0;i<st.length;i++)for(let k=0;k<seg;k++)uv.push(k/seg,i/(st.length-1));if(caps){uv.push(.5,0);uv.push(.5,1)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return new THREE.Mesh(g,mat)}
 const S_=(x,y,z,w,h,o)=>Object.assign({p:V(x,y,z),w,h},o||{});
@@ -42,15 +42,15 @@ export function dragao(M){const root=new THREE.Group(),corpo=new THREE.Group();r
  corpo.add(loft(tr,M.pele,28));
  // placas da barriga (frente)
  const cur=new THREE.CatmullRomCurve3(tr.map(e=>e.p));
- {const bs=[];for(let i=0;i<=12;i++){const t=.06+i/12*.84,p=cur.getPointAt(t),fi=t*(tr.length-1),a=tr[Math.floor(fi)],b=tr[Math.min(tr.length-1,Math.ceil(fi))],f=fi-Math.floor(fi);const w=(a.w+(b.w-a.w)*f),h=(a.h*(a.bot||1)+(b.h*(b.bot||1)-a.h*(a.bot||1))*f);bs.push(S_(0,p.y,p.z+h*.62,w*.6,h*.42,{n:2}))}const pn=loft(bs,M.barriga,24);corpo.add(pn)}
+ {const bs=[];for(let i=0;i<=12;i++){const t=.06+i/12*.84,p=cur.getPointAt(t),fi=t*(tr.length-1),a=tr[Math.floor(fi)],b=tr[Math.min(tr.length-1,Math.ceil(fi))],f=fi-Math.floor(fi);const w=(a.w+(b.w-a.w)*f),h=(a.h*(a.bot||1)+(b.h*(b.bot||1)-a.h*(a.bot||1))*f);bs.push(S_(0,p.y,p.z+h*.8,w*.62,h*.3,{n:2}))}const pn=loft(bs,M.barriga,24);corpo.add(pn)}
  // cauda longa para trás com ponta em seta
  const cauda=new THREE.Group();cauda.position.set(0,.45,-.15);corpo.add(cauda);
  const ct=[S_(0,0,0,.13,.12),S_(0,-.08,-.25,.1,.09),S_(0,-.1,-.5,.075,.07),S_(0,-.04,-.75,.055,.05),S_(0,.08,-.98,.04,.035),S_(0,.25,-1.15,.028,.025),S_(0,.42,-1.25,.018,.016)];
  cauda.add(loft(ct,M.pele,18));const cc=new THREE.CatmullRomCurve3(ct.map(e=>e.p));
- for(let i=0;i<9;i++){const t=.05+i/8*.85,p=cc.getPointAt(t);const k=new THREE.Mesh(new THREE.ConeGeometry(.03*(1-t*.6),.13*(1-t*.5),8),M.cristal);k.position.set(0,p.y+ct[Math.round(t*6)].h*.9,p.z);k.rotation.x=-.7;cauda.add(k)}
+ for(let i=0;i<9;i++){const t=.05+i/8*.85,p=cc.getPointAt(t);const k=new THREE.Mesh(new THREE.ConeGeometry(.03*(1-t*.6),.13*(1-t*.5),8),M.cristal);k.position.set(0,p.y+ct[Math.round(t*6)].h*1.05,p.z);k.rotation.x=-.7;cauda.add(k)}
  const seta=new THREE.Shape();seta.moveTo(0,0);seta.lineTo(.09,-.1);seta.lineTo(0,.2);seta.lineTo(-.09,-.1);seta.lineTo(0,0);const sg=new THREE.Mesh(new THREE.ExtrudeGeometry(seta,{depth:.015,bevelEnabled:true,bevelSize:.008,bevelThickness:.008}),M.cristal);sg.position.set(0,.44,-1.27);sg.rotation.set(-.6,Math.PI/2,0);cauda.add(sg);
  // espinhos nas costas (pescoço até quadril)
- for(let i=0;i<8;i++){const t=.12+i/7*.8,p=cur.getPointAt(t),e=tr[Math.min(tr.length-1,Math.round(t*(tr.length-1)))];const k=new THREE.Mesh(new THREE.ConeGeometry(.035,.15,8),M.cristal);k.position.set(0,p.y,p.z-e.h*.95);k.rotation.x=-1.9;corpo.add(k)}
+ for(let i=0;i<8;i++){const t=.12+i/7*.8,p=cur.getPointAt(t),e=tr[Math.min(tr.length-1,Math.round(t*(tr.length-1)))];const k=new THREE.Mesh(new THREE.ConeGeometry(.04,.2,8),M.cristal);k.position.set(0,p.y,p.z-e.h*1.1);k.rotation.x=-1.75;corpo.add(k)}
  // pernas traseiras fortes (penduradas, joelho pra frente)
  for(const s of [-1,1]){corpo.add(loft([S_(.15*s,.66,-.08,.08,.08),S_(.21*s,.56,0,.13,.15),S_(.23*s,.45,.08,.11,.12),S_(.23*s,.4,.14,.07,.07)],M.pele,18));
   corpo.add(loft([S_(.22*s,.48,.05,.13,.14),S_(.24*s,.32,.15,.11,.11),S_(.24*s,.2,.04,.08,.085),S_(.24*s,.09,-.03,.065,.065)],M.pele,16));
@@ -61,10 +61,10 @@ export function dragao(M){const root=new THREE.Group(),corpo=new THREE.Group();r
  // cabeça
  const cab=new THREE.Group();cab.position.set(0,1.64,.44);cab.scale.setScalar(1.35);corpo.add(cab);
  cab.add(loft([S_(0,0,-.17,.1,.1),S_(0,.03,-.08,.16,.15),S_(0,.03,.04,.165,.14,{n:2.3}),S_(0,0,.14,.13,.1,{n:2.6}),S_(0,-.03,.24,.1,.075,{n:2.8}),S_(0,-.05,.32,.08,.06,{n:2.8}),S_(0,-.06,.37,.05,.04)],M.cabeca,26));
- const mand=new THREE.Group();mand.position.set(0,-.1,.0);cab.add(mand);mand.add(loft([S_(0,.0,-.1,.11,.06),S_(0,-.01,.08,.11,.05,{n:2.5}),S_(0,0,.22,.08,.035,{n:2.5}),S_(0,.01,.31,.05,.025)],M.pele2,18));
- for(const s of [-1,1]){const d=new THREE.Mesh(new THREE.ConeGeometry(.014,.06,6),M.garra);d.position.set(.06*s,-.1,.26);d.rotation.x=Math.PI;cab.add(d)}
+ const mand=new THREE.Group();mand.position.set(0,-.115,.0);cab.add(mand);mand.add(loft([S_(0,.0,-.1,.11,.06),S_(0,-.01,.08,.11,.05,{n:2.5}),S_(0,0,.22,.08,.035,{n:2.5}),S_(0,.01,.31,.05,.025)],M.pele2,18));
+ for(const s of [-1,1]){const d=new THREE.Mesh(new THREE.ConeGeometry(.014,.06,6),M.garra);d.position.set(.065*s,-.11,.24);d.rotation.x=Math.PI;cab.add(d)}
  
- olhoMau(M,cab,.084,.04,.125,.027,.4);
+ olhoMau(M,cab,.128,.05,.1,.03,.6);
  for(const s of [-1,1]){const n=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),M.pupila);n.position.set(.035*s,-.02,.37);cab.add(n)}
  // chifres: 2 grandes curvados pra trás e pra cima + 2 menores + babados
  for(const s of [-1,1]){const c=chifre(M,.22,.032,.75);c.position.set(.075*s,.125,-.06);c.rotation.set(.1,-s*.38,-s*.12);cab.add(c);
@@ -122,7 +122,7 @@ export function raposa(M){const root=new THREE.Group(),corpo=new THREE.Group();r
  // pescoço
  const pes=[S_(0,.96,.34,.15,.17),S_(0,1.08,.43,.14,.15),S_(0,1.2,.5,.125,.13)];corpo.add(loft(pes,pelo,18));
  // peito com tufos (pelagem clara)
- corpo.add(loft([S_(0,1.16,.53,.06,.04),S_(0,1.04,.53,.1,.07),S_(0,.92,.48,.11,.07),S_(0,.8,.4,.08,.05),S_(0,.72,.3,.04,.03)],peito,18));
+ corpo.add(loft([S_(0,1.16,.6,.07,.04),S_(0,1.04,.6,.11,.06),S_(0,.92,.57,.12,.06),S_(0,.8,.5,.1,.05),S_(0,.7,.4,.06,.03)],peito,18));
  for(let i=0;i<5;i++){const a=(i-2)/2;const t=tufo(peito,.045,.13);t.position.set(a*.07,.78-Math.abs(a)*.03,.41-Math.abs(a)*.05);t.rotation.set(Math.PI*.9,0,a*.35);corpo.add(t)}
  // cabeça
  const cab=new THREE.Group();cab.position.set(0,1.28,.58);cab.scale.setScalar(2.05);corpo.add(cab);
@@ -134,7 +134,7 @@ export function raposa(M){const root=new THREE.Group(),corpo=new THREE.Group();r
  const nz=new THREE.Mesh(new THREE.SphereGeometry(.022,10,8),M.bico);nz.position.set(0,-.03,.175);nz.scale.set(1.2,.8,1);cab.add(nz);
  const mand=new THREE.Group();mand.position.set(0,-.07,.02);cab.add(mand);mand.add(loft([S_(0,0,-.05,.06,.025),S_(0,0,.06,.05,.02),S_(0,.005,.13,.025,.012)],M.pele2,12));
  for(const s of [-1,1]){const d=new THREE.Mesh(new THREE.ConeGeometry(.009,.035,6),M.garra);d.position.set(.02*s,-.07,.12);d.rotation.x=Math.PI;cab.add(d)}
- olhoMau(M,cab,.066,.032,.085,.018,.45);
+ olhoMau(M,cab,.088,.032,.072,.022,.5);
  // orelhas grandes
  const orel=[];for(const s of [-1,1]){const g=new THREE.Group();g.position.set(.075*s,.075,-.03);g.rotation.set(-.15,-s*.2,-s*.35);g.scale.set(1.35,1.45,1.35);cab.add(g);
   const o=loft([S_(0,0,0,.05,.018),S_(0,.08,0,.035,.013),S_(0,.15,0,.012,.006),S_(0,.17,0,.002,.002)].map(e=>Object.assign(e,{side:V(1,0,0)})),pelo,12);g.add(o);

@@ -8,5 +8,6 @@ sc.add(new THREE.HemisphereLight(0xdfe8ff,0x202838,1.0));const dl=new THREE.Dire
 const EL=.663,Z=+P.get('z')||1.7;const OX=+P.get('ox')||0;const cam=new THREE.OrthographicCamera(-Z+OX,Z+OX,Z,-Z,-50,50);cam.position.set(0,Math.sin(EL)*10,Math.cos(EL)*10);cam.lookAt(0,+P.get('ly')||1.05,0);
 const M=PT.mats();const cache={};
 window.mostra=(nome,yaw,t,fire)=>{sc.children.filter(c=>c.userData.pet).forEach(c=>sc.remove(c));const p=cache[nome]||(cache[nome]=PT[nome](M));p.root.userData.pet=1;p.root.rotation.y=yaw;sc.add(p.root);p.anim(t,false,fire);r.render(sc,cam);return r.domElement.toDataURL('image/png')};
-window.ok=1;
+window.avesso=(nome,yaw)=>{sc.children.filter(c=>c.userData.pet).forEach(c=>sc.remove(c));const p=PT[nome](M);p.root.userData.pet=1;p.root.rotation.y=yaw;sc.add(p.root);p.anim(1,false,0);
+ const mg=new THREE.MeshBasicMaterial({color:0xff00ff,side:THREE.BackSide});p.root.traverse(o=>{if(o.isMesh&&!(o.material.transparent)&&o.material.side!==THREE.DoubleSide){const c=o.clone();c.material=mg;o.parent.add(c)}});r.render(sc,cam);return r.domElement.toDataURL('image/png')};window.ok=1;
 </script></body>
