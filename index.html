@@ -1736,6 +1736,7 @@ const CONC={X0:85,X1:95,Y0:15,Y1:20,P1:29,dentro:[['kombi_tonhao',70.8,106.6,.55
  fora:[['caminhonete',86.3,22.1,1.57],['jipe',87.8,22.1,1.57],['opala',86.3,25.5,1.57],['fusca',87.8,25.5,1.57],['esportivo',92.1,25.5,1.57],['sedan',93.5,25.5,1.57],['moto',91.8,22.3,1.57]]};
 const SHOW={n:'show',kind:'show',front:conc.front,fixos:[{t:'planta',x:0,y:0},{t:'mesa',x:1,y:1},{t:'cadeira',x:1,y:3,r:2},{t:'cadeira',x:2,y:3,r:2},{t:'estante',x:4,y:0},{t:'estante',x:8,y:0},{t:'sofa',x:10,y:1},{t:'planta',x:12,y:0},{t:'planta',x:0,y:6},{t:'planta',x:12,y:6}]};
 for(let y=20;y<=28;y++)for(let x=85;x<=94;x++)grid[y][x]=G.ROAD; // pátio de asfalto (dá para entrar de carro)
+for(const x of [89,90])grid[29][x]=G.ROAD; // rebaixo da calçada: o carro sai da concessionária até a avenida
 for(let y=20;y<=28;y++){grid[y][85]=G.BLD;grid[y][94]=G.BLD} // muros laterais
 for(let x=85;x<=94;x++)if(x<89||x>90)grid[28][x]=G.BLD; // muro da frente com portão no meio
 for(const [,cx,cy] of CONC.fora)grid[Math.floor(cy)][Math.floor(cx)]=G.BLD; // carros em exposição bloqueiam
@@ -7325,7 +7326,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
 $('cardSocial').onclick=()=>{if(selected&&selected.isPlayer)verPerfil(selected)};
 
 /* ----- aviso de versão nova do site ----- */
-const VERSAO_JOGO='v20261201a';
+const VERSAO_JOGO='v20261201b';
 setInterval(()=>{if(location.protocol!=='https:')return;fetch('/?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t.includes("VERSAO_JOGO='v")&&!t.includes(VERSAO_JOGO))confirmar('🆕 Atualização!','Saiu uma versão nova da cidade. Recarregue para jogar com as novidades.',()=>location.reload())}).catch(()=>{})},180000);
 
 /* ----- menu lateral, empregos e boas-vindas ----- */
