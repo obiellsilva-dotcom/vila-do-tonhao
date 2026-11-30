@@ -1,4 +1,4 @@
-# Vila do Tonhão — guia completo para o próximo chat (atualizado em 24/11/2026)
+# Vila do Tonhão — guia completo para o próximo chat (atualizado em 30/11/2026)
 
 > **Para o assistente:** o dono **não é programador**, usa **só o celular** e tem **pouco limite de uso**. Responda em **português do Brasil, simples, curto e passo a passo**. Edite pontos específicos, não reescreva arquivos inteiros. **Teste antes de entregar** (ele cobra muito isso). Leia a seção 10 (regras) antes de qualquer coisa.
 
@@ -6,7 +6,7 @@
 
 ## 0. COMO TRABALHAR NESTE PROJETO (o fluxo que funciona)
 
-1. **Ramo de trabalho:** `claude/new-session-4u8s9f` (tem TUDO: jogo, banco, app, servidor, ferramentas). Se o ambiente pedir outro nome de ramo, crie a partir dele: `git fetch origin claude/new-session-4u8s9f && git checkout -b <seu-ramo> FETCH_HEAD`.
+1. **Ramo de trabalho:** `ccr-0fde121b-2foc3t` (o mais novo, tem TUDO). Se o ambiente pedir outro nome de ramo, crie a partir dele: `git fetch origin ccr-0fde121b-2foc3t && git checkout -b <seu-ramo> FETCH_HEAD`. (O antigo `claude/new-session-4u8s9f` ficou desatualizado.)
 2. **Ramo `main` = o que está NO AR.** Só tem `site/` (o site) e `tempo-real/` (servidor ao vivo). O Cloudflare publica sozinho quando o `main` muda. **Nunca mexa no `main` sem o dono dizer "pode" ou "vamos subir"** naquela hora.
 3. **Subir o jogo (automático):** `ferramentas/subir-site.sh` → copia `index.html`, páginas e ícones para `site/public/` no `main`, dá push, espera e confirma "NO AR". Antes, troque `VERSAO_JOGO` no `index.html` (formato `v2026MMDDx`) — o jogo avisa os jogadores que tem versão nova.
 4. **Subir o servidor ao vivo:** `ferramentas/subir-servidor.sh` (copia `tempo-real/` para o `main`).
@@ -31,15 +31,25 @@
 | **Repositório** | GitHub `obiellsilva-dotcom/vila-do-tonhao` |
 | **Pagamento site** | Mercado Pago (Pix), função `pix`. Preço vem da tabela `produtos`. |
 
-## 3. Situação AGORA (24/11/2026)
-- **Site no ar:** `v20261128a` (subido em 24/11 — o dono **não tinha autorizado** essa subida, ver regra na seção 10; ele decidiu deixar no ar).
-- **Pronto no ramo, esperando "vamos subir":** `v20261128b` = aviso de novidades com **vídeo em cada aba** (pasta `novidades/`), venda da colheita no mercadinho, preços novos das casas no jogo, salários +15% no jogo.
-- **Banco:** etapas até a **45 rodadas**. O dono ia rodar agora: **parte 9 (etapa 46, horta)** e **parte 10 (etapa 47, vender colheita)**. Conferir com `curl .../rest/v1/rpc/hortas` (404 = não rodou).
-- **Parte 11 (etapa 48)**: casas mais caras + devolução das 17 casas com dono (recebem o preço novo + móveis), salários +15%, Loja de Roupas da Vila (ponto 2, comprada pelo dono com o nome "Loja do Tonhão") zerada com reembolso. **Rodar só na hora de subir** a v20261128b (senão o site antigo mostra preço velho). Ordem: parte 9 → parte 10 → parte 11 → "vamos subir" → `ferramentas/subir-site.sh` → conferir `https://viladotonhao.com.br/novidades/v20261128/horta.mp4` (200).
-- Os arquivos SQL ficam em `entrega/` (pasta fora do git): se sumirem, refaça a partir do fim do `banco.sql` (etapas 46, 47 e 48).
-- **Play Store:** teste fechado aprovado e funcionando, compras testadas e funcionando. **Falta juntar 12 testadores por 14 dias seguidos** → depois pedir acesso à produção. Testador entra assim: manda Gmail → dono põe na lista "Testadores da Vila" → manda o link `https://play.google.com/apps/testing/br.com.viladotonhao.app` + código **`PIONEIRO-VILA`** (título 🧪 Pioneiro, vale até 28/02/2027).
-- **Supabase:** estourou "Realtime Messages" entre 14 e 18/11 (3,4 mi de 2 mi). Desde 19/11 ~zero (tempo real foi para o Cloudflare). Aviso: restrição em **16/12** se continuar acima. Recomendado ao dono: abrir chamado no suporte do Supabase ou assinar Pro por 1 mês antes de 16/12. **Perguntar o que ele fez.**
-- **Celular do dono:** o app antigo mostrou barra de endereço no aparelho dele (problema do aparelho). Com o app nativo (2.0+) isso acabou.
+## 3. Situação AGORA (30/11/2026)
+- **Site no ar:** `v20261201c` (recompensa diária, tutorial da horta, morangueiro, carro sai da concessionária, praça/bar/quiosques, prédios com lote, lagos, passeios, eleição, ruas, salários +30%).
+- **Banco rodado no Supabase:** até a **parte 25** (etapa 55, registro dos prêmios da recompensa).
+- **PRONTO NO RAMO, AINDA NÃO PUBLICADO (pacote VIP, tudo aprovado pelo dono):**
+  1. Coroa VIP nova: diamante azul girando com anel de luz (`coroaVip`, `crGira`).
+  2. Nome VIP: plaquinha azul com diamantes + luz passando (`nomeVip`; ranking/chat com `.vnome`).
+  3. Balão de fala VIP (opção 3): branco, borda azul, diamantes nos cantos, luz passando; fica acima da coroa (`bubbleVip`).
+  4. Títulos VIP por tempo, SEM fundo: `vip1` (VIP 1 mês), `vip3` (VIP 3 meses), `viplenda` (VIP Lenda) — etapa 56.
+  5. Rastro VIP: pegadas de cristal azul (em `desenhaBrilhos`, `k:'vip'`).
+  6. Aviso pequeno "👑 Fulano chegou na cidade ✨" no canto de cima, 1x por dia por VIP (`avisoVip`).
+  7. Conforto VIP (etapa 57): mochila 40, casa 120 móveis, recompensa dá 20 XP (VIP 40), visual VIP volta sozinho ao renovar (localStorage `cidadeTonhao.vipVisual.<id>`).
+- **SQL que falta rodar ANTES de subir:** `entrega/sql-parte26.sql` (títulos VIP), `sql-parte27.sql` e `sql-parte28.sql` (conforto VIP). Ordem: 26 → 27 → 28. Depois trocar `VERSAO_JOGO` (ex.: `v20261202a`), fazer o **aviso de novidades** (NOVID + NOV_SLIDES) e só subir com "vamos subir".
+- **ESPERANDO ESCOLHA DO DONO: Pet VIP** — 4 opções feitas (1 papagaio azul voando, 2 gatinho de cristal, 3 raposa com cauda de fogo azul, 4 dragãozinho de diamante voando). Código das 4 em `ferramentas/opcoes/pet-vip-4-opcoes.js` (função `petVip(c,x,y,d,mv,V)`; no `desenhaPet`, se `p.pet==='vip'` desenhar com a opção escolhida). Falta: escolher, colocar no jogo, dar o pet para quem é VIP (`pets` no banco / `PETS.vip`) e mostrar na loja/perfil.
+- **Depois do pet, o dono pode querer (perguntar):** fundo especial no perfil do VIP; vaga VIP na frente do bar/praça; refazer os pets antigos que estão com cara 2D. Roupa VIP do mês: o dono PULOU.
+- **Testes 3D de personagem:** CANCELADOS pelo dono (pasta `teste-3d/` só guardada).
+- **Futebol/aposta:** REMOVIDOS (pesavam e aposta dava problema na Play Store). Não refazer sem pedir.
+- **Recompensa diária:** dono acha que funciona. Para conferir, há `conferir-premios.sql` (lê `recompensa_log`).
+- **Play Store:** teste fechado funcionando; falta juntar 12 testadores por 14 dias. App 2.0.4 gerado, dono decide quando enviar.
+- **Supabase:** aviso de limite em 16/12 (Realtime). Perguntar se resolveu.
 
 ## 4. Tudo que o jogo tem (resumo)
 **Visual:** 2.5D isométrico; casas/lojas em "outra dimensão" (`SALAS`, `entrarSala`); dia = 48 min reais; noite escura com luzes (postes, faróis, giroflex, móveis de luz dentro de casa).
@@ -93,6 +103,13 @@ O dono guarda a chave. **Só peça para ele anexar a chave quando for gerar uma 
 - **Banco local:** PostgreSQL 16 (`/usr/lib/postgresql/16/bin`), criar esquemas falsos `auth` (tabela `users`, função `auth.uid()` lendo `request.jwt.claim.sub`), `storage`, `net.http_post` falso; rodar `banco.sql` (erros de `supabase_realtime` e `storage.foldername` são normais).
 - **App:** `app-android/app/src/test` tem testes Robolectric que abrem o app no Android 7.0 a 15 (`./gradlew testReleaseUnitTest`). `gerar-app.sh` já roda.
 - **Vídeo 60 fps:** técnica do relógio controlado (substituir `performance.now`/`requestAnimationFrame`, avançar 1/60 s e capturar o canvas quadro a quadro). Ver histórico em `CONTEXTO.md`.
+
+## 9b. Como trabalhar com o dono nas partes visuais (regra nova, IMPORTANTE)
+- Sempre mandar **4 opções** (foto + vídeo, e no personagem dentro do jogo quando for visual dele). Ele escolhe o número; **escolheu → aplicar e já seguir para a próxima etapa**.
+- **Revisar tudo de perto antes de mandar** (zoom, frente/lado, noite). Ele fica bravo com defeito óbvio (placa no chão, objeto sumindo, sobreposição).
+- **Medir peso no celular** em mudanças grandes (`perf.js`: celular simulado 4x lento, comparar com a versão do `main`). Se pesar, avisar/cortar.
+- Tamanho das coisas tem que combinar com o personagem (coroa do tamanho da cabeça etc.).
+- VIP = padrão **azul diamante**.
 
 ## 10. Regras do dono (IMPORTANTE)
 - Português simples, curto, passo a passo. Ele **só tem celular**.
