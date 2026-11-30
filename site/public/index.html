@@ -1678,9 +1678,12 @@ function lotePortao(x0,x1,y,aberto,alto){const h=alto?24:20,s=aberto*(x1-x0)*.92
 function loteCanteiro(L,i){const [bx,by]=L.beds[i],X0=T(bx)+4,Y0=T(by)+8,w=24,r=hortaDe(L.n,i),e=hortaEst(r),pl=r&&r.planta;isoBox(ctx,X0,Y0,X0+w,Y0+16,0,4,'#7a4a2a');isoBox(ctx,X0+1.5,Y0+1.5,X0+w-1.5,Y0+14.5,4,4.6,'#5a3a22');if(e<0)return;const g=ctx;
  for(let k=0;k<6;k++){const q=isoP(X0+4+(k%3)*8,Y0+4+Math.floor(k/3)*8),hh=[2.5,5,8,9][e];q[1]-=4.6;
   if(pl==='milho'){g.fillStyle='#7fae3a';g.fillRect(q[0]-.8,q[1]-hh*1.7,1.6,hh*1.7);g.beginPath();g.ellipse(q[0]-2,q[1]-hh,2.6,.9,-.6,0,7);g.ellipse(q[0]+2,q[1]-hh*1.3,2.6,.9,.6,0,7);g.fill();if(e===3){g.fillStyle='#ffd23f';g.beginPath();g.ellipse(q[0]+1.4,q[1]-hh,1.2,2.4,0,0,7);g.fill()}continue}
+  if(pl==='morango'){const sc=[.45,.7,1,1.05][e];for(let a=0;a<5;a++){const an=a/5*6.283+.3,lx=q[0]+Math.cos(an)*2.6*sc,ly=q[1]-1.6*sc+Math.sin(an)*1.2*sc;g.fillStyle=a%2?'#2f8a3c':'#3fa04a';for(const o of [-.9,0,.9]){g.beginPath();g.ellipse(lx+o*sc,ly-.4*sc-Math.abs(o)*-.2,1.2*sc,.9*sc,o,0,7);g.fill()}}
+   if(e===2){g.fillStyle='#fff';for(const [ox,oy] of [[-1.6,-3],[1.8,-2.6]]){g.beginPath();g.arc(q[0]+ox,q[1]+oy,.9,0,7);g.fill()}g.fillStyle='#ffd23f';g.fillRect(q[0]-1.9,q[1]-3.3,.6,.6)}
+   if(e===3){for(const [ox,oy] of [[-2.4,-.6],[2.2,-.2],[0,-.2]]){const x=q[0]+ox,y=q[1]+oy;g.fillStyle='#e0203c';g.beginPath();g.moveTo(x-1.3,y-1.2);g.quadraticCurveTo(x,y-2.2,x+1.3,y-1.2);g.quadraticCurveTo(x+1,y+.6,x,y+1.6);g.quadraticCurveTo(x-1,y+.6,x-1.3,y-1.2);g.fill();g.fillStyle='#ffe28a';g.fillRect(x-.6,y-.6,.35,.35);g.fillRect(x+.3,y-.1,.35,.35);g.fillRect(x-.2,y+.5,.35,.35);g.fillStyle='#2f8a3c';g.fillRect(x-.8,y-1.7,1.6,.5)}}continue}
   if(pl==='cenoura'){g.fillStyle='#4caf50';for(let s=-1;s<=1;s++){g.beginPath();g.ellipse(q[0]+s*1.2,q[1]-hh*.6,.7,hh*.6,s*.4,0,7);g.fill()}if(e===3){g.fillStyle='#ff8c1a';g.beginPath();g.moveTo(q[0]-1.6,q[1]);g.lineTo(q[0]+1.6,q[1]);g.lineTo(q[0],q[1]+2.6);g.fill()}continue}
   g.fillStyle=pl==='alface'?'#7cc04a':'#3f9a4a';g.beginPath();g.ellipse(q[0],q[1]-hh*.5,hh*.5+.8,hh*.48,0,0,7);g.fill();g.fillStyle='rgba(255,255,255,.2)';g.beginPath();g.ellipse(q[0]-.6,q[1]-hh*.7,hh*.22,hh*.16,0,0,7);g.fill();
-  if(e===3&&(pl==='tomate'||pl==='morango')){g.fillStyle=pl==='tomate'?'#e53935':'#d81b60';for(const [ox,oy] of [[-1.6,-2.4],[1.5,-3.4],[0,-5]]){g.beginPath();g.arc(q[0]+ox,q[1]+oy,1.3,0,7);g.fill()}}}
+  if(e===3&&pl==='tomate'){g.fillStyle='#e53935';for(const [ox,oy] of [[-1.6,-2.4],[1.5,-3.4],[0,-5]]){g.beginPath();g.arc(q[0]+ox,q[1]+oy,1.3,0,7);g.fill()}}}
  if(e===3){const q=isoP(X0+w/2,Y0+8);g.font='700 8px Fredoka, sans-serif';g.textAlign='center';g.fillStyle='#ffd23f';g.strokeStyle='#2a1a14';g.lineWidth=2;g.strokeText('✔',q[0],q[1]-18);g.fillText('✔',q[0],q[1]-18);g.textAlign='left'}}
 function loteAberto(L,xc,yc,r){const pod=[eu,...others.values()].filter(p=>p&&!p.hidden&&(p===eu?podeEntrar(L.b):true));return pod.some(p=>Math.hypot(p.x-xc,p.y-yc)<r)?1:0}
 function loteItens(list){for(const L of LOTES){const cx=T(L.x+L.w/2),cy=T(L.y+L.h/2),q=toScreen(cx,cy),m=(L.w+L.h)*TILE*cam.z;if(q[0]<-m||q[0]>cw+m||q[1]<-m||q[1]>ch+m*1.4)continue;
@@ -1736,6 +1739,7 @@ const CONC={X0:85,X1:95,Y0:15,Y1:20,P1:29,dentro:[['kombi_tonhao',70.8,106.6,.55
  fora:[['caminhonete',86.3,22.1,1.57],['jipe',87.8,22.1,1.57],['opala',86.3,25.5,1.57],['fusca',87.8,25.5,1.57],['esportivo',92.1,25.5,1.57],['sedan',93.5,25.5,1.57],['moto',91.8,22.3,1.57]]};
 const SHOW={n:'show',kind:'show',front:conc.front,fixos:[{t:'planta',x:0,y:0},{t:'mesa',x:1,y:1},{t:'cadeira',x:1,y:3,r:2},{t:'cadeira',x:2,y:3,r:2},{t:'estante',x:4,y:0},{t:'estante',x:8,y:0},{t:'sofa',x:10,y:1},{t:'planta',x:12,y:0},{t:'planta',x:0,y:6},{t:'planta',x:12,y:6}]};
 for(let y=20;y<=28;y++)for(let x=85;x<=94;x++)grid[y][x]=G.ROAD; // pátio de asfalto (dá para entrar de carro)
+for(const x of [89,90])grid[29][x]=G.ROAD; // rebaixo da calçada: o carro sai da concessionária até a avenida
 for(let y=20;y<=28;y++){grid[y][85]=G.BLD;grid[y][94]=G.BLD} // muros laterais
 for(let x=85;x<=94;x++)if(x<89||x>90)grid[28][x]=G.BLD; // muro da frente com portão no meio
 for(const [,cx,cy] of CONC.fora)grid[Math.floor(cy)][Math.floor(cx)]=G.BLD; // carros em exposição bloqueiam
@@ -5823,17 +5827,32 @@ function abrirComercio(b){
 }
 /* ===== HORTINHA NO QUINTAL (etapa 46): o dono planta nos canteiros da frente; colhe e vai para a mochila ===== */
 const hortaTempo=r=>{const p=HORTA_PL[r.planta],ms=Math.max(0,Date.parse(r.em)+p.horas*36e5-(Date.now()+hortaDt)),tm=Math.ceil(ms/6e4),h=Math.floor(tm/60),m=tm%60;return h?h+'h'+(m?' '+m+'min':''):m+'min'};
+const HORTA_TUT=[['🌱 Bem-vindo à sua horta!','Você tem <b>canteiros no quintal</b>. Aqui você planta, espera crescer e colhe. Vamos aprender em 4 passos?'],
+ ['1️⃣ Plantar','Toque em <b>🌱 Plantar</b> num canteiro vazio e escolha a semente. A semente é <b>comprada na hora</b>: o preço sai da sua carteira.'],
+ ['2️⃣ Esperar crescer','Cada planta tem um tempo (⏱️). Ela <b>cresce sozinha, mesmo com você fora do jogo</b>. Volte depois: dá para ver a planta crescendo no quintal.'],
+ ['3️⃣ Colher','Quando aparecer o <b>✔ amarelo</b> em cima do canteiro, entre aqui e toque em <b>🧺 Colher</b>. O que você colhe vai para a <b>🎒 mochila</b>.'],
+ ['4️⃣ Comer ou vender','Na mochila você <b>come</b> quando der fome, ou leva ao <b>🛒 Mercadinho</b> e toca em <b>Vender a colheita</b> para ganhar dinheiro. Dica: o 🍓 morango demora mais, mas dá mais lucro!']];
+function hortaTutorial(b,i){i=i||0;const box=$('placeActs');box.innerHTML='';const [t,x]=HORTA_TUT[i];
+ const d=document.createElement('div');d.style.cssText='background:rgba(255,201,74,.12);border:2px solid #ffc94a;border-radius:14px;padding:12px;margin:6px 0;font-size:14px;line-height:1.45';
+ d.innerHTML=`<div style="font-weight:800;font-size:16px;margin-bottom:6px">${t}</div>${x}<div style="display:flex;gap:4px;justify-content:center;margin-top:10px">${HORTA_TUT.map((_,k)=>`<i style="width:8px;height:8px;border-radius:50%;background:${k===i?'#ffc94a':'rgba(255,255,255,.25)'};display:inline-block"></i>`).join('')}</div>`;box.appendChild(d);
+ if(i===1){const ex=document.createElement('div');ex.style.cssText='display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0';ex.innerHTML=Object.values(HORTA_PL).map(p=>`<div style="text-align:center;font-size:11px;background:rgba(255,255,255,.07);border-radius:10px;padding:4px"><div style="font-size:20px">${p.e}</div>${money(p.semente)}<br>⏱️${p.horas}h<br>colhe ${p.colhe}</div>`).join('');box.appendChild(ex)}
+ botao(box,i<HORTA_TUT.length-1?'▶ Próximo':'✔ Entendi, vamos plantar!',()=>{if(i<HORTA_TUT.length-1)hortaTutorial(b,i+1);else{try{localStorage.setItem('cidadeTonhao.hortaTut',1)}catch(_){}abrirHorta(b)}});
+ if(i>0)botao(box,'◀ Voltar',()=>hortaTutorial(b,i-1),{ghost:true});
+ $('placeName').textContent='🌱 Como usar a horta';$('placeSub').textContent='Passo '+(i+1)+' de '+HORTA_TUT.length;$('place').classList.remove('hidden')}
 function abrirHorta(b,escolher){if(!eu)return;closeCard();lugarAtual=b;const box=$('placeActs');box.innerHTML='';
+ if(escolher==null){let viu=null;try{viu=localStorage.getItem('cidadeTonhao.hortaTut')}catch(_){}if(!viu){hortaTutorial(b,0);return}}
  const atual=()=>{if(lugarAtual===b)abrirHorta(b)};
  if(escolher!=null){const g=document.createElement('div');g.className='igrid';box.appendChild(g);
   Object.entries(HORTA_PL).forEach(([k,p])=>{const c=document.createElement('button');c.className='icard';c.disabled=eu.dinheiro<p.semente;c.innerHTML=`<span class="e">${p.e}</span>${p.nome}<span class="pr">${money(p.semente)}</span><span class="tg">⏱️ ${p.horas}h · colhe ${p.colhe}</span>`;
    c.onclick=()=>{Som.play('clique');acao(async()=>{tratar(await api.plantar(b.n,escolher,k));Som.play('moeda');toast(p.e+' Plantado! Fica pronto em '+p.horas+'h.',3000);await hortaCarregar(true);atual()})};g.appendChild(c)});
+  {const d=document.createElement('div');d.style.cssText='font-size:12px;opacity:.8;margin:8px 2px';d.innerHTML='💡 Toque numa semente: ela é comprada e plantada na hora. ⏱️ = tempo para ficar pronta. <b>colhe</b> = quantos você ganha.';box.appendChild(d)}
   botao(box,'⬅️ Voltar',()=>abrirHorta(b),{ghost:true});$('placeName').textContent='🌱 Escolha a semente';$('placeSub').textContent='Canteiro '+(escolher+1)+' · a planta cresce mesmo com você fora do jogo.';$('place').classList.remove('hidden');return}
  for(let s=0;s<hortaSlots(b);s++){const r=hortaDe(b.n,s),e=hortaEst(r),p=r&&HORTA_PL[r.planta];
   if(!r)comLinha(box,`🟫 <b>Canteiro ${s+1}</b><br><span style="opacity:.75">vazio</span>`,[['🌱 Plantar',()=>abrirHorta(b,s)]]);
   else if(e===3)comLinha(box,`${p.e} <b>${p.nome}</b><br><span style="color:#7dff9a">pronto para colher!</span>`,[['🧺 Colher',()=>acao(async()=>{const x=tratar(await api.colher(b.n,s));if(x.mochila)eu.mochila=x.mochila;Som.play('moeda');toast(`🧺 Colheu ${x.qtd} ${p.nome.toLowerCase()}! Está na 🎒 mochila.`,3500);await hortaCarregar(true);atual()})]]);
   else comLinha(box,`${p.e} <b>${p.nome}</b><br><span style="opacity:.8">crescendo · ${Math.round(hortaProg(r)*100)}% · falta ${hortaTempo(r)}</span>`,[])}
- const d=document.createElement('div');d.style.cssText='font-size:11.5px;opacity:.7;margin:8px 2px';d.textContent='O que você colhe vai para a mochila: dá para comer em qualquer lugar. Todo mundo vê sua horta crescendo no quintal!';box.appendChild(d);
+ const d=document.createElement('div');d.style.cssText='font-size:11.5px;opacity:.7;margin:8px 2px';d.textContent='O que você colhe vai para a mochila: dá para comer ou vender no Mercadinho. Todo mundo vê sua horta crescendo no quintal!';box.appendChild(d);
+ botao(box,'❓ Como funciona a horta',()=>hortaTutorial(b,0),{ghost:true});
  $('placeName').textContent='🌱 Minha horta';$('placeSub').textContent='Casa '+b.n+' · '+hortaSlots(b)+' canteiros no quintal da frente';$('place').classList.remove('hidden')}
 function abrirLugar(b){
  if(!eu)return;closeCard();lugarAtual=b;const k=b.kind;if(k==='lanchonete'||k==='butique'||k==='quiosque'){abrirComercio(b);comCarregar(true).then(()=>{if(lugarAtual===b&&!$('place').classList.contains('hidden'))abrirComercio(b)});return}let box=$('placeActs');box.innerHTML='';let title=PLACE_TITLE[k]||'',sub='';
@@ -7325,7 +7344,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
 $('cardSocial').onclick=()=>{if(selected&&selected.isPlayer)verPerfil(selected)};
 
 /* ----- aviso de versão nova do site ----- */
-const VERSAO_JOGO='v20261201a';
+const VERSAO_JOGO='v20261201c';
 setInterval(()=>{if(location.protocol!=='https:')return;fetch('/?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t.includes("VERSAO_JOGO='v")&&!t.includes(VERSAO_JOGO))confirmar('🆕 Atualização!','Saiu uma versão nova da cidade. Recarregue para jogar com as novidades.',()=>location.reload())}).catch(()=>{})},180000);
 
 /* ----- menu lateral, empregos e boas-vindas ----- */
