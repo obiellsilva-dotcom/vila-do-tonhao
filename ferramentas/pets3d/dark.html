@@ -1,0 +1,12 @@
+<body style="margin:0;background:#6f7f6a"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import * as PT from './dark.js';
+const P=new URLSearchParams(location.search);const W=+P.get('w')||400;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});r.setPixelRatio(1);r.setSize(W,W);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;document.body.appendChild(r.domElement);
+const sc=new THREE.Scene();const pm=new THREE.PMREMGenerator(r);sc.environment=pm.fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=.5;
+sc.add(new THREE.HemisphereLight(0xdfe8ff,0x202838,1.0));const dl=new THREE.DirectionalLight(0xfff4e8,2.6);dl.position.set(-3,5,4);sc.add(dl);const rim=new THREE.DirectionalLight(0x6fc4ff,4);rim.position.set(3,2,-4);sc.add(rim);
+const EL=.663,Z=+P.get('z')||1.7;const OX=+P.get('ox')||0;const cam=new THREE.OrthographicCamera(-Z+OX,Z+OX,Z,-Z,-50,50);cam.position.set(0,Math.sin(EL)*10,Math.cos(EL)*10);cam.lookAt(0,+P.get('ly')||1.05,0);
+const M=PT.mats();const cache={};
+window.mostra=(nome,yaw,t,fire)=>{sc.children.filter(c=>c.userData.pet).forEach(c=>sc.remove(c));const p=cache[nome]||(cache[nome]=PT[nome](M));p.root.userData.pet=1;p.root.rotation.y=yaw;sc.add(p.root);p.anim(t,false,fire);r.render(sc,cam);return r.domElement.toDataURL('image/png')};
+window.ok=1;
+</script></body>
