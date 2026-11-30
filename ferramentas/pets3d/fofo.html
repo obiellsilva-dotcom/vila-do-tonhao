@@ -1,0 +1,12 @@
+<body style="margin:0;background:#a9c79f"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import * as PT from './pets3d.js';
+const P=new URLSearchParams(location.search);const W=+P.get('w')||400;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});r.setPixelRatio(1);r.setSize(W,W);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.0;document.body.appendChild(r.domElement);
+const sc=new THREE.Scene();const pm=new THREE.PMREMGenerator(r);sc.environment=pm.fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=.35;
+sc.add(new THREE.HemisphereLight(0xeaf6ff,0x3a4a6a,.9));const dl=new THREE.DirectionalLight(0xffffff,2.2);dl.position.set(-2,5,4);sc.add(dl);const rim=new THREE.DirectionalLight(0x9fdcff,2.5);rim.position.set(3,3,-4);sc.add(rim);
+const EL=.663,Z=+P.get('z')||1.45;const cam=new THREE.OrthographicCamera(-Z,Z,Z,-Z,-50,50);cam.position.set(0,Math.sin(EL)*10,Math.cos(EL)*10);cam.lookAt(0,.8,0);
+const M=PT.mats();let pet;
+window.mostra=(nome,yaw,t)=>{if(pet)sc.remove(pet.root);pet=PT[nome](M);pet.root.rotation.y=yaw;sc.add(pet.root);pet.anim(t,false,P.get('f')?+P.get('f'):null);r.render(sc,cam)};
+window.quad=(t)=>{const out=[];for(const [n,y] of [['dragao',.7],['raposa',.7],['cachorro',.7],['papagaio',.5]]){if(!window['P_'+n]){window['P_'+n]=PT[n](M)}const p=window['P_'+n];sc.children.filter(c=>c.userData.pet).forEach(c=>sc.remove(c));p.root.userData.pet=1;p.root.rotation.y=y+Math.sin(t*.6)*.5;sc.add(p.root);p.anim(t,false,null);r.render(sc,cam);out.push(r.domElement.toDataURL('image/png'))}return out};window.ok=1;
+</script></body>
