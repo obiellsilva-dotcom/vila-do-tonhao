@@ -29,7 +29,7 @@ function chifre(M,len,r,curva,m){const st=[];const N=16;for(let i=0;i<=N;i++){co
 function garras(M,par,x,y,z,n,esc){for(let i=0;i<n;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(.018*esc,.09*esc,8),M.garra);c.position.set(x+(i-(n-1)/2)*.035*esc,y,z+.04*esc);c.rotation.x=Math.PI/2+.5;par.add(c)}}
 function cristal(M,r,alt){const g=new THREE.Mesh(new THREE.OctahedronGeometry(r,0),M.cristal);g.scale.set(.6,alt||1.6,.6);return g}
 function olhoMau(M,par,x,y,z,r,rotY){for(const s of [-1,1]){const g=new THREE.Group();const o=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),M.olho);o.scale.set(1.4,.85,.55);g.add(o);const p=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),M.pupila);p.scale.set(.22,.7,.3);p.position.z=r*.42;g.add(p);
- const pal=new THREE.Mesh(new THREE.SphereGeometry(r*1.12,20,10,0,Math.PI*2,0,Math.PI*.3),M.pele2);pal.scale.set(1.45,.9,.75);pal.rotation.set(.35,0,.35*-1);pal.position.set(0,r*.2,0);g.add(pal);
+ const pal=new THREE.Mesh(new THREE.SphereGeometry(r*1.12,20,10,0,Math.PI*2,0,Math.PI*.3),M.pele2);pal.scale.set(1.3,.85,.6);pal.rotation.set(.35,0,.35*-1);pal.position.set(0,r*.2,0);g.add(pal);
  g.position.set(x*s,y,z);g.rotation.set(0,s*(rotY||.6),-s*.3);par.add(g)}}
 // perna articulada: pts = quadril, joelho, tornozelo, pata
 function perna(M,pts,rs,mat,esc){const st=pts.map((p,i)=>S_(p[0],p[1],p[2],rs[i],rs[i]*1.1));const g=new THREE.Group();g.add(loft(st,mat,16));const pe=pts[pts.length-1];
@@ -63,11 +63,11 @@ export function dragao(M){const root=new THREE.Group(),corpo=new THREE.Group();r
  const mand=new THREE.Group();mand.position.set(0,-.1,.0);cab.add(mand);mand.add(loft([S_(0,.0,-.1,.11,.06),S_(0,-.01,.08,.11,.05,{n:2.5}),S_(0,0,.22,.08,.035,{n:2.5}),S_(0,.01,.31,.05,.025)],M.pele2,18));
  for(const s of [-1,1]){const d=new THREE.Mesh(new THREE.ConeGeometry(.014,.06,6),M.garra);d.position.set(.06*s,-.1,.26);d.rotation.x=Math.PI;cab.add(d)}
  
- olhoMau(M,cab,.088,.055,.115,.028,.75);
+ olhoMau(M,cab,.084,.04,.125,.027,.4);
  for(const s of [-1,1]){const n=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),M.pupila);n.position.set(.035*s,-.02,.37);cab.add(n)}
  // chifres: 2 grandes curvados pra trás e pra cima + 2 menores + babados
- for(const s of [-1,1]){const c=chifre(M,.36,.042,.85);c.position.set(.085*s,.12,-.06);c.rotation.set(.12,s*.3,s*.08);cab.add(c);
-  const c2=chifre(M,.16,.024,1.1);c2.position.set(.14*s,.05,-.07);c2.rotation.set(-.15,s*.65,0);cab.add(c2);
+ for(const s of [-1,1]){const c=chifre(M,.22,.032,.75);c.position.set(.075*s,.125,-.06);c.rotation.set(.1,-s*.38,-s*.12);cab.add(c);
+  const c2=chifre(M,.09,.018,.6);c2.position.set(.15*s,.0,-.05);c2.rotation.set(-.1,-s*1.0,0);cab.add(c2);
   const ba=new THREE.Shape();ba.moveTo(0,0);ba.lineTo(.12,.05);ba.lineTo(.07,-.02);ba.lineTo(.13,-.06);ba.lineTo(0,-.08);const bm=new THREE.Mesh(new THREE.ShapeGeometry(ba),M.membrana);bm.position.set(.15*s,0,-.08);bm.rotation.set(0,s>0?-.9:Math.PI+.9,0);cab.add(bm)}
  // asas de dragão (osso na borda, dedos, pele com recortes curvos)
  const asas=[],faiscas=[];
