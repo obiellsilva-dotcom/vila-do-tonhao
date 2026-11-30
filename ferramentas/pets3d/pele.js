@@ -22,7 +22,7 @@ export function pele(opts){const o=Object.assign({cor:0x1a2030,barriga:0x2a6cff,
   .replace('#include <color_fragment>',`#include <color_fragment>
    ${o.tipo==='escama'?`float vv=vor(vRest*uEsc);diffuseColor.rgb*=mix(.7,1.05,smoothstep(0.,.3,vv));`:`diffuseColor.rgb*=.8+.4*n3(vec3(vRest.x*60.,vRest.y*12.,vRest.z*60.));`}`);
  };
- m.userData.o=o;return m}
+ if(o.tipo!=='escama'){m.clearcoat=0;m.roughness=.85;m.metalness=0;m.sheen=.35;m.sheenColor=new THREE.Color(0x3a5a98);m.sheenRoughness=.6}m.userData.o=o;return m}
 export function cores(geo,maskFn,o){const p=geo.attributes.position,n=p.count;const col=new Float32Array(n*3),msk=new Float32Array(n*3),rest=new Float32Array(p.array);
  const c0=new THREE.Color(o.cor),cb=new THREE.Color(o.barriga),ch=new THREE.Color(o.chifre),cg=new THREE.Color(o.garra),t=new THREE.Color();
  for(let i=0;i<n;i++){const m=maskFn(p.getX(i),p.getY(i),p.getZ(i),i);msk.set(m,i*3);t.copy(c0).lerp(cb,m[0]).lerp(ch,m[1]).lerp(cg,m[2]);col.set([t.r,t.g,t.b],i*3)}
