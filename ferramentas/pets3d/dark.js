@@ -3,13 +3,14 @@ const V=(x,y,z)=>new THREE.Vector3(x,y,z);const at=(o,x,y,z)=>{o.position.set(x,
 function escamas(rep){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#808080';x.fillRect(0,0,256,256);
  const r=16;for(let j=-1;j<18;j++)for(let i=-1;i<18;i++){const cx=i*r+(j%2?r/2:0),cy=j*r*.75;const g=x.createRadialGradient(cx,cy-3,1,cx,cy,r*.62);g.addColorStop(0,'#d0d0d0');g.addColorStop(.75,'#8a8a8a');g.addColorStop(1,'#303030');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r*.6,0,7);x.fill()}
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);return t}
+function pelosTex(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#808080';x.fillRect(0,0,256,256);for(let i=0;i<2200;i++){const px=Math.random()*256,py=Math.random()*256,l=6+Math.random()*10;x.strokeStyle=Math.random()<.5?'rgba(255,255,255,.25)':'rgba(0,0,0,.25)';x.lineWidth=1.2;x.beginPath();x.moveTo(px,py);x.lineTo(px+(Math.random()-.5)*3,py+l);x.stroke()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(4,3);return t}
 export function mats(){const S=(c,o)=>new THREE.MeshPhysicalMaterial(Object.assign({color:c,roughness:.5,metalness:.15,clearcoat:.35,clearcoatRoughness:.4,flatShading:false},o||{}));
  const E=(c,i)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:i||2.2,roughness:.3});
  const bm=escamas([10,5]);const fx=(()=>{const c=document.createElement('canvas');c.width=8;c.height=128;const x=c.getContext('2d');for(let i=0;i<10;i++){const g=x.createLinearGradient(0,i*12.8,0,(i+1)*12.8);g.addColorStop(0,'#fff');g.addColorStop(.7,'#bbb');g.addColorStop(1,'#333');x.fillStyle=g;x.fillRect(0,i*12.8,8,12.8)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})();return {cabeca:S(0x1a2030),pele:S(0x1a2030,{bumpMap:bm,bumpScale:.5}),pele2:S(0x0e121d,{bumpMap:bm,bumpScale:.4}),barriga:S(0x2a6cff,{roughness:.35,emissive:0x0a3aa0,emissiveIntensity:.5,map:fx,bumpMap:fx,bumpScale:3}),chifre:S(0xf2f0e8,{vertexColors:true,roughness:.3,clearcoat:1,emissive:0x0a2a60,emissiveIntensity:.12}),garra:new THREE.MeshStandardMaterial({color:0x9fe4ff,emissive:0x2a9cff,emissiveIntensity:1.4,roughness:.2}),
  glow:E(0x3fb4ff,2.5),olho:E(0x30b8ff,1.3),pupila:new THREE.MeshBasicMaterial({color:0x000000}),
  cristal:new THREE.MeshPhysicalMaterial({color:0x5cc8ff,emissive:0x1a7cff,emissiveIntensity:1.6,roughness:.05,metalness:.1,clearcoat:1,flatShading:true}),
  membrana:new THREE.MeshPhysicalMaterial({vertexColors:true,color:0x0c2a6a,emissive:0x061650,emissiveIntensity:.4,roughness:.6,side:THREE.DoubleSide,transparent:true,opacity:.95}),
- pelo:S(0x1a1f2e,{roughness:.75,clearcoat:.1}),pelo2:S(0x2b3550,{roughness:.8,clearcoat:.1}),bico:S(0x0d0d10,{roughness:.2,clearcoat:1}),
+ pelo:S(0x1c202b,{roughness:.9,clearcoat:0,metalness:0,sheen:.25,sheenColor:new THREE.Color(0x3a5a98),bumpMap:pelosTex(),bumpScale:.8}),pelo2:S(0x2b3550,{roughness:.8,clearcoat:.1}),bico:S(0x0d0d10,{roughness:.2,clearcoat:1}),
  fogo:new THREE.MeshBasicMaterial({color:0x7fe8ff,transparent:true,opacity:.9,depthWrite:false})}}
 // ---- loft: tubo com seções superelípticas ao longo de pontos ----
 // st: [{p:Vector3, w, h, n(expoente), dy (desloca o centro p/ cima, fração de h)}]
@@ -103,11 +104,67 @@ export function dragao(M){const root=new THREE.Group(),corpo=new THREE.Group();r
  const nucleo=new THREE.Mesh(new THREE.ConeGeometry(.07,.7,16,1,true),new THREE.MeshBasicMaterial({color:0xcff6ff,transparent:true,opacity:.7,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));nucleo.rotation.x=-Math.PI/2;nucleo.position.z=.35;fogo.add(nucleo);
  const C1=new THREE.Color(0xe8fbff),C2=new THREE.Color(0x2ec4ff),C3=new THREE.Color(0x0b2bd0);
  const q={root,corpo,cab};
- q.anim=(t,mv,fire)=>{const f=fire==null?Math.max(0,Math.sin(t*1.1)*1.6-.6):fire;
+ q.anim=(t,mv,fire)=>{const cic=t%35,f=fire==null?(cic<2.4?Math.sin(Math.PI*cic/2.4):0):fire;
   asas.forEach((a,i)=>{const s=i?-1:1;const b=Math.sin(t*4),vb=Math.cos(t*4);a.rotation.z=s*(b*.42-.02);a.rotation.y=s*(-.22-b*.16);a.rotation.x=b*.08;
    a.userData.mem.material.emissiveIntensity=.35+Math.max(0,-vb)*.9;
    faiscas[i].forEach(F=>{const k=((t*1.4+F.ph)%1);F.m.position.set(F.o.x-k*.05,F.o.y-k*.35,F.o.z-k*.25);const sz=.04*(1-k*.7);F.m.scale.set(sz,sz*1.6,sz);F.m.material.opacity=Math.min(1,(1-k)*(.7+Math.max(0,-vb)*.8))})});
   corpo.position.y=.15+Math.sin(t*4-1)*.05;cab.rotation.x=.1-f*.2+Math.sin(t*1.3)*.04;cab.rotation.y=Math.sin(t*.7)*.2;mand.rotation.x=f*.5;cauda.rotation.y=Math.sin(t*1.8)*.25;cauda.rotation.x=Math.sin(t*2.2)*.06;
   fogo.visible=f>.05;nucleo.scale.set(1,Math.min(1,f*1.3),1);nucleo.material.opacity=.6*Math.min(1,f*1.5);chamas.forEach((b,i)=>{const k=((t*2.0+i/90)%1);const sp=k*k;b.position.set(Math.sin(i*7.1+t*13)*(.02+sp*.2),Math.cos(i*3.3+t*11)*(.02+sp*.14)-sp*.2,k*1.15);const sz=(.05+k*.15)*Math.min(1,f*1.4);b.scale.set(sz,sz*.85,sz*1.6);
    if(k<.2)b.material.color.copy(C1).lerp(C2,k/.2);else b.material.color.copy(C2).lerp(C3,(k-.2)/.8);b.material.opacity=.85*(1-k*k)})};
+ return q}
+// =================== RAPOSA VIP ===================
+function tufo(m,r,h){const g=new THREE.SphereGeometry(1,12,10);const p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);const k=(y+1)/2;p.setX(i,p.getX(i)*(1-k*.85));p.setZ(i,p.getZ(i)*(1-k*.85)*.55)}g.computeVertexNormals();const c=new THREE.Mesh(g,m);c.scale.set(r*.75,h*.6,r*.75);return c}
+export function raposa(M){const root=new THREE.Group(),corpo=new THREE.Group();root.add(corpo);
+ const pelo=M.pelo,peito=M.peito||(M.peito=new THREE.MeshPhysicalMaterial({color:0x9fb0cc,roughness:.85,sheen:.5,sheenColor:new THREE.Color(0x9fd8ff)}));
+ // tronco horizontal (z frente): quadril -> cintura -> peito
+ const tr=[S_(0,.74,-.6,.1,.1),S_(0,.78,-.5,.18,.19),S_(0,.8,-.3,.16,.17),S_(0,.79,-.08,.16,.18,{bot:1.15}),S_(0,.8,.12,.2,.24,{bot:1.45}),S_(0,.88,.27,.19,.25,{bot:1.4}),S_(0,.98,.36,.15,.18)];
+ corpo.add(loft(tr,pelo,24));
+ // pescoço
+ const pes=[S_(0,.96,.34,.15,.17),S_(0,1.08,.43,.14,.15),S_(0,1.2,.5,.125,.13)];corpo.add(loft(pes,pelo,18));
+ // peito com tufos (pelagem clara)
+ corpo.add(loft([S_(0,1.16,.53,.06,.04),S_(0,1.04,.53,.1,.07),S_(0,.92,.48,.11,.07),S_(0,.8,.4,.08,.05),S_(0,.72,.3,.04,.03)],peito,18));
+ for(let i=0;i<5;i++){const a=(i-2)/2;const t=tufo(peito,.045,.13);t.position.set(a*.07,.78-Math.abs(a)*.03,.41-Math.abs(a)*.05);t.rotation.set(Math.PI*.9,0,a*.35);corpo.add(t)}
+ // cabeça
+ const cab=new THREE.Group();cab.position.set(0,1.28,.58);cab.scale.setScalar(2.05);corpo.add(cab);
+ cab.add(loft([S_(0,0,-.1,.09,.08),S_(0,.01,-.04,.14,.105),S_(0,.01,.03,.135,.095,{n:2.3}),S_(0,-.015,.085,.085,.065,{n:2.4}),S_(0,-.03,.135,.05,.042,{n:2.2}),S_(0,-.035,.17,.026,.024)],pelo,22));
+ // focinho claro embaixo + bochechas com tufos
+ cab.add(loft([S_(0,-.05,-.01,.115,.05),S_(0,-.055,.07,.07,.034),S_(0,-.055,.14,.032,.018)],peito,16));
+ for(const s of [-1,1])for(let i=0;i<4;i++){const t=tufo(peito,.05,.17-i*.025);t.position.set(.11*s,-.02-i*.03,-.02-i*.01);t.rotation.set(-.5,0,-s*(1.75+i*.28));cab.add(t)}for(let i=0;i<3;i++){const t=tufo(peito,.045,.12);t.position.set((i-1)*.04,-.09,-.01);t.rotation.set(-2.6,0,(i-1)*.3);cab.add(t)}
+ // nariz e boca com presas
+ const nz=new THREE.Mesh(new THREE.SphereGeometry(.022,10,8),M.bico);nz.position.set(0,-.03,.175);nz.scale.set(1.2,.8,1);cab.add(nz);
+ const mand=new THREE.Group();mand.position.set(0,-.07,.02);cab.add(mand);mand.add(loft([S_(0,0,-.05,.06,.025),S_(0,0,.06,.05,.02),S_(0,.005,.13,.025,.012)],M.pele2,12));
+ for(const s of [-1,1]){const d=new THREE.Mesh(new THREE.ConeGeometry(.009,.035,6),M.garra);d.position.set(.02*s,-.07,.12);d.rotation.x=Math.PI;cab.add(d)}
+ olhoMau(M,cab,.066,.032,.085,.018,.45);
+ // orelhas grandes
+ const orel=[];for(const s of [-1,1]){const g=new THREE.Group();g.position.set(.075*s,.075,-.03);g.rotation.set(-.15,-s*.2,-s*.35);g.scale.set(1.35,1.45,1.35);cab.add(g);
+  const o=loft([S_(0,0,0,.05,.018),S_(0,.08,0,.035,.013),S_(0,.15,0,.012,.006),S_(0,.17,0,.002,.002)].map(e=>Object.assign(e,{side:V(1,0,0)})),pelo,12);g.add(o);
+  const i2=loft([S_(0,.01,.012,.03,.006),S_(0,.08,.01,.02,.005),S_(0,.13,.008,.005,.003)].map(e=>Object.assign(e,{side:V(1,0,0)})),M.pele2,10);g.add(i2);
+  orel.push(g)}
+ // patas longas
+ const pernas=[];const pata=(x,z,yq,frente)=>{const g=new THREE.Group();g.position.set(x,yq,z);corpo.add(g);
+  const pts=frente?[[0,0,0],[0,-.28,.03],[0,-.5,0],[0,-.66,.02]]:[[0,0,0],[0,-.2,-.08],[0,-.42,.02],[0,-.66,-.02]];
+  g.add(loft(pts.map((p,i)=>S_(...p,[.085,.068,.05,.048][i],[.11,.075,.05,.048][i])),pelo,14));
+  g.add(loft([S_(0,-.68,-.02,.055,.03,{bot:.4}),S_(0,-.69,.05,.062,.03,{bot:.4}),S_(0,-.7,.1,.045,.018,{bot:.4})],M.pele2,12));
+  for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(.008,.03,6),M.garra);c.position.set((i-1)*.026,-.705,.12);c.rotation.x=Math.PI/2+.5;g.add(c)}
+  // faixa brilhante na canela
+  
+  pernas.push(g);return g};
+ pata(.1,.3,.76,1);pata(-.1,.3,.76,1);pata(.1,-.46,.76,0);pata(-.1,-.46,.76,0);
+ 
+ // cauda grande e cheia, curvada, ponta clara com fogo azul
+ const cauda=new THREE.Group();cauda.position.set(0,.76,-.6);corpo.add(cauda);
+ const ct=[S_(0,0,0,.08,.08),S_(0,-.06,-.18,.16,.16),S_(0,-.04,-.38,.21,.21),S_(0,.06,-.56,.21,.21),S_(0,.22,-.68,.17,.17),S_(0,.38,-.72,.11,.11),S_(0,.5,-.72,.03,.03)];
+ const cm=loft(ct,pelo,20);cauda.add(cm);
+ // ponta clara
+ const cp=loft([S_(0,.29,-.71,.15,.15),S_(0,.41,-.725,.1,.1),S_(0,.51,-.72,.02,.02)],peito,16);cauda.add(cp);
+ // tufos ao longo da cauda
+ for(let i=0;i<34;i++){const t=.12+i/34*.72;const cc=new THREE.CatmullRomCurve3(ct.map(e=>e.p)).getPointAt(t);const r=ct[Math.round(t*6)].w;const a=i*2.4;const tf=tufo(pelo,.07,.2);tf.position.set(cc.x+Math.cos(a)*r*.8,cc.y+Math.sin(a)*r*.8,cc.z);tf.lookAt(cc.x+Math.cos(a)*2,cc.y+Math.sin(a)*2-1,cc.z-1.5);tf.rotateX(Math.PI/2);cauda.add(tf)}
+ // fogo da cauda
+ const fogo=new THREE.Group();fogo.position.set(0,.5,-.72);cauda.add(fogo);const chamas=[];for(let i=0;i<46;i++){const m=new THREE.MeshBasicMaterial({color:0x7fe8ff,transparent:true,opacity:.9,depthWrite:false});const b=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),m);fogo.add(b);chamas.push(b)}
+ const C1=new THREE.Color(0xe8fbff),C2=new THREE.Color(0x2ec4ff),C3=new THREE.Color(0x0b2bd0);
+ const q={root,corpo,cab};
+ q.anim=(t,mv)=>{corpo.position.y=Math.sin(t*2)*.008;cab.rotation.y=Math.sin(t*.6)*.3;cab.rotation.x=Math.sin(t*.9)*.06;mand.rotation.x=.12+Math.sin(t*.5)*.05;
+  orel.forEach((o,i)=>o.rotation.x=-.2+Math.max(0,Math.sin(t*1.3+i*2.1)*4-3.2)*-.25);cauda.rotation.y=Math.sin(t*1.4)*.35;cauda.rotation.x=Math.sin(t*1.1)*.05;
+  chamas.forEach((b,i)=>{const k=(t*1.5+i/46)%1;b.position.set(Math.sin(i*2.3+t*6)*.1*(1-k),k*.55,Math.cos(i*1.7+t*5)*.08*(1-k)-k*.08);const sz=.09*(1-k*.75);b.scale.set(sz,sz*1.8,sz);
+   if(k<.2)b.material.color.copy(C1).lerp(C2,k/.2);else b.material.color.copy(C2).lerp(C3,(k-.2)/.8);b.material.opacity=.9*(1-k)})};
  return q}
