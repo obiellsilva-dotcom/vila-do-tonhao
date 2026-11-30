@@ -16,7 +16,7 @@ export function mats(){const S=(c,o)=>new THREE.MeshPhysicalMaterial(Object.assi
 // st: [{p:Vector3, w, h, n(expoente), dy (desloca o centro p/ cima, fração de h)}]
 export function loft(st,mat,seg=28,caps=true){const pos=[],idx=[];const X=V(1,0,0);
  for(let i=0;i<st.length;i++){const a=st[Math.max(0,i-1)].p,b=st[Math.min(st.length-1,i+1)].p;const t=b.clone().sub(a).normalize();
-  let s=st[i].side?st[i].side.clone():X.clone();s.sub(t.clone().multiplyScalar(s.dot(t))).normalize();const u=t.clone().cross(s).normalize();if(u.y<0&&!st[i].side){u.negate();s.negate();}
+  let s=st[i].side?st[i].side.clone():X.clone();s.sub(t.clone().multiplyScalar(s.dot(t))).normalize();const u=t.clone().cross(s).normalize();if(u.y<0&&!st[i].side){u.negate();s.negate();}if(s.clone().cross(u).dot(t)<0)s.negate();
   const {w,h}=st[i],n=st[i].n||2.2,bot=st[i].bot==null?1:st[i].bot;
   for(let k=0;k<seg;k++){const ang=k/seg*Math.PI*2,c=Math.cos(ang),sn=Math.sin(ang);const cx=Math.sign(c)*Math.pow(Math.abs(c),2/n),cy=Math.sign(sn)*Math.pow(Math.abs(sn),2/n);
    const hh=cy<0?h*bot:h;const q=st[i].p.clone().add(s.clone().multiplyScalar(cx*w)).add(u.clone().multiplyScalar(cy*hh));pos.push(q.x,q.y,q.z)}}
