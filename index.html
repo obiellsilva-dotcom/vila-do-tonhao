@@ -7551,9 +7551,29 @@ async function pintaTitulos(box){box.innerHTML='<small style="opacity:.7">⏳ Ca
   box.appendChild(d2)});
  const cb=document.createElement('button');cb.className='btn ghost tiCod';cb.textContent='🎟️ Tenho um código';cb.onclick=()=>{confirmar('🎟️ Código de título','<input id="tiCodigo" maxlength="30" placeholder="Digite o código" style="width:100%;text-transform:uppercase">',null,[['Resgatar',()=>{const v=($('tiCodigo')||{}).value||'';acao(async()=>{const r=await api.resgatarCodigo(v);toast('🎉 Você ganhou o título '+(TITULOS[r.titulo]||{n:r.titulo}).n+'!',4000);Som.play('nivel');pintaTitulos(box)})}],['Cancelar',()=>{}]])};box.appendChild(cb)}
 
-function coroaVip(c,x,y){const k=(Math.sin(now*4)+1)/2,b=Math.sin(now*3)*1;c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(x,y+b,0,x,y+b,11);g.addColorStop(0,`rgba(90,200,255,${.45+.4*k})`);g.addColorStop(1,'rgba(40,140,255,0)');c.fillStyle=g;c.beginPath();c.arc(x,y+b,11,0,7);c.fill();c.restore();
- c.save();c.translate(x,y+b);c.fillStyle='#2f8bff';c.strokeStyle='#0b2a6a';c.lineWidth=.8;c.beginPath();c.moveTo(-6,3);c.lineTo(-7,-3);c.lineTo(-3.5,0);c.lineTo(0,-5);c.lineTo(3.5,0);c.lineTo(7,-3);c.lineTo(6,3);c.closePath();c.fill();c.stroke();
- c.fillStyle='#9fe8ff';c.fillRect(-6,1.6,12,1.6);for(const [px,py] of [[-7,-3],[0,-5],[7,-3]]){c.fillStyle='#e8fbff';c.beginPath();c.arc(px,py,1.1,0,7);c.fill()}if(k>.7){c.fillStyle='#fff';c.fillRect(-.4,-8,.8,2.4);c.fillRect(-1.2,-7.2,2.4,.8)}c.restore()}
+function crFaisca(c,x,y,s,a){c.fillStyle=`rgba(235,252,255,${a})`;c.beginPath();c.moveTo(x,y-1.8*s);c.lineTo(x+.35*s,y-.35*s);c.lineTo(x+1.8*s,y);c.lineTo(x+.35*s,y+.35*s);c.lineTo(x,y+1.8*s);c.lineTo(x-.35*s,y+.35*s);c.lineTo(x-1.8*s,y);c.lineTo(x-.35*s,y-.35*s);c.closePath();c.fill()}
+function crGema(c,x,y,r,cor,lum){c.fillStyle=cor;c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r*.85,y);c.lineTo(x,y+r);c.lineTo(x-r*.85,y);c.closePath();c.fill();c.fillStyle=`rgba(255,255,255,${.35+.5*lum})`;c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r*.42,y-r*.2);c.lineTo(x,y);c.closePath();c.fill()}
+// coroa 3D girando: n pontas em volta, desenha o lado de trás primeiro e a frente depois
+function crGira(c,o){const n=o.n,R=5.3,ry=1.7,top=-.9,bot=1.9,H=o.H||3.6,rot=now*(o.vel||1.3),L=-.6,seg=n*4,parts=[];
+ const col=(a,base)=>{const l=Math.cos(a-L);return shadeRGB(base,l)};
+ for(let i=0;i<seg;i++){const a0=rot+i/seg*6.283,a1=rot+(i+1)/seg*6.283,am=(a0+a1)/2;parts.push({z:Math.sin(am),f:()=>{const x0=Math.cos(a0)*R,x1=Math.cos(a1)*R,y0=Math.sin(a0)*ry,y1=Math.sin(a1)*ry;c.fillStyle=col(am,o.aro);c.beginPath();c.moveTo(x0,top+y0);c.lineTo(x1,top+y1);c.lineTo(x1,bot+y1);c.lineTo(x0,bot+y0);c.closePath();c.fill();
+   if(Math.sin(am)<0){c.fillStyle='rgba(5,20,70,.45)';c.beginPath();c.moveTo(x0,top+y0);c.lineTo(x1,top+y1);c.lineTo(x1,bot+y1);c.lineTo(x0,bot+y0);c.closePath();c.fill()}
+   if(Math.sin(am)>0){c.fillStyle=col(am,o.friso);c.fillRect(Math.min(x0,x1),bot-1+(y0+y1)/2,Math.abs(x1-x0)+.05,.7)}}})}
+ for(let i=0;i<n;i++){const a=rot+(i+.5)/n*6.283,da=6.283/n*.42,z=Math.sin(a),xa=Math.cos(a-da)*R,xb=Math.cos(a+da)*R,ya=Math.sin(a-da)*ry,yb=Math.sin(a+da)*ry,xt=Math.cos(a)*R*.96,yt=Math.sin(a)*ry;
+  parts.push({z:z+.01,f:()=>{const xm=Math.cos(a)*R,ym=Math.sin(a)*ry;c.fillStyle=col(a-da,o.ponta);c.beginPath();c.moveTo(xa,top+ya);c.lineTo(xt,top-H+yt);c.lineTo(xm,top+ym+.15);c.closePath();c.fill();c.fillStyle=col(a+da+.6,o.ponta);c.beginPath();c.moveTo(xm,top+ym+.15);c.lineTo(xt,top-H+yt);c.lineTo(xb,top+yb);c.closePath();c.fill();
+    crGema(c,xt,top-H+yt-.2,o.gp||.75,o.gemas[i%o.gemas.length],Math.max(0,Math.cos(a-L)));
+    if(z>0&&o.gemaAro)crGema(c,Math.cos(a)*R,(top+bot)/2+.2+Math.sin(a)*ry,.7,o.gemaAro[i%o.gemaAro.length],Math.max(0,Math.cos(a-L)))}})}
+ c.save();c.shadowColor='rgba(8,30,90,.9)';c.shadowBlur=1.2;parts.sort((p,q)=>p.z-q.z).forEach(p=>p.f());c.restore();
+ // brilho que corre o aro da frente
+ const t=(now*.8)%1.4;if(t<1){c.fillStyle=`rgba(255,255,255,${.6*(1-Math.abs(t-.5)*2)})`;c.beginPath();c.ellipse(-R+t*2*R,(top+bot)/2+ry*.6,1,1.6,0,0,7);c.fill()}}
+const _rgbC={};function shadeRGB(hex,l){const k=hex+'|'+Math.round(l*10);if(_rgbC[k])return _rgbC[k];const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=.85+.45*Math.max(0,l)-.12*Math.max(0,-l),w=l>.8?(l-.8)*400:0;r=Math.min(255,r*f+w);g=Math.min(255,g*f+w);b=Math.min(255,b*f+w*.7);return _rgbC[k]=`rgb(${r|0},${g|0},${b|0})`}
+// coroa VIP (modelo 2 escolhido pelo dono): coroa de diamante girando com anel de luz e faíscas
+function coroaVip(c,x,y){const k=(Math.sin(now*3)+1)/2,b=Math.sin(now*2.2)*.9;c.save();c.translate(x,y+b);
+ c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(0,-1,0,0,-1,10);g.addColorStop(0,`rgba(90,200,255,${.22+.25*k})`);g.addColorStop(1,'rgba(40,140,255,0)');c.fillStyle=g;c.beginPath();c.arc(0,-1,10,0,7);c.fill();c.restore();
+ const anel=fr=>{c.save();c.globalCompositeOperation='lighter';c.strokeStyle='rgba(120,215,255,.8)';c.lineWidth=.6;c.beginPath();c.ellipse(0,.6,8.2,2.4,0,fr?0:Math.PI,fr?Math.PI:6.283);c.stroke();const a=now*2.6,px=Math.cos(a)*8.2,py=.6+Math.sin(a)*2.4;if((Math.sin(a)>0)===fr)crFaisca(c,px,py,.8,1);c.restore()};
+ anel(false);crGira(c,{n:6,aro:'#3d82ee',friso:'#d6f2ff',ponta:'#69b8ff',H:3.2,gemas:['#5fe3ff','#ffffff','#7f9bff'],gemaAro:['#ff4fd8','#5fe3ff']});anel(true);
+ for(let i=0;i<3;i++){const tw=(Math.sin(now*5+i*2.1)+1)/2;if(tw>.6)crFaisca(c,[-6,6,1][i],[-4,-3.4,-6.4][i],.7*tw,tw)}
+ c.restore()}
 function trofeuTop(c,x,y){const k=(Math.sin(now*4)+1)/2,b=Math.sin(now*3)*1;c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(x,y+b,0,x,y+b,11);g.addColorStop(0,`rgba(255,215,64,${.45+.4*k})`);g.addColorStop(1,'rgba(255,200,0,0)');c.fillStyle=g;c.beginPath();c.arc(x,y+b,11,0,7);c.fill();c.restore();c.font='11px sans-serif';c.textAlign='center';c.fillText('🏆',x,y+b+4);c.textAlign='left'}
 function trofeu(c,x,y){const k=(Math.sin(now*4)+1)/2,b=Math.sin(now*3)*1.2;c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(x,y+b,0,x,y+b,13);g.addColorStop(0,`rgba(255,215,64,${.5+.4*k})`);g.addColorStop(1,'rgba(255,200,0,0)');c.fillStyle=g;c.beginPath();c.arc(x,y+b,13,0,7);c.fill();c.restore();
  c.save();c.font='11px sans-serif';c.textAlign='center';c.textBaseline='middle';c.shadowColor='#ffd23f';c.shadowBlur=6+k*6;c.fillText('🏛️',x,y+b);c.restore();
