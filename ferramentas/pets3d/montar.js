@@ -73,13 +73,34 @@ export function dragaoReal(res=190){
  const fogo=new THREE.Group();for(let i=0;i<6;i++){const pl=new THREE.Mesh(new THREE.PlaneGeometry(.75,1.7,1,1),fogoM);pl.geometry.translate(0,.85,0);pl.rotation.x=Math.PI/2;const w=new THREE.Group();w.add(pl);w.rotation.z=i*Math.PI/6;fogo.add(w)}
  const cp=OSSOS.cab[0];fogo.position.set(0,1.555-cp[1],.84-cp[2]);fogo.rotation.x=.08;bn('cab').add(fogo);
  const q={root,corpo,bones,bn};
- q.anim=(t,mv,fire)=>{const cic=t%35,f=fire==null?(cic<2.6?Math.sin(Math.PI*cic/2.6):0):fire;
-  asas.forEach((a,i)=>{const s=i?-1:1;const b=Math.sin(t*4),vb=Math.cos(t*4);a.rotation.z=s*(b*.36+.4);a.rotation.y=s*(-.7-b*.14);a.rotation.x=b*.08;a.userData.mem.material.emissiveIntensity=.35+Math.max(0,-vb)*.9;
-   faiscas[i].forEach(F=>{const k=((t*1.4+F.ph)%1);F.m.position.set(F.o.x-k*.05,F.o.y-k*.35,F.o.z-k*.25);const sz=.035*(1-k*.7);F.m.scale.set(sz,sz*1.6,sz);F.m.material.opacity=Math.min(1,(1-k)*(.6+Math.max(0,-vb)*.8))})});
-  bones[0].position.y=OSSOS.corpo[0][1]+.12+Math.sin(t*4-1)*.04;
-  bn('pesc').rotation.x=.05*Math.sin(t*1.3)-f*.06;bn('pesc').rotation.y=Math.sin(t*.7)*.12;bn('cab').rotation.x=Math.sin(t*1.1)*.05-f*.12;bn('cab').rotation.y=Math.sin(t*.7+.5)*.15;
+ const lerp=(a,b,k)=>a+(b-a)*k;let fase=0,tl=null;const XA=new THREE.Vector3(1,0,0),YA=new THREE.Vector3(0,1,0),ZA=new THREE.Vector3(0,0,1);
+ // mv 0..1: 0 = pairando parado, 1 = voando para a frente
+ q.anim=(t,mv=0,fire)=>{const w=Math.max(0,Math.min(1,mv||0));const cic=t%35;let f=fire==null?(cic<2.6?Math.sin(Math.PI*cic/2.6):0):fire;f*=1-w;
+  // fase da batida (frequência muda suave entre pairar e voar)
+  const dt=tl==null?1/30:Math.max(0,Math.min(.1,t-tl));tl=t;fase+=dt*lerp(4,5.2,w);
+  const st=Math.sin(fase-.45*Math.sin(fase));          // descida rápida, subida lenta
+  const up=Math.max(0,Math.cos(fase));                    // subindo
+  const pitch=w*1.05;
+  asas.forEach((a,i)=>{const s=i?-1:1;const amp=lerp(.36,.75,w),base=lerp(.4,.25,w);
+   const eh=new THREE.Euler(0,s*(-.7-st*.16),s*(st*.36+.4));const qh=new THREE.Quaternion().setFromEuler(eh);
+   const qf=new THREE.Quaternion().setFromAxisAngle(XA,-pitch).multiply(new THREE.Quaternion().setFromAxisAngle(ZA,s*(st*.72+.22))).multiply(new THREE.Quaternion().setFromAxisAngle(XA,-1.3+up*.15)).multiply(new THREE.Quaternion().setFromAxisAngle(YA,s*.15));
+   a.quaternion.copy(qh).slerp(qf,w);
+   a.scale.set(s*(1-up*.22*w),1,1);a.userData.mem.material.emissiveIntensity=.35+Math.max(0,-Math.cos(fase))*.9;
+   faiscas[i].forEach(F=>{const k=((t*1.4+F.ph)%1);F.m.position.set(F.o.x-k*.05,F.o.y-k*.35,F.o.z-k*.25-k*.4*w);const sz=.035*(1-k*.7);F.m.scale.set(sz,sz*1.6,sz);F.m.material.opacity=Math.min(1,(1-k)*(.6+Math.max(0,-Math.cos(fase))*.8))})});
+  // corpo: sobe na descida da asa
+  bones[0].rotation.x=pitch+Math.sin(fase+1.2)*.04*w;bones[0].rotation.z=w*Math.sin(t*.9)*.06;
+  bones[0].position.y=OSSOS.corpo[0][1]+.12-st*lerp(.04,.05,w)+w*.05;bones[0].position.z=w*-.1;
+  // pescoço e cabeça olham para a frente
+  bn('pesc').rotation.x=lerp(.05*Math.sin(t*1.3)-f*.06,-.62+Math.sin(fase+2)*.03,w);bn('pesc').rotation.y=lerp(Math.sin(t*.7)*.12,Math.sin(t*.5)*.06,w);
+  bn('cab').rotation.x=lerp(Math.sin(t*1.1)*.05-f*.12,-.38+Math.sin(fase+2.4)*.04,w);bn('cab').rotation.y=lerp(Math.sin(t*.7+.5)*.15,Math.sin(t*.5+.4)*.08,w);
   bn('mand').rotation.x=f*.42+Math.max(0,Math.sin(t*.9))*.03;
-  bn('c1').rotation.y=Math.sin(t*1.6)*.12;bn('c2').rotation.y=Math.sin(t*1.6-.8)*.2;bn('c3').rotation.y=Math.sin(t*1.6-1.6)*.28;bn('c2').rotation.x=Math.sin(t*2)*.05;
-  bn('pe').rotation.x=.1+Math.sin(t*4-1.5)*.08;bn('pd').rotation.x=.1+Math.sin(t*4-1.3)*.08;bn('be').rotation.x=Math.sin(t*2)*.1;bn('bd').rotation.x=Math.sin(t*2+.3)*.1;
+  // cauda: fica atrás e ondula em onda
+  const tf=lerp(1.6,2.6,w),ta=lerp(1,1.4,w);
+  bn('c1').rotation.x=lerp(0,-.95,w)+w*Math.sin(fase-1)*.05;bn('c1').rotation.y=Math.sin(t*tf)*.12*ta;
+  bn('c2').rotation.x=lerp(Math.sin(t*2)*.05,.12+Math.sin(t*tf-.9)*.1,w);bn('c2').rotation.y=Math.sin(t*tf-.8)*.2*ta;
+  bn('c3').rotation.x=w*(.1+Math.sin(t*tf-1.8)*.14);bn('c3').rotation.y=Math.sin(t*tf-1.6)*.28*ta;
+  // pernas recolhidas no voo
+  bn('pe').rotation.x=lerp(.1+Math.sin(fase-1.5)*.08,.95+Math.sin(fase-1.5)*.05,w);bn('pd').rotation.x=lerp(.1+Math.sin(fase-1.3)*.08,.95+Math.sin(fase-1.3)*.05,w);
+  bn('be').rotation.x=lerp(Math.sin(t*2)*.1,.7,w);bn('bd').rotation.x=lerp(Math.sin(t*2+.3)*.1,.7,w);
   fogoM.uniforms.uT.value=t;fogoM.uniforms.uF.value=Math.min(1,f*1.4);fogo.visible=f>.02};
  return q}

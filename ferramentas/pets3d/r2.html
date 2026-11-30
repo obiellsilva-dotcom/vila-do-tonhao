@@ -7,5 +7,5 @@ const sc=new THREE.Scene();const pm=new THREE.PMREMGenerator(r);sc.environment=p
 sc.add(new THREE.HemisphereLight(0xdfe8ff,0x202838,.8));const dl=new THREE.DirectionalLight(0xfff4e8,2.8);dl.position.set(-3,5,4);sc.add(dl);const rim=new THREE.DirectionalLight(0x6fc4ff,3.5);rim.position.set(3,2,-4);sc.add(rim);
 const EL=.663,Z=+P.get('z')||1.1,LY=+P.get('ly')||1.0;const OX=+P.get('ox')||0;const cam=new THREE.OrthographicCamera(-Z+OX,Z+OX,Z,-Z,-50,50);const LZ=+P.get('lz')||0;cam.position.set(0,LY+Math.sin(EL)*10,LZ+Math.cos(EL)*10);cam.lookAt(0,LY,LZ);
 const t0=performance.now();const {raposaReal}=await import('./raposa2.js');const D=raposaReal(+P.get('res')||190);window.T=(performance.now()-t0)|0;window.NV=D.corpo.geometry.attributes.position.count;const g=D.root;sc.add(g);
-window.mostra=(yaw,t,f)=>{g.rotation.y=yaw;const HX=+P.get('hz')||0;g.position.set(-Math.sin(yaw)*HX,0,-Math.cos(yaw)*HX);D.anim(t==null?1:t,false,f==null?null:f);r.render(sc,cam);return r.domElement.toDataURL('image/png')};window.ok=1;
+window.mostra=(yaw,t,f)=>{g.rotation.y=yaw;const HX=+P.get('hz')||0;g.position.set(-Math.sin(yaw)*HX,0,-Math.cos(yaw)*HX);D.anim(t==null?1:t,f==null?0:f);r.render(sc,cam);return r.domElement.toDataURL('image/png')};window.ok=1;
 </script></body>
