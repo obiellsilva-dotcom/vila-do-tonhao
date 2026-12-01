@@ -1866,7 +1866,7 @@ function paintCondo(c){c.save();c.strokeStyle='rgba(255,255,255,.75)';c.lineWidt
  c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=2;c.strokeRect(T(21)+4,T(-7)+4,T(8)-8,T(3)-8);c.beginPath();c.moveTo(T(25),T(-7)+4);c.lineTo(T(25),T(-4)-4);c.stroke();c.beginPath();c.arc(T(25),T(-5.5),18,0,7);c.stroke();c.restore()}
 
 // ===== texturas do chão (desenhadas uma vez, repetidas sem emenda) =====
-let GFX_CALC='A';try{GFX_CALC=localStorage.getItem('cidadeTonhao.gfx.calc')||'A'}catch(_){}
+const GFX_CALC='A'; // calçada escolhida pelo dono: cimento
 const TEXC={};
 function texPat(nome){if(TEXC[nome]!==undefined)return TEXC[nome];let pat=null;try{
  const S=nome==='grama'||nome==='asfalto'||nome==='calcB'?128:64,K=2,cv=document.createElement('canvas');cv.width=cv.height=S*K;const g=cv.getContext('2d');g.scale(K,K);
@@ -4757,7 +4757,7 @@ function drawPocas(vx0,vy0,vx1,vy1){if(!(chuva>.05&&cam.z>.5)||sobTeto())return;
 }
 
 // ===== luz do dia: cor do sol muda com a hora (manhã, meio-dia, fim de tarde dourado, pôr do sol) =====
-let GFX_LUZ='A';try{GFX_LUZ=localStorage.getItem('cidadeTonhao.gfx.luz')||'A'}catch(_){}
+const GFX_LUZ='A'; // luz escolhida pelo dono: natural
 let VIN=null;
 function vinheta(){if(VIN)return VIN;const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),gr=g.createRadialGradient(128,128,70,128,128,181);gr.addColorStop(0,'rgba(10,6,20,0)');gr.addColorStop(1,'rgba(10,6,20,1)');g.fillStyle=gr;g.fillRect(0,0,256,256);VIN=c;return c}
 const LUZC={k:'',mul:null,scr:null,vin:0};
