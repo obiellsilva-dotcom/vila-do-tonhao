@@ -5676,6 +5676,63 @@ const NOV_SLIDES=[
  {t:'👑 Visual VIP novo',x:'Coroa de <b>diamante azul</b> girando, nome com <b>placa de diamantes</b>, <b>balão de fala VIP</b>, <b>pegadas de cristal</b> e aviso quando um VIP chega na cidade. Títulos novos: <b>VIP 1 mês</b>, <b>VIP 3 meses</b> e <b>VIP Lenda</b>.',d:(g,t)=>novEmo(g,t,'👑','💎 ✨ 👣')},
  {t:'🎒 Conforto VIP',x:'VIP agora tem <b>mochila de 40</b> de cada item, <b>casa com até 120 móveis</b> e ganha o <b>dobro de XP</b> na recompensa diária. Seu visual VIP volta sozinho quando você renova.',d:(g,t)=>novEmo(g,t,'🎒','🏠 ⭐ 🔄')}
 ];
+
+/* ===== Agradecimento aos testadores + título Pioneiro (até 31/12/2026). Aparece 1 vez depois das novidades; depois fica o botão 🎉 no canto ===== */
+const AGR_ATE=Date.parse('2027-01-01T00:00:00-03:00');
+function agrK(){return 'cidadeTonhao.agr.'+(eu&&eu.id)}
+function agrPego(){try{return localStorage.getItem(agrK()+'.pego')==='1'}catch(_){return false}}
+function agrBotao(){let b=document.getElementById('agrBtn');const mostra=eu&&Date.now()<AGR_ATE&&!agrPego();
+ if(!mostra){if(b)b.remove();return}
+ if(!b){b=document.createElement('button');b.id='agrBtn';b.innerHTML='🎉 <span>Presente</span>';b.style.cssText='position:fixed;left:calc(10px + env(safe-area-inset-left,0px));top:calc(92px + env(safe-area-inset-top,0px));z-index:30;border:2px solid #ffd23f;background:linear-gradient(135deg,#ff7a2f,#e8338a);color:#fff;font:700 13px Fredoka,sans-serif;border-radius:999px;padding:5px 11px;box-shadow:0 3px 12px rgba(0,0,0,.4);animation:agrPulse 1.6s ease-in-out infinite';b.onclick=()=>abrirAgradecimento();document.body.appendChild(b)}}
+function abrirAgradecimento(){if(document.getElementById('agr'))return;const el=document.createElement('div');el.id='agr';
+ el.innerHTML=`<style>@keyframes agrPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+ #agr{position:fixed;inset:0;z-index:90;background:#120a1e;display:flex;flex-direction:column;font-family:Fredoka,sans-serif;color:#fff;overflow:auto}
+ #agr .ft{position:relative;width:100%;max-width:640px;margin:0 auto;aspect-ratio:960/1000;flex:none}#agr canvas{width:100%;height:100%;display:block}
+ #agr .tx{max-width:640px;margin:0 auto;padding:14px max(18px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+ #agr h2{margin:0;font-size:26px;line-height:1.15;color:#ffd23f;text-align:center;text-shadow:0 2px 0 #7a2a10}
+ #agr p{margin:0;font-size:15.5px;line-height:1.45;color:#f3e8ff}#agr b{color:#ffd23f}
+ #agr .tit{align-self:center;background:linear-gradient(135deg,#2b6cff,#7a3cff);border:2px solid #9fd0ff;border-radius:14px;padding:8px 16px;font-weight:700;font-size:17px;box-shadow:0 0 18px rgba(120,170,255,.55)}
+ #agr label{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.08);border-radius:12px;padding:10px;font-size:14.5px;cursor:pointer}
+ #agr input{width:22px;height:22px;flex:none;accent-color:#ffd23f;margin:1px 0 0}
+ #agr .bt{border:0;border-radius:14px;padding:14px;font:700 18px Fredoka,sans-serif;color:#3a1d10;background:linear-gradient(#ffe066,#f4b81c);box-shadow:0 4px 0 #b07a0a}
+ #agr .bt:disabled{filter:grayscale(1) brightness(.6);box-shadow:none}#agr .fx{background:none;border:0;color:#c9b8e6;font:600 14px Fredoka,sans-serif;padding:6px}
+ #agr .x{position:absolute;right:10px;top:calc(10px + env(safe-area-inset-top,0px));width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:20px}</style>
+ <div class="ft"><canvas width="960" height="1000"></canvas><button class="x" aria-label="Fechar">✕</button></div>
+ <div class="tx"><h2>🍻 Obrigado, pioneiro!</h2>
+ <p>O Tonhão e toda a Vila agradecem de coração por você <b>jogar e testar a Vila do Tonhão</b> antes de todo mundo. Cada bug que você achou, cada ideia e cada hora que você passou na cidade ajudaram a deixar o jogo melhor.</p>
+ <p>🚀 Estamos chegando ao fim do <b>teste fechado</b> e nos aproximando da próxima etapa: o <b>lançamento oficial na Play Store</b>, quando a Vila fica aberta para todo mundo baixar. Chama os amigos que vem aí!</p>
+ <p>Como agradecimento, você ganha um título que <b>nunca mais vai ser distribuído</b> depois de 31/12:</p>
+ <div class="tit">🧪 Pioneiro</div>
+ <label><input type="checkbox" id="agrOk"> Li a mensagem e quero receber o meu título de Pioneiro.</label>
+ <button class="bt" id="agrPegar" disabled>🎖️ Resgatar título Pioneiro</button>
+ <button class="fx" id="agrDepois">Agora não</button></div>`;
+ document.body.appendChild(el);try{localStorage.setItem(agrK()+'.visto','1')}catch(_){}
+ const cv=el.querySelector('canvas'),g=cv.getContext('2d'),img=new Image();img.src='novidades/agradecimento.webp';
+ const P=[],cores=['#ffd23f','#5fd3ff','#ff6bb5','#7dff6b','#ff8a3d','#c69bff','#ffffff'];let prox=0,vivo=true,t0=performance.now();
+ const solta=t=>{const x=90+Math.random()*780,y=70+Math.random()*190,cor=cores[Math.random()*cores.length|0],n=46+Math.random()*30|0,v=1.6+Math.random()*1.4,du=Math.random()<.3;
+  P.push({x,y:1000,ty:y,sx:x,t,f:'sobe',cor});};
+ const estoura=(f,t)=>{const n=70,v=3.6+Math.random()*1.8;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+Math.random()*.1,vv=v*(.75+Math.random()*.35);P.push({x:f.x,y:f.y,vx:Math.cos(a)*vv,vy:Math.sin(a)*vv,t,f:'faisca',cor:Math.random()<.15?'#ffffff':f.cor,vida:1.5+Math.random()*.7})}P.push({x:f.x,y:f.y,t,f:'flash',cor:f.cor})};
+ let last=performance.now();
+ const loop=n=>{if(!vivo||!el.isConnected)return;const dt=Math.min(.05,(n-last)/1000);last=n;const t=(n-t0)/1000;
+  g.globalCompositeOperation='source-over';{const sk=g.createLinearGradient(0,0,0,300);sk.addColorStop(0,'#050414');sk.addColorStop(1,'#0e1430');g.fillStyle=sk;g.fillRect(0,0,960,300);for(let i=0;i<70;i++){g.fillStyle=`rgba(255,255,255,${.25+.5*((i*37)%10)/10})`;g.fillRect((i*137)%960,(i*71)%260,2,2)}}if(img.complete&&img.naturalWidth){g.drawImage(img,0,280,960,720);const fd=g.createLinearGradient(0,280,0,340);fd.addColorStop(0,'#0e1430');fd.addColorStop(1,'rgba(14,20,48,0)');g.fillStyle=fd;g.fillRect(0,280,960,60)}
+  if(t>prox){solta(t);if(Math.random()<.35)solta(t+.1);prox=t+.3+Math.random()*.5}
+  g.globalCompositeOperation='lighter';
+  for(let i=P.length-1;i>=0;i--){const f=P[i],a=t-f.t;
+   if(f.f==='sobe'){const k=Math.min(1,a/.9);f.y=1000-(1000-f.ty)*(1-(1-k)*(1-k));f.x=f.sx+Math.sin(a*9)*2;g.fillStyle='rgba(255,230,180,.9)';g.beginPath();g.arc(f.x,f.y,2.6,0,7);g.fill();for(let k2=1;k2<6;k2++){g.fillStyle=`rgba(255,200,120,${.3-k2*.05})`;g.beginPath();g.arc(f.x,f.y+k2*9,2-k2*.25,0,7);g.fill()}if(k>=1){estoura(f,t);P.splice(i,1)}continue}
+   if(f.f==='flash'){if(a>.35){P.splice(i,1);continue}const r=90+a*260,gr=g.createRadialGradient(f.x,f.y,0,f.x,f.y,r);gr.addColorStop(0,`rgba(255,240,210,${.7*(1-a/.35)})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(f.x-r,f.y-r,2*r,2*r);continue}
+   if(a>f.vida){P.splice(i,1);continue}f.vy+=1.4*dt;f.vx*=.985;f.vy*=.985;const ox=f.x,oy=f.y;f.x+=f.vx*60*dt;f.y+=f.vy*60*dt;const al=Math.max(0,1-a/f.vida);g.strokeStyle=f.cor;g.globalAlpha=al;g.lineWidth=3.6;g.beginPath();g.moveTo(ox-f.vx*3,oy-f.vy*3);g.lineTo(f.x,f.y);g.stroke();if(Math.random()<.4){g.fillStyle='#fff';g.fillRect(f.x-1.5,f.y-1.5,3,3)}g.globalAlpha=1}
+  requestAnimationFrame(loop)};requestAnimationFrame(loop);
+ const fecha=()=>{vivo=false;el.remove();agrBotao()};
+ el.querySelector('.x').onclick=fecha;el.querySelector('#agrDepois').onclick=fecha;
+ const ok=el.querySelector('#agrOk'),bt=el.querySelector('#agrPegar');ok.onchange=()=>{bt.disabled=!ok.checked};
+ if(agrPego()){bt.textContent='✅ Você já tem o título Pioneiro';ok.checked=true;ok.disabled=true;bt.disabled=true}
+ bt.onclick=()=>{if(!ok.checked)return;bt.disabled=true;bt.textContent='⏳ Resgatando...';
+  api.resgatarCodigo('PIONEIRO-VILA').then(()=>true,e=>{if(/já tem/i.test(e&&e.message||''))return true;throw e}).then(()=>{try{localStorage.setItem(agrK()+'.pego','1')}catch(_){}Som.play('nivel');bt.textContent='🎉 Título Pioneiro resgatado!';toast('🧪 Você ganhou o título Pioneiro! Use no seu perfil.',5000);setTimeout(fecha,2200)})
+   .catch(e=>{bt.disabled=false;bt.textContent='🎖️ Resgatar título Pioneiro';toast('⚠️ '+((e&&e.message)||'Não deu agora, tente de novo.'),4000)})}}
+// aparece sozinha 1 vez, depois que o aviso de novidades fechar (ou se não teve aviso)
+setInterval(()=>{try{if(!eu||Date.now()>AGR_ATE)return;agrBotao();if(window.__agrT==null)window.__agrT=Date.now();if(Date.now()-window.__agrT<9000)return;
+ if(document.getElementById('novid')||document.getElementById('agr')||agrPego())return;let visto=false;try{visto=localStorage.getItem(agrK()+'.visto')==='1'}catch(_){}if(visto)return;
+ if([...document.querySelectorAll('.modal')].some(m=>!m.classList.contains('hidden')))return;abrirAgradecimento()}catch(e){}},1500);
 let novAnim=null,NOV_OFF=null;
 async function mostrarNovidades(){if(!eu||document.getElementById('novid'))return;const kk='cidadeTonhao.novid.'+NOVID+'.'+eu.id;try{if(localStorage.getItem(kk))return}catch(_){}
  const marca=()=>{try{localStorage.setItem(kk,'1')}catch(_){}api.vistoNovidades(NOVID).catch(()=>{})};
@@ -7484,7 +7541,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
 $('cardSocial').onclick=()=>{if(selected&&selected.isPlayer)verPerfil(selected)};
 
 /* ----- aviso de versão nova do site ----- */
-const VERSAO_JOGO='v20261202c';
+const VERSAO_JOGO='v20261202d';
 setInterval(()=>{if(location.protocol!=='https:')return;fetch('/?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t.includes("VERSAO_JOGO='v")&&!t.includes(VERSAO_JOGO))confirmar('🆕 Atualização!','Saiu uma versão nova da cidade. Recarregue para jogar com as novidades.',()=>location.reload())}).catch(()=>{})},180000);
 
 /* ----- menu lateral, empregos e boas-vindas ----- */
