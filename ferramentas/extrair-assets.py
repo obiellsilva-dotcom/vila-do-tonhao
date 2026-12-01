@@ -21,6 +21,8 @@ def troca_raw(m):
     n[0]+=1;return "'"+salva(b)+"'"
 s=re.sub(r"'([A-Za-z0-9+/=]{%d,})'"%MIN,troca_raw,s)
 s=s.replace("'__NASSETS__'","'%d'"%len(set(re.findall(r"a/[0-9a-f]{16}\.[a-z0-9]+",s))))
+vm=re.search(r"const VERSAO_JOGO='(v[0-9a-z]+)'",s)
+if vm:s=s.replace('<head>','<head>\n<!-- VERSAO_JOGO=\''+vm.group(1)+'\' -->',1)
 # o código principal vira arquivo separado com "defer": a tela de carregamento aparece e anima antes do código pesado rodar
 ini="<script>\n(()=>{\n'use strict';window.__mainOk=1;"
 if ini in s:
