@@ -21,5 +21,14 @@ def troca_raw(m):
     n[0]+=1;return "'"+salva(b)+"'"
 s=re.sub(r"'([A-Za-z0-9+/=]{%d,})'"%MIN,troca_raw,s)
 s=s.replace("'__NASSETS__'","'%d'"%len(set(re.findall(r"a/[0-9a-f]{16}\.[a-z0-9]+",s))))
+# o código principal vira arquivo separado com "defer": a tela de carregamento aparece e anima antes do código pesado rodar
+ini="<script>\n(()=>{\n'use strict';window.__mainOk=1;"
+if ini in s:
+    a=s.index(ini);b=s.index('</script>',a)
+    js=s[a+len('<script>'):b];h=hashlib.sha1(js.encode()).hexdigest()[:16];nome=f'a/{h}.js'
+    open(os.path.join(out,nome),'w',encoding='utf-8').write(js)
+    s=s[:a]+f'<script src="{nome}" defer></script>'+s[b+len('</script>'):]
+    s=s.replace('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>','<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js" defer></script>')
+    print('código principal ->',nome,len(js.encode())//1024,'KB')
 open(os.path.join(out,'index.html'),'w',encoding='utf-8').write(s)
 print(f'{n[0]} arquivos tirados ({n[1]//1024} KB); index.html agora {len(s.encode())//1024} KB')

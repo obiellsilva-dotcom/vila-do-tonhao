@@ -322,9 +322,9 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
 </style>
 </head>
 <body>
-<div id="carga"><div class="cg-fundo"></div><div class="cg-escuro"></div><canvas id="cgNeve"></canvas>
+<div id="carga"><div class="cg-fundo"></div><div class="cg-escuro"></div><div class="cg-neve n1"></div><div class="cg-neve n2"></div><div class="cg-neve n3"></div>
 <div class="cg-centro"><div class="cg-logo">🍺 Vila do Tonhão</div><div class="cg-sub">Cidade Online</div>
-<canvas id="cgTreno" width="760" height="300"></canvas>
+<div id="cgTrenoCx"><canvas id="cgTreno" width="760" height="300"></canvas></div>
 <div class="cg-barra"><div class="cg-enche" id="cgEnche"></div></div>
 <div class="cg-info"><span id="cgTxt">Baixando a cidade…</span><b id="cgPct">0%</b></div>
 <div class="cg-dica" id="cgDica">🎄 Boas festas da Vila do Tonhão!</div></div></div>
@@ -334,7 +334,13 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
 #carga .cg-fundo{position:absolute;inset:-12%;background:#2a2238 url(carregar/cidade.jpg) center/cover;filter:blur(4px) saturate(1.2) brightness(.92);animation:cgPan 38s ease-in-out infinite alternate}
 @keyframes cgPan{0%{transform:scale(1.18) translate(-5%,-2%)}100%{transform:scale(1.25) translate(5%,3%)}}
 #carga .cg-escuro{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,rgba(20,10,40,.35),rgba(10,5,25,.7) 80%)}
-#cgNeve{position:absolute;inset:0;width:100%;height:100%}
+#carga .cg-neve{position:absolute;left:0;right:0;top:-100%;height:200%;pointer-events:none;will-change:transform}
+#carga .n1{background-image:radial-gradient(2.4px 2.4px at 20px 30px,#fff 98%,transparent),radial-gradient(2px 2px at 120px 80px,#fff 98%,transparent),radial-gradient(2.6px 2.6px at 70px 150px,#fff 98%,transparent),radial-gradient(1.8px 1.8px at 170px 190px,#fff 98%,transparent);background-size:200px 220px;opacity:.9;animation:cgNeve 9s linear infinite}
+#carga .n2{background-image:radial-gradient(1.6px 1.6px at 40px 60px,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 150px 20px,#fff 98%,transparent),radial-gradient(1.8px 1.8px at 100px 120px,#fff 98%,transparent);background-size:170px 160px;opacity:.7;animation:cgNeve 14s linear infinite}
+#carga .n3{background-image:radial-gradient(3.4px 3.4px at 60px 40px,rgba(255,255,255,.95) 98%,transparent),radial-gradient(3px 3px at 220px 160px,rgba(255,255,255,.9) 98%,transparent);background-size:280px 260px;opacity:.85;animation:cgNeve 6.5s linear infinite}
+@keyframes cgNeve{from{transform:translate3d(0,0,0)}to{transform:translate3d(-30px,50%,0)}}
+#cgTrenoCx{width:100%;animation:cgBalanco 1.4s ease-in-out infinite alternate;will-change:transform}
+@keyframes cgBalanco{from{transform:translate3d(0,-4px,0)}to{transform:translate3d(0,5px,0)}}
 #carga .cg-centro{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);width:min(92vw,560px);display:flex;flex-direction:column;align-items:center;gap:6px}
 #carga .cg-logo{font-size:clamp(30px,8.5vw,46px);font-weight:700;color:#ffd23f;text-shadow:0 3px 0 #7a2a10,0 0 24px rgba(255,190,60,.55);letter-spacing:.5px;text-align:center}
 #carga .cg-sub{font-size:15px;letter-spacing:4px;text-transform:uppercase;color:#f3dcb4;opacity:.85;margin-top:-4px}
@@ -365,13 +371,11 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
  var au=null;
  function tocar(){if(mus.off||fim)return;try{if(!au){au=new Audio('carregar/natal.mp3');au.loop=true;au.volume=.4;au.preload='auto';window.__auCarga=au}var pr=au.play();if(pr&&pr.then)pr.then(function(){mus.on=true}).catch(function(){mus.on=false});else mus.on=true}catch(e){}}
  function paraMus(){mus.off=true;if(!au)return;var v=au.volume,k=0,iv2=setInterval(function(){k++;try{au.volume=Math.max(0,v*(1-k/12))}catch(e){}if(k>=12){clearInterval(iv2);try{au.pause()}catch(e){}}},100)}
- tocar();
+ var primeiro=true;window.__cgTocarDepois=function(){if(!primeiro)return;primeiro=false;setTimeout(tocar,900)};
  ['pointerdown','touchstart','keydown'].forEach(function(ev){addEventListener(ev,function(){if(fim||mus.off)return;if(!mus.on)tocar()},{passive:true})});
  setInterval(passo,200);
  // trenó, presentes e neve
- var cv=document.getElementById('cgTreno'),g=cv.getContext('2d'),nc=document.getElementById('cgNeve'),ng=nc.getContext('2d'),flocos=[],pres=[],brilho=[];
- function tam(){nc.width=innerWidth;nc.height=innerHeight}tam();addEventListener('resize',tam);
- for(var i=0;i<90;i++)flocos.push({x:Math.random(),y:Math.random(),r:.8+Math.random()*2.4,v:.02+Math.random()*.05,o:Math.random()*6});
+ var cv=document.getElementById('cgTreno'),g=cv.getContext('2d'),pres=[],brilho=[];
  function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
  function rena(x,y,t,fase,nariz){var gal=Math.sin(t*9+fase);g.save();g.translate(x,y+gal*2.5);
   g.strokeStyle='#5a3a22';g.lineWidth=4;g.lineCap='round';var p1=gal*6,p2=-gal*6;[[-14,p1],[-8,p2],[10,p2],[16,p1]].forEach(function(l){g.beginPath();g.moveTo(l[0],6);g.lineTo(l[0]+l[1]*.6,22);g.stroke()});
@@ -402,7 +406,7 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
   var acena=Math.sin(t*6)*.5;g.save();g.translate(18,-24);g.rotate(-1.9+acena);g.fillStyle='#d32f2f';rr(-4,0,8,18,4);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(0,19,4.5,0,7);g.fill();g.restore();
   g.restore()}
  var ult=performance.now();
- function anima(n){if(!el.isConnected)return;var dt=Math.min(.05,(n-ult)/1000);ult=n;var t=n/1000;mostrado+=(alvo-mostrado)*Math.min(1,dt*4);enche.style.width=mostrado.toFixed(1)+'%';pctEl.textContent=Math.floor(mostrado)+'%';
+ function anima(n){if(!el.isConnected)return;if(window.__cgTocarDepois)window.__cgTocarDepois();var dt=Math.min(.05,(n-ult)/1000);ult=n;var t=n/1000;mostrado+=(alvo-mostrado)*Math.min(1,dt*4);enche.style.width=mostrado.toFixed(1)+'%';pctEl.textContent=Math.floor(mostrado)+'%';
   g.clearRect(0,0,760,300);var W=760,SC=1.35,x0=95,x1=W-300,X=x0+(x1-x0)*mostrado/100,Y=160+Math.sin(t*1.3)*6;g.save();g.translate(X,Y);g.scale(SC,SC);g.translate(-X,-Y);
   // rastro de estrelas
   if(Math.random()<.7)brilho.push({x:X-70+Math.random()*10,y:Y+30+Math.random()*16,v:Math.random()*.5,t:t});
@@ -415,8 +419,7 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
   for(var j=pres.length-1;j>=0;j--){var p=pres[j];p.vy=Math.min(p.vy+140*dt,70);p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.y>320){pres.splice(j,1);continue}g.save();g.translate(p.x,p.y);g.rotate(Math.sin(t*3+p.r)*.25);
    if(t-p.t>.5){g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1;g.beginPath();g.moveTo(-7,-2);g.lineTo(-12,-20);g.moveTo(7,-2);g.lineTo(12,-20);g.stroke();g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(0,-20,13,Math.PI,0);g.fill();g.fillStyle='rgba(229,57,53,.85)';g.beginPath();g.arc(0,-20,13,Math.PI,Math.PI*1.33);g.lineTo(0,-20);g.fill();g.beginPath();g.arc(0,-20,13,Math.PI*1.66,0);g.lineTo(0,-20);g.fill()}
    g.fillStyle=p.c;rr(-7,-4,14,12,2);g.fill();g.fillStyle='#fff';g.fillRect(-1,-4,2,12);g.fillRect(-7,1,14,2);g.restore()}
-  // neve
-  ng.clearRect(0,0,nc.width,nc.height);ng.fillStyle='rgba(255,255,255,.85)';flocos.forEach(function(f){f.y+=f.v*dt;f.x+=Math.sin(t*.8+f.o)*.0006;if(f.y>1.02){f.y=-.02;f.x=Math.random()}ng.beginPath();ng.arc(f.x*nc.width,f.y*nc.height,f.r,0,7);ng.fill()});
+
   requestAnimationFrame(anima)}
  requestAnimationFrame(anima);})();
 </script>
@@ -5796,24 +5799,25 @@ function agrBotao(){let b=document.getElementById('agrBtn');const mostra=eu&&Dat
  if(!b){b=document.createElement('button');b.id='agrBtn';b.innerHTML='🎉 <span>Presente</span>';b.style.cssText='position:fixed;left:calc(10px + env(safe-area-inset-left,0px));top:calc(92px + env(safe-area-inset-top,0px));z-index:30;border:2px solid #ffd23f;background:linear-gradient(135deg,#ff7a2f,#e8338a);color:#fff;font:700 13px Fredoka,sans-serif;border-radius:999px;padding:5px 11px;box-shadow:0 3px 12px rgba(0,0,0,.4);animation:agrPulse 1.6s ease-in-out infinite';b.onclick=()=>abrirAgradecimento();document.body.appendChild(b)}}
 function abrirAgradecimento(){if(document.getElementById('agr'))return;const el=document.createElement('div');el.id='agr';
  el.innerHTML=`<style>@keyframes agrPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
- #agr{position:fixed;inset:0;z-index:90;background:#120a1e;display:flex;flex-direction:column;font-family:Fredoka,sans-serif;color:#fff;overflow:auto}
- #agr .ft{position:relative;width:100%;max-width:640px;margin:0 auto;aspect-ratio:960/1000;flex:none}#agr canvas{width:100%;height:100%;display:block}
- #agr .tx{max-width:640px;margin:0 auto;padding:14px max(18px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
- #agr h2{margin:0;font-size:26px;line-height:1.15;color:#ffd23f;text-align:center;text-shadow:0 2px 0 #7a2a10}
- #agr p{margin:0;font-size:15.5px;line-height:1.45;color:#f3e8ff}#agr b{color:#ffd23f}
- #agr .tit{align-self:center;background:linear-gradient(135deg,#2b6cff,#7a3cff);border:2px solid #9fd0ff;border-radius:14px;padding:8px 16px;font-weight:700;font-size:17px;box-shadow:0 0 18px rgba(120,170,255,.55)}
+ #agr{position:fixed;inset:0;z-index:90;background:#120a1e;display:flex;flex-direction:column;font-family:Fredoka,sans-serif;color:#fff;overflow:hidden;height:100%}
+ #agr .ft{position:relative;width:100%;max-width:640px;margin:0 auto;flex:0 1 auto;height:min(36vh,calc(min(100vw,640px)*1.04));min-height:140px}#agr canvas{width:100%;height:100%;display:block;object-fit:cover;object-position:50% 72%}@media (max-height:700px){#agr .ft{height:30vh;min-height:120px}#agr h2{font-size:20px}#agr p{font-size:13.8px}}
+ #agr .tx{max-width:640px;width:100%;margin:0 auto;padding:10px max(16px,env(safe-area-inset-left,0px)) 8px;display:flex;flex-direction:column;gap:9px;flex:1 1 auto;overflow-y:auto;min-height:0}
+ #agr .pe{max-width:640px;width:100%;margin:0 auto;flex:none;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(max(54px,env(safe-area-inset-bottom,0px)) + 8px);background:linear-gradient(rgba(18,10,30,0),#120a1e 18%);display:flex;flex-direction:column;gap:8px}
+ #agr h2{margin:0;font-size:22px;line-height:1.15;color:#ffd23f;text-align:center;text-shadow:0 2px 0 #7a2a10}
+ #agr p{margin:0;font-size:14.5px;line-height:1.4;color:#f3e8ff}#agr b{color:#ffd23f}
+ #agr .tit{display:inline-block;vertical-align:middle;font-size:15px!important;background:linear-gradient(135deg,#2b6cff,#7a3cff);border:2px solid #9fd0ff;border-radius:14px;padding:6px 14px;font-weight:700;font-size:17px;box-shadow:0 0 18px rgba(120,170,255,.55)}
  #agr label{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.08);border-radius:12px;padding:10px;font-size:14.5px;cursor:pointer}
  #agr input{width:22px;height:22px;flex:none;accent-color:#ffd23f;margin:1px 0 0}
- #agr .bt{border:0;border-radius:14px;padding:14px;font:700 18px Fredoka,sans-serif;color:#3a1d10;background:linear-gradient(#ffe066,#f4b81c);box-shadow:0 4px 0 #b07a0a}
+ #agr .bt{border:0;border-radius:14px;padding:12px;font:700 18px Fredoka,sans-serif;color:#3a1d10;background:linear-gradient(#ffe066,#f4b81c);box-shadow:0 4px 0 #b07a0a}
  #agr .bt:disabled{filter:grayscale(1) brightness(.6);box-shadow:none}#agr .fx{background:none;border:0;color:#c9b8e6;font:600 14px Fredoka,sans-serif;padding:6px}
  #agr .x{position:absolute;right:10px;top:calc(10px + env(safe-area-inset-top,0px));width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:20px}</style>
  <div class="ft"><canvas width="960" height="1000"></canvas><button class="x" aria-label="Fechar">✕</button></div>
  <div class="tx"><h2>🍻 Obrigado, pioneiro!</h2>
- <p>O Tonhão e toda a Vila agradecem de coração por você <b>jogar e testar a Vila do Tonhão</b> antes de todo mundo. Cada bug que você achou, cada ideia e cada hora que você passou na cidade ajudaram a deixar o jogo melhor.</p>
- <p>🚀 Estamos chegando ao fim do <b>teste fechado</b> e nos aproximando da próxima etapa: o <b>lançamento oficial na Play Store</b>, quando a Vila fica aberta para todo mundo baixar. Chama os amigos que vem aí!</p>
- <p>Como agradecimento, você ganha um título que <b>nunca mais vai ser distribuído</b> depois de 31/12:</p>
- <div class="tit">🧪 Pioneiro</div>
- <label><input type="checkbox" id="agrOk"> Li a mensagem e quero receber o meu título de Pioneiro.</label>
+ <p>O Tonhão e toda a Vila agradecem por você <b>testar o jogo antes de todo mundo</b>. Suas ideias e cada bug encontrado deixaram a cidade melhor!</p>
+ <p>🚀 O <b>teste fechado</b> está acabando e logo vem o <b>lançamento oficial na Play Store</b>. Chama os amigos!</p>
+ <p>De presente, o título <span class="tit">🧪 Pioneiro</span>, que <b>só existe até 31/12</b>.</p>
+ </div>
+ <div class="pe"><label><input type="checkbox" id="agrOk"> Li a mensagem e quero receber o meu título de Pioneiro.</label>
  <button class="bt" id="agrPegar" disabled>🎖️ Resgatar título Pioneiro</button>
  <button class="fx" id="agrDepois">Agora não</button></div>`;
  document.body.appendChild(el);try{localStorage.setItem(agrK()+'.visto','1')}catch(_){}
