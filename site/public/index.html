@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<!-- VERSAO_JOGO='v20261202k' -->
+<!-- VERSAO_JOGO='v20261202l' -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#2b1a20">
@@ -456,7 +456,7 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
 <div>🕹️ Joystick</div><div class="cfgg cfgj"><button data-j="esq">⬅️ Esquerda</button><button data-j="dir">Direita ➡️</button></div>
 <label style="display:flex;flex-direction:row;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" id="cfgPerf" style="width:22px;height:22px;margin:0;flex:none;accent-color:#ffc94a"><span>📊 Mostrar desempenho</span></label>
 <button class="btn ghost hidden" id="cfgAdm" style="color:#ff6b6b">🛡️ Painel do Admin</button>
-<div id="cfgVip" class="hint" style="border:1px solid #d4af37;border-radius:12px;padding:10px"></div>
+<div id="cfgVip" class="hint" style="border:1px solid #d4af37;border-radius:12px;padding:10px"></div><button class="btn hidden" id="cfgServ" style="width:100%;margin-top:8px">🌐 Trocar de servidor</button>
 <div style="display:flex;gap:6px"><button class="btn ghost" id="cfgPresente" style="flex:1">🎁 Presente do mês</button><button class="btn ghost" id="cfgCasa" style="flex:1">🏠 Ir para casa</button></div>
 <div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn ghost" href="privacidade.html" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none">📄 Privacidade</a><button class="btn ghost" id="cfgExcluir" style="flex:1;color:#ff7b7b">🗑️ Excluir minha conta</button></div>
 <div style="display:flex;gap:6px"><button class="btn ghost" id="cfgFb" style="flex:1">💬 Ideias e problemas</button><button class="btn ghost" id="cfgTeste" style="flex:1">🧪 Testar o app</button><button class="btn ghost" id="cfgTuto" style="flex:1">📖 Ver tutorial</button><button class="btn ghost" id="cfgConta" style="flex:1">🔐 Minha conta</button></div></div></div>
@@ -545,7 +545,7 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
   <p class="sub" style="font-size:11.5px;margin-top:10px">Itens de visual não dão XP nem vantagem no ranking. Dúvidas ou problemas com pagamento: fale com o dono da cidade.</p>
 </div></div>
 <div id="mForm" class="modal hidden"><div class="box" style="width:min(380px,100%)"><button class="x" data-close="mForm">×</button><h2 id="fTit"></h2><div id="fBody"></div></div></div>
-<div id="mConf" class="modal hidden"><div class="box" style="text-align:center;width:min(320px,100%)">
+<div id="mConf" class="modal hidden" style="z-index:9100"><div class="box" style="text-align:center;width:min(320px,100%)">
   <h2 id="confT">Confirmar</h2><p class="sub" id="confP"></p><div id="confOps" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px"></div>
   <div style="display:flex;gap:8px;justify-content:center"><button class="btn ghost" id="confNao">Cancelar</button><button class="btn" id="confSim">Confirmar</button></div>
 </div></div>
@@ -743,6 +743,6 @@ window.CIDADE_CONFIG = {
 };
 </script>
 <script src="libs/supabase-2.118.0.js" defer></script>
-<script src="a/489cf80cda903fdf.js" defer></script>
+<script src="a/f88abcf7338a1cf4.js" defer></script>
 </body>
 </html>
