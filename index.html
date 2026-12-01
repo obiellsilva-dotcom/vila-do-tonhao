@@ -5573,12 +5573,13 @@ async function celAvisos(){if(!eu)return;try{const r=await api.naoLidas();if(!r)
 setInterval(()=>{if(eu&&!document.hidden)celAvisos()},25000);
 
 /* ----- novidades da atualização: aparece 1 vez para cada pessoa ----- */
-const NOVID='v20261201'; // recompensa diária
+const NOVID='v20261202'; // pacote VIP: pets VIP, visual e conforto
 const novEmo=(g,t,a,b)=>{g.textAlign='center';g.font='70px sans-serif';g.fillText(a,110,128+Math.sin(t*2.2)*6);if(b){g.font='44px sans-serif';const L=b.split(' ');g.fillText(L[Math.floor(t/1.1)%L.length],220,122+Math.cos(t*2)*5)}};
-const NOV_VID='novidades/v20261128/';
+const NOV_VID='novidades/';
 const NOV_SLIDES=[
- {t:'🎁 Recompensa diária',x:'Entre <b>todo dia</b> e pegue um prêmio no botão <b>🎁</b> lá em cima. São <b>7 dias seguidos</b>: dinheiro, <b>móvel dourado</b>, <b>tênis exclusivo</b>, <b>cupom de 20%</b> e, no dia 7, uma <b>roupa exclusiva</b> + R$ 3.000! Faltou um dia? Volta para o dia 1. 👑 VIP ganha o <b>dobro</b> do dinheiro.',d:(g,t)=>novEmo(g,t,'🎁','💰 👟 👕 🪴')},
- {t:'👕 Itens que não vendem na loja',x:'<b>Moletom da Vila</b>, <b>camisa de time da Vila</b>, <b>jaqueta jeans com patches</b>, <b>tênis raio</b>, <b>botinha de couro</b>, <b>tênis cano alto da Vila</b> e móveis <b>dourados</b> (luminária de lava, quadro e aquário). Os prêmios mudam a cada semana!',d:(g,t)=>novEmo(g,t,'👕','👟 🖼️ 🐠')}
+ {t:'🐉 Pets VIP em 3D',v:'v20261202/pets',x:'Chegaram os <b>pets VIP</b>: <b>Dragão</b> que voa e cospe <b>fogo azul</b>, <b>Raposa</b> com a cauda em chamas e <b>Cachorro</b> dobermann com coleira de diamantes. Animados em 3D! Na <b>💎 Loja → 🐾 Pets</b>. Só quem é 👑 VIP compra, e depois é seu para sempre.'},
+ {t:'👑 Visual VIP novo',x:'Coroa de <b>diamante azul</b> girando, nome com <b>placa de diamantes</b>, <b>balão de fala VIP</b>, <b>pegadas de cristal</b> e aviso quando um VIP chega na cidade. Títulos novos: <b>VIP 1 mês</b>, <b>VIP 3 meses</b> e <b>VIP Lenda</b>.',d:(g,t)=>novEmo(g,t,'👑','💎 ✨ 👣')},
+ {t:'🎒 Conforto VIP',x:'VIP agora tem <b>mochila de 40</b> de cada item, <b>casa com até 120 móveis</b> e ganha o <b>dobro de XP</b> na recompensa diária. Seu visual VIP volta sozinho quando você renova.',d:(g,t)=>novEmo(g,t,'🎒','🏠 ⭐ 🔄')}
 ];
 let novAnim=null,NOV_OFF=null;
 async function mostrarNovidades(){if(!eu||document.getElementById('novid'))return;const kk='cidadeTonhao.novid.'+NOVID+'.'+eu.id;try{if(localStorage.getItem(kk))return}catch(_){}
@@ -7134,10 +7135,23 @@ function desenhaBrilhos(c){for(let i=brilhos.length-1;i>=0;i--){const b=brilhos[
  const k=1-a/.9;c.save();c.globalAlpha=k;c.fillStyle=b.k==='natal'?['#ff2a3d','#ffffff','#2ecc71'][i%3]:i%3?'#ffd700':'#fff6b0';c.translate(b.x,b.y-a*10);c.rotate(a*4);const z=2.2*k+.6;c.beginPath();
  for(let j=0;j<8;j++){const rr=j%2?z*.4:z,an=j*Math.PI/4;c.lineTo(Math.cos(an)*rr,Math.sin(an)*rr)}c.fill();c.restore()}}
 /* ----- pets ----- */
-const PETS={cachorro:{nome:'Cachorro Caramelo',ic:'🐕',c:'#c68642',c2:'#8d5524'},gato:{nome:'Gato Frajola',ic:'🐈',c:'#2d2d34',c2:'#fff'},galinha:{nome:'Galinha Pintadinha',ic:'🐔',c:'#fafafa',c2:'#e74c3c'},capivara:{nome:'Capivara',ic:'🦫',c:'#9a6b45',c2:'#6d4a2f'},papagaio:{nome:'Papagaio Louro',ic:'🦜',c:'#2ecc71',c2:'#f1c40f'}};
+const PETS={cachorro:{nome:'Cachorro Caramelo',ic:'🐕',c:'#c68642',c2:'#8d5524'},gato:{nome:'Gato Frajola',ic:'🐈',c:'#2d2d34',c2:'#fff'},galinha:{nome:'Galinha Pintadinha',ic:'🐔',c:'#fafafa',c2:'#e74c3c'},capivara:{nome:'Capivara',ic:'🦫',c:'#9a6b45',c2:'#6d4a2f'},papagaio:{nome:'Papagaio Louro',ic:'🦜',c:'#2ecc71',c2:'#f1c40f'},vip_dragao:{nome:'Dragão VIP',ic:'🐉',vip:1},vip_raposa:{nome:'Raposa VIP',ic:'🦊',vip:1},vip_cachorro:{nome:'Cachorro VIP',ic:'🐕',vip:1}};
+// pets VIP: fotos 3D animadas (8 direções). Colunas: parado (16) + andando/voando (8). Dragão tem folha do fogo (16).
+const VPET={vip_dragao:{src:'pets/dragao.webp',fogo:'pets/dragao-fogo.webp',T:68,gy:.713,ip:16/5.1,mf:6.6,voa:1,fx:'faisca'},vip_raposa:{src:'pets/raposa.webp',T:52,gy:.723,ip:3.2,mf:6.6,fx:''},vip_cachorro:{src:'pets/cachorro.webp',T:46,gy:.776,ip:3.2,mf:7.1,fx:'brasa'}};
+function vpImg(k,f){const V=VPET[k],key=f?'iF':'iM';if(!V[key]){const im=new Image();im.decoding='async';im.src=f?V.fogo:V.src;V[key]=im}const im=V[key];return im.complete&&im.naturalWidth?im:null}
+function vpHash(id){let h=0;id=String(id||'');for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))|0;return (h>>>0)%1000/37}
+function drawVipPet(c,k,x,y,ang,mv,seed,esc=1){const V=VPET[k],im=vpImg(k);if(!im)return false;const C=112,T=V.T*esc,row=((Math.round(ang/(Math.PI/4))%8)+8)%8,t=now+seed;
+ let sh=im,col;const ciclo=V.ip*11,u=t%ciclo;
+ if(mv)col=16+Math.floor(t*V.mf)%8;else{col=Math.floor(u/V.ip*16)%16;if(V.fogo&&u<V.ip){const f=vpImg(k,1);if(f)sh=f}}
+ c.save();c.fillStyle='rgba(0,0,0,'+(V.voa?.16:.24)+')';c.beginPath();c.ellipse(x,y,T*(V.voa?.2:.24),T*.07,0,0,7);c.fill();c.restore();
+ c.drawImage(sh,col*C,row*C,C,C,x-T/2,y-V.gy*T,T,T);
+ if(V.fx){c.save();for(let i=0;i<6;i++){const q=(t*.45+i/6)%1,px=x+Math.sin(i*7.3+t*.7)*T*.28,py=y-T*(V.fx==='faisca'?.35+q*.25:q*.7),a=Math.sin(q*Math.PI)*.85,r=T*.018*(1-q*.5);
+  c.globalAlpha=a;c.fillStyle='#8fe6ff';c.beginPath();c.moveTo(px,py-r*1.6);c.lineTo(px+r,py);c.lineTo(px,py+r*1.6);c.lineTo(px-r,py);c.fill()}c.restore()}
+ return true}
 function desenhaPet(c,p){const P=PETS[p.pet];if(!P||carOf(p))return;
- const alvoX=p.x-p.dir*14,alvoY=p.y+2;if(p.petX==null){p.petX=alvoX;p.petY=alvoY}p.petX+=(alvoX-p.petX)*.08;p.petY+=(alvoY-p.petY)*.08;
+ const alvoX=p.x-p.dir*(VPET[p.pet]?22:14),alvoY=p.y+(VPET[p.pet]?4:2);if(p.petX==null){p.petX=alvoX;p.petY=alvoY}p.petX+=(alvoX-p.petX)*.08;p.petY+=(alvoY-p.petY)*.08;
  const mv=Math.hypot(alvoX-p.petX,alvoY-p.petY)>2,x=p.petX,y=p.petY,pulo=mv?Math.abs(Math.sin(now*12))*2:0,d=p.dir;
+ if(VPET[p.pet]){if(mv)p.petAng=Math.atan2(alvoY-p.petY,alvoX-p.petX);else if(p.petAng==null||Math.hypot(p.x-x,p.y-y)<40)p.petAng=d>0?Math.PI/4:Math.PI*3/4;drawVipPet(c,p.pet,x,y,p.petAng,mv,vpHash(p.id));return}
  if(BICHO[p.pet]){const dx=alvoX-p.petX,dy=alvoY-p.petY;if(mv)p.petAng=Math.atan2(dy,dx);else if(p.petAng==null||Math.hypot(p.x-x,p.y-y)<30)p.petAng=d>0?0:Math.PI;p.petF=(p.petF||0)+(mv?.25:0);
   if(drawBicho(c,p.pet,x,y,p.petAng,mv,p.petF,.9))return}
  c.save();c.translate(x,y-pulo);c.scale(d,1);c.fillStyle='rgba(0,0,0,.2)';c.beginPath();c.ellipse(0,pulo+1,7,2.2,0,0,7);c.fill();
@@ -7152,6 +7166,7 @@ const PRODUTOS={
  passe_T1:{tab:'vip',ic:'🎟️',nome:'Passe Natal na Vila',desc:'🚗 Carro exclusivo + 🎅 gorro brilhante (nunca mais voltam), 10 roupas e 💰 R$ 26 mil do jogo. Termina em 31/12!',preco:9.90,passe:1},
  vip90:{tab:'vip',ic:'👑',nome:'VIP 90 dias',desc:'Tudo do VIP por 3 meses pagando menos: coroa azul, roupas e cores exclusivas, Lambordini, presente do mês, ir para casa num toque e +50% de pontos no passe.',preco:39.90,dias:90},
  vip30:{tab:'vip',ic:'👑',nome:'VIP 30 dias',desc:'Coroa azul, roupas e cores exclusivas, Lambordini, emotes, fome mais lenta, música da jukebox, 🎁 presente do mês, 🏠 ir para casa num toque e +50% de pontos no passe.',preco:15.99},
+ pet_vip_dragao:{tab:'pets',pet:'vip_dragao',preco:14.90,vip:1},pet_vip_raposa:{tab:'pets',pet:'vip_raposa',preco:14.90,vip:1},pet_vip_cachorro:{tab:'pets',pet:'vip_cachorro',preco:14.90,vip:1},
  pet_cachorro:{tab:'pets',pet:'cachorro',preco:3.90},pet_gato:{tab:'pets',pet:'gato',preco:3.90},pet_galinha:{tab:'pets',pet:'galinha',preco:3.90},pet_capivara:{tab:'pets',pet:'capivara',preco:3.90},pet_papagaio:{tab:'pets',pet:'papagaio',preco:3.90},
  din10:{tab:'dinheiro',din:10000,preco:9.90},din20:{tab:'dinheiro',din:20000,preco:18.90},din50:{tab:'dinheiro',din:50000,preco:44.90},din100:{tab:'dinheiro',din:100000,preco:84.90},
  carro_fusca_ouro:{tab:'carros',carro:'fusca_ouro',ic:'🏎️',preco:19.90,desc:'Esportivo de motor central, prata e pintável na oficina. Só existe na loja.'},carro_kombi_tonhao:{tab:'carros',carro:'kombi_tonhao',ic:'🛻',preco:15.90,desc:'Picape 4x4 a diesel, com caçamba. Só existe na loja.'},carro_gto:{tab:'carros',carro:'gto',ic:'🏎️',preco:19.90,desc:'Superesportivo vermelho. Só existe na loja.'}};
@@ -7217,6 +7232,7 @@ function pintaLoja(){const t=$('lojaTabs');t.innerHTML='';TABS.forEach(([k,n])=>
   d.querySelector('b').textContent=o.nome;d.querySelector('small').textContent=o.desc||'';d.querySelector('.preco').textContent=o.preco||'';if(o.selo)d.insertAdjacentHTML('beforeend',`<div class="selo">${o.selo}</div>`);
   const b=document.createElement('button');b.className='btn'+(o.off?' ghost':'');b.textContent=o.label;b.disabled=!!o.off;b.onclick=o.acao;d.querySelector('.info').appendChild(b);box.appendChild(d);return d};
  const carro=(k)=>g=>{g.translate(160,132);g.scale(1.9,1.9);drawCarStack(g,0,0,k,-.6,null,{})};
+ const petFoto=(k)=>g=>{const im=vpImg(k);if(im){const z=k==='vip_dragao'?240:k==='vip_raposa'?235:240;g.drawImage(im,0,112,112,112,160-z/2,186-VPET[k].gy*z,z,z)}};
  if(lojaTab==='vip'){const h=document.createElement('div');h.className='vipHero';
   h.innerHTML=`<div style="display:flex;align-items:center;gap:10px"><canvas width="240" height="140" style="width:150px;height:88px;flex:none"></canvas><div><b style="font-size:18px;color:#cfe2ff">👑 Seja VIP</b><div style="font-size:12.5px;color:#cfe2ff;opacity:.85">Só visual e conforto. Não dá vantagem no ranking.</div></div></div>
   <ul><li>🏎️<span><b>Lambordini</b> liberada</span></li><li>👑<span>Coroa azul no nome</span></li><li>👕<span>Roupas e cores exclusivas</span></li><li>🎁<span>Presente novo todo mês</span></li><li>🏠<span>Ir para casa num toque</span></li><li>🎟️<span>+50% de pontos no passe</span></li><li>✨<span>Brilho dourado no chão</span></li><li>🟫<span>Pisos de mármore e dourado</span></li></ul>`;
@@ -7227,6 +7243,8 @@ function pintaLoja(){const t=$('lojaTabs');t.innerHTML='';TABS.forEach(([k,n])=>
   card({full:1,ic:'👑',nome:'Roupas VIP',desc:'Bomber dourada, puffer neon, sobretudo de veludo, smoking com capa, vestido de lantejoulas, tênis e boné neon e cores exclusivas.',label:'Ver planos VIP',acao:()=>{lojaTab='vip';pintaLoja()}});
   card({full:1,ic:'👕',nome:'Guarda-roupa',desc:'Troque de roupa e experimente tudo o que você já tem.',label:'Abrir guarda-roupa',acao:()=>{$('mLoja').classList.add('hidden');try{abrirGuarda()}catch(e){}}});return}
  for(const [id,P] of Object.entries(PRODUTOS)){if(P.tab!==lojaTab||(NO_APP&&P.semPlay))continue;
+  if(P.pet&&P.vip){const pt=PETS[P.pet],tem=(eu.pets||[]).includes(P.pet),usando=eu.pet===P.pet,ok=souVip();
+   card({draw:petFoto(P.pet),nome:'👑 '+pt.nome,desc:tem?(usando?'Andando com você agora.':'Já é seu, para sempre.'):'Exclusivo VIP. Animado em 3D, com efeitos azuis. Depois de comprado é seu para sempre.',preco:tem?'':reais(P.preco),selo:tem?'✅ Seu':'👑 Só VIP',label:tem?(usando?'Guardar':'Passear'):ok?'Comprar':'👑 Seja VIP para comprar',acao:tem?()=>usarPet(usando?null:P.pet):ok?()=>comprarPix(id):()=>{lojaTab='vip';pintaLoja()}});continue}
   if(P.pet){const pt=PETS[P.pet],tem=(eu.pets||[]).includes(P.pet),usando=eu.pet===P.pet;
    card({ic:pt.ic,nome:pt.nome,desc:tem?(usando?'Andando com você agora.':'Já é seu.'):'Te segue pela cidade. Todo mundo vê.',preco:tem?'':reais(P.preco),selo:tem?'✅ Seu':'',label:tem?(usando?'Guardar':'Passear'):'Comprar',acao:tem?()=>usarPet(usando?null:P.pet):()=>comprarPix(id)});continue}
   if(P.carro){const c=CARS_PREMIUM[P.carro],tem=eu.carros.includes(P.carro);card({draw:carro(P.carro),nome:c.nome,desc:tem?'Já é seu. Pegue na concessionária ou tocando em você.':P.desc,preco:tem?'':reais(P.preco),selo:tem?'✅ Seu':'',label:tem?'✅ Na garagem':'Comprar',off:tem,acao:tem?()=>{}:()=>comprarPix(id)});continue}
@@ -7235,7 +7253,7 @@ function pintaLoja(){const t=$('lojaTabs');t.innerHTML='';TABS.forEach(([k,n])=>
   card({ic:P.ic,nome:P.nome,desc:P.desc,preco:reais(P.preco),selo:P.dias===90?'Mais vantajoso':'',label:'Comprar',acao:()=>comprarPix(id)})}
  if(lojaTab==='carros')card({draw:carro('neon'),nome:'Lambordini',desc:'Vem junto com o VIP enquanto ele estiver ativo.',preco:'',label:'Ver VIP',acao:()=>{lojaTab='vip';pintaLoja()}})}
 function usarPet(p){acao(async()=>{const r=await api.usarPet(p);eu.pet=r.pet||null;emitEv('perfil',{});pintaLoja();toast(p?PETS[p].ic+' '+PETS[p].nome+' está com você!':'🐾 Pet guardado.',2500)})}
-function comprarPix(id){if(NO_APP){comprarPlay(id);return}const P=PRODUTOS[id],nome=P.nome||(P.din?money(P.din)+' do jogo':P.pet?PETS[P.pet].nome:CARS_PREMIUM[P.carro].nome);
+function comprarPix(id){if(PRODUTOS[id]&&PRODUTOS[id].vip&&!souVip()){toast('👑 Os pets VIP são só para quem é VIP.',3000);return}if(NO_APP){comprarPlay(id);return}const P=PRODUTOS[id],nome=P.nome||(P.din?money(P.din)+' do jogo':P.pet?PETS[P.pet].nome:CARS_PREMIUM[P.carro].nome);
  confirmar('💎 Comprar com Pix',`Comprar <b>${nome}</b> por <b>${reais(P.preco)}</b>?`,()=>acao(async()=>{
   const r=await api.pix(id);closePlace();document.querySelectorAll('.modal:not(.hidden)').forEach(m=>{if(m.id!=='mLoja')m.classList.add('hidden')});$('mLoja').classList.remove('hidden');$('lojaItens').classList.add('hidden');$('lojaTabs').classList.add('hidden');$('lojaPix').classList.remove('hidden');
   $('pixTit').textContent=nome+' · '+reais(P.preco);$('pixQr').src='data:image/png;base64,'+r.qr_base64;$('pixCod').value=r.qr;$('pixStatus').textContent='⏳ Aguardando pagamento… pague no app do banco.';
@@ -7266,7 +7284,7 @@ async function entregaPlay(sku,token,quieto){const {data,error}=await sb.functio
  if(erro){if(!quieto)throw new Error(erro);return false}
  if(data.consumir&&PLAY.svc){try{if(PLAY.svc.nativo)window.AndroidPlay.consumir(token);else await PLAY.svc.consume(token)}catch(e){}}
  const m=await api.perfil(eu.id);if(m){aplicarEstado(m);eu.vip_ate=m.vip_ate;eu.pets=m.pets||[];eu.pet=m.pet}emitEv('perfil',{});return true}
-function comprarPlay(id){const P=PRODUTOS[id];if(!PLAY.svc||P.semPlay){toast('Esse item ainda não está à venda no app.',3000);return}const nome=P.nome||(P.din?money(P.din)+' do jogo':P.pet?PETS[P.pet].nome:CARS_PREMIUM[P.carro].nome);
+function comprarPlay(id){const P=PRODUTOS[id];if(P&&P.vip&&!souVip()){toast('👑 Os pets VIP são só para quem é VIP.',3000);return}if(!PLAY.svc||P.semPlay){toast('Esse item ainda não está à venda no app.',3000);return}const nome=P.nome||(P.din?money(P.din)+' do jogo':P.pet?PETS[P.pet].nome:CARS_PREMIUM[P.carro].nome);
  if(PLAY.svc.nativo){toast('⏳ Abrindo o Google Play…',2000);window.AndroidPlay.comprar(skuDe(id),eu.id||'');return}
  acao(async()=>{let r;try{const req=new PaymentRequest([{supportedMethods:'https://play.google.com/billing',data:{sku:skuDe(id)}}],{total:{label:nome,amount:{currency:'BRL',value:'0'}}});r=await req.show()}catch(e){if(e&&e.name==='AbortError')return;throw new Error('Não consegui abrir o pagamento do Google.')}
   const token=r.details&&r.details.purchaseToken;try{await r.complete('success')}catch(e){}if(!token)throw new Error('Pagamento não concluído.');
@@ -7361,7 +7379,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
 $('cardSocial').onclick=()=>{if(selected&&selected.isPlayer)verPerfil(selected)};
 
 /* ----- aviso de versão nova do site ----- */
-const VERSAO_JOGO='v20261201c';
+const VERSAO_JOGO='v20261202a';
 setInterval(()=>{if(location.protocol!=='https:')return;fetch('/?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t.includes("VERSAO_JOGO='v")&&!t.includes(VERSAO_JOGO))confirmar('🆕 Atualização!','Saiu uma versão nova da cidade. Recarregue para jogar com as novidades.',()=>location.reload())}).catch(()=>{})},180000);
 
 /* ----- menu lateral, empregos e boas-vindas ----- */
@@ -7664,7 +7682,7 @@ function painelAdmin(){if(!eu||!eu.admin)return;
  const nomes=[...others.values()].filter(o=>o.seen).map(o=>o.nome);
  abrirForm('🛡️ Painel do Admin',`<div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:8px"><button class="btn" id="aDen" style="background:#d63031;color:#fff">🚨 Denúncias (${ADM.den})</button><button class="btn" id="aFb">💬 Ideias (${ADM.fb})</button></div><label class="fl">Jogador (nome exato)</label><input id="aNome" list="aLista" placeholder="Nome do jogador"><datalist id="aLista">${nomes.map(n=>'<option value="'+esc(n)+'">').join('')}</datalist>
  <label class="fl">Valor (dinheiro, dias de VIP, nível, nº da casa ou minutos de silêncio)</label><input id="aVal" inputmode="numeric" placeholder="ex.: 5000">
- <div class="fx"><div><label class="fl">Pet</label><select id="aPet">${Object.keys(PETS).map(k=>'<option value="'+k+'">'+PETS[k].ic+' '+PETS[k].nome+'</option>').join('')}</select></div><div><label class="fl">Carro</label><select id="aCar">${Object.keys(CARS_PREMIUM).concat(Object.keys(CARS).filter(k=>!CARS_PREMIUM[k])).filter((v,i,a)=>a.indexOf(v)===i).map(k=>'<option value="'+k+'">'+(CARS[k]||CARS_PREMIUM[k]).nome+'</option>').join('')}</select></div></div>
+ <div class="fx"><div><label class="fl">Pet</label><select id="aPet">${Object.keys(PETS).filter(k=>!PETS[k].vip).map(k=>'<option value="'+k+'">'+PETS[k].ic+' '+PETS[k].nome+'</option>').join('')}</select></div><div><label class="fl">Carro</label><select id="aCar">${Object.keys(CARS_PREMIUM).concat(Object.keys(CARS).filter(k=>!CARS_PREMIUM[k])).filter((v,i,a)=>a.indexOf(v)===i).map(k=>'<option value="'+k+'">'+(CARS[k]||CARS_PREMIUM[k]).nome+'</option>').join('')}</select></div></div>
  <div class="grid"><button class="btn" data-a="dinheiro">💰 Dar dinheiro</button><button class="btn" data-a="tirar">💸 Tirar dinheiro</button><button class="btn" data-a="vip">👑 Dar VIP (dias)</button><button class="btn" data-a="nivel">⭐ Definir nível</button><button class="btn" data-a="pet">🐾 Dar pet</button>
  <button class="btn" data-a="carro">🚗 Dar carro</button><button class="btn" data-a="casa">🏠 Dar casa (nº)</button><button class="btn ghost" data-a="tirar_casa">🏚️ Tirar casa</button><button class="btn ghost" data-a="expulsar">👢 Expulsar</button>
  <button class="btn ghost" data-a="silenciar">🔇 Silenciar (min)</button><button class="btn ghost" data-a="dessilenciar">🔈 Tirar silêncio</button><button class="btn ghost" data-a="banir" style="color:#ff6b6b">🚫 Banir</button><button class="btn ghost" data-a="desbanir">✅ Desbanir</button></div><div class="grid" style="grid-template-columns:1fr"><button class="btn" id="aAviso" style="background:#d63031;color:#fff">📢 Aviso para toda a cidade</button></div>`,

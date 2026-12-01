@@ -1,0 +1,34 @@
+<body style="margin:0;background:#000"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const P=new URLSearchParams(location.search);const PET=P.get('pet'),W=+P.get('w')||224;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});r.setPixelRatio(1);r.setSize(W,W);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.setClearColor(0,0);document.body.appendChild(r.domElement);
+const sc=new THREE.Scene();const pm=new THREE.PMREMGenerator(r);sc.environment=pm.fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=.6;
+sc.add(new THREE.HemisphereLight(0xdfe8ff,0x202838,.9));const dl=new THREE.DirectionalLight(0xfff4e8,2.8);dl.position.set(-3,5,4);sc.add(dl);const rim=new THREE.DirectionalLight(0x6fc4ff,3.2);rim.position.set(3,2,-4);sc.add(rim);
+const CFG={dragao:{mod:'./montar.js',fn:'dragaoReal',Z:1.85,ly:1.0,cz:0},raposa:{mod:'./raposa2.js',fn:'raposaReal',Z:1.38,ly:.78,cz:-.27},cachorro:{mod:'./cachorro2.js',fn:'cachorroReal',Z:1.0,ly:.7,cz:0}}[PET];
+const EL=.663;const Z=CFG.Z;const cam=new THREE.OrthographicCamera(-Z,Z,Z,-Z,-50,50);cam.position.set(0,CFG.ly+Math.sin(EL)*10,Math.cos(EL)*10);cam.lookAt(0,CFG.ly,0);cam.updateMatrixWorld();cam.updateProjectionMatrix();
+const M=await import(CFG.mod);const D=M[CFG.fn](200);const g=new THREE.Group();D.root.position.z=-CFG.cz;g.add(D.root);sc.add(g);
+const bn=D.bn,TAU=Math.PI*2;if(D.fogo)D.fogo.scale.setScalar(.72);
+function esconde(){D.root.traverse(o=>{if(o.isMesh&&o.geometry.type==='OctahedronGeometry'&&o.material.isMeshBasicMaterial)o.visible=false})}
+// pose de cada quadro (anim + correções para fechar o laço)
+function pose(modo,k,n){const u=TAU*k/n;
+ if(PET==='raposa'){const per=modo==='idle'?3.2:TAU/5.2;const t=k/n*per;D.anim(modo==='idle'?t:t,modo==='idle'?0:1);esconde();
+  D.fM.uniforms.uP.value=per;D.fM.uniforms.uT.value=t;
+  if(modo==='idle'){D.bones[0].position.y=.72+Math.sin(u)*.006;bn('pesc').rotation.y=Math.sin(u)*.12;bn('cab').rotation.y=Math.sin(u+.5)*.2;bn('cab').rotation.x=Math.sin(2*u)*.04;bn('mand').rotation.x=.06+Math.max(0,Math.sin(u))*.06;
+   bn('oe').rotation.z=-(k===10?.3:k===11?.18:0);bn('od').rotation.z=(k===4?.3:k===5?.18:0);bn('c1').rotation.y=Math.sin(u)*.15;bn('c2').rotation.y=Math.sin(u-.7)*.22;bn('c3').rotation.y=Math.sin(u-1.4)*.3;bn('c3').rotation.x=Math.sin(u)*.05}
+  else{bn('cab').rotation.y=0;bn('c1').rotation.y=Math.sin(u)*.09;bn('c2').rotation.y=Math.sin(u-.7)*.13;bn('c3').rotation.y=Math.sin(u-1.4)*.18;bn('c3').rotation.x=-.1}}
+ if(PET==='cachorro'){const per=modo==='idle'?3.2:TAU/5.6;const t=k/n*per;D.anim(t,modo==='idle'?0:1);esconde();
+  if(modo==='idle'){D.bones[0].position.y=.84+Math.sin(u)*.005;bn('pesc').rotation.y=Math.sin(u)*.15;bn('pesc').rotation.x=-.12;bn('cab').rotation.y=Math.sin(u+.5)*.2;bn('cab').rotation.x=.08+Math.sin(2*u)*.04;bn('mand').rotation.x=.04+Math.max(0,Math.sin(u))*.1;
+   bn('oe').rotation.z=-(k===9?.28:k===10?.15:0);bn('od').rotation.z=(k===3?.28:k===4?.15:0);bn('c1').rotation.y=Math.sin(3*u)*.3;bn('c2').rotation.y=Math.sin(3*u-.6)*.35;bn('c3').rotation.y=Math.sin(3*u-1.2)*.4}
+  else{bn('cab').rotation.y=0;bn('c1').rotation.y=Math.sin(2*u)*.3;bn('c2').rotation.y=Math.sin(2*u-.6)*.35;bn('c3').rotation.y=Math.sin(2*u-1.2)*.4}
+  D.cris.emissiveIntensity=1.1+Math.sin(u)*.5}
+ if(PET==='dragao'){
+  if(modo==='fly'){D.F=u;D.anim(k/n*TAU/5.2,1,0);esconde();bn('pesc').rotation.y=Math.sin(u)*.03;bn('cab').rotation.y=Math.sin(u+.4)*.04;
+   bn('c1').rotation.y=Math.sin(u)*.15;bn('c2').rotation.y=Math.sin(u-.8)*.25;bn('c3').rotation.y=Math.sin(u-1.6)*.35;bn('c2').rotation.x=.12+Math.sin(u-.9)*.1;bn('c3').rotation.x=.1+Math.sin(u-1.8)*.14}
+  else{const fogo=modo==='fire'?Math.sin(Math.PI*k/n):0;D.F=2*u;D.anim(k/n*Math.PI,0,fogo);esconde();
+   bn('pesc').rotation.x=.05*Math.sin(u)-fogo*.06;bn('pesc').rotation.y=Math.sin(u)*.12;bn('cab').rotation.x=Math.sin(u+.6)*.05-fogo*.12;bn('cab').rotation.y=Math.sin(u+.5)*.15;bn('mand').rotation.x=fogo*.42;
+   bn('c1').rotation.y=Math.sin(u)*.12;bn('c2').rotation.y=Math.sin(u-.8)*.2;bn('c3').rotation.y=Math.sin(u-1.6)*.28;bn('c2').rotation.x=Math.sin(2*u)*.05;bn('be').rotation.x=Math.sin(2*u)*.1;bn('bd').rotation.x=Math.sin(2*u+.3)*.1}}}
+window.quadro=(modo,k,n,lin)=>{const ang=lin*Math.PI/4;g.rotation.y=Math.PI/2-ang;pose(modo,k,n);r.render(sc,cam);return r.domElement.toDataURL('image/png')};
+// ponto do chão no quadro
+const v=new THREE.Vector3(0,0,0).project(cam);window.CHAO=[(v.x+1)/2,(1-v.y)/2];window.ok=1;
+</script></body>
