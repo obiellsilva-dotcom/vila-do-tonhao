@@ -321,6 +321,16 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
 </style>
 </head>
 <body>
+<script>
+// proteção: se a pessoa tem conta salva e o jogo não entrou em 15 s, mostra "Tentar de novo" (roda mesmo se o resto do jogo der erro)
+(function(){var t0=Date.now();function temSessao(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k))return true}}catch(e){}return false}
+ function mostra(){if(window.__entrou||document.getElementById('travou'))return;var d=document.createElement('div');d.id='travou';
+  d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9999;background:#2b1a20;border:2px solid #ffc94a;border-radius:16px;padding:14px;color:#fff;font:600 15px Fredoka,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.6);text-align:center';
+  d.innerHTML='<div style="font-size:16px;margin-bottom:6px">⏳ Está demorando para entrar…</div><div style="font-size:13.5px;opacity:.85;margin-bottom:10px">Pode ser a internet ou uma versão antiga guardada no celular.</div><button id="travouBt" style="width:100%;border:0;border-radius:12px;padding:12px;font:700 16px Fredoka,sans-serif;background:#ffd23f;color:#3a1d10">🔄 Tentar de novo</button>';
+  document.body.appendChild(d);document.getElementById('travouBt').onclick=function(){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}var u=location.pathname+'?'+(location.search.indexOf('app=1')>=0?'app=1&':'')+'nv='+Date.now();location.replace(u)}}
+ var iv=setInterval(function(){if(window.__entrou){clearInterval(iv);var d=document.getElementById('travou');if(d)d.remove();return}if(Date.now()-t0>15000&&temSessao()){mostra()}if(Date.now()-t0>120000)clearInterval(iv)},1000);
+ window.addEventListener('error',function(){if(Date.now()-t0<20000&&temSessao())setTimeout(mostra,4000)});})();
+</script>
 <canvas id="c"></canvas>
 
 <div id="top">
@@ -5745,7 +5755,7 @@ async function mostrarNovidades(){if(!eu||document.getElementById('novid'))retur
  const fecha=()=>{cancelAnimationFrame(novAnim);clearTimeout(proxT);try{vd.pause()}catch(_){}el.remove();marca()};
  el.querySelector('[data-a=p]').onclick=()=>{if(i<NOV_SLIDES.length-1){i++;pinta()}else fecha()};el.querySelector('[data-a=v]').onclick=()=>{if(i>0){i--;pinta()}};
  const loop=()=>{if(!el.isConnected)return;const t=(performance.now()-t0)/1000;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,320,200);if(semVideo||!NOV_SLIDES[i].v){try{NOV_SLIDES[i].d(g,t)}catch(e){}if(performance.now()-auto>9000&&i<NOV_SLIDES.length-1){i++;pinta()}}novAnim=requestAnimationFrame(loop)};pinta();loop()}
-async function aplicarPerfil(m,anunciar){
+async function aplicarPerfil(m,anunciar){window.__entrou=1;
  const novo=!eu;if(novo)setTimeout(()=>mostrarNovidades(),3500);
  if(novo)eu=makePlayer(m.id,m.nome,decode(m.visual)||randomVis());
  eu.nome=m.nome;eu.v=decode(m.visual)||eu.v;aplicarEstado(m);eu.admin=!!m.admin;if(m.missao!=null)eu.missao=+m.missao;else if(anunciar&&eu.missao==null)eu.missao=0;eu.mochila=m.mochila||eu.mochila||{};eu.carCores=m.carro_cores||eu.carCores||{};api.meusMods().then(x=>{eu.carMods=x||{}}).catch(()=>{});
