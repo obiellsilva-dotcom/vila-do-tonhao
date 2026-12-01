@@ -31,24 +31,15 @@
 | **Repositório** | GitHub `obiellsilva-dotcom/vila-do-tonhao` |
 | **Pagamento site** | Mercado Pago (Pix), função `pix`. Preço vem da tabela `produtos`. |
 
-## 3. Situação AGORA (30/11/2026)
-- **Site no ar:** `v20261201c` (recompensa diária, tutorial da horta, morangueiro, carro sai da concessionária, praça/bar/quiosques, prédios com lote, lagos, passeios, eleição, ruas, salários +30%).
-- **Banco rodado no Supabase:** até a **parte 25** (etapa 55, registro dos prêmios da recompensa).
-- **PRONTO NO RAMO, AINDA NÃO PUBLICADO (pacote VIP, tudo aprovado pelo dono):**
-  1. Coroa VIP nova: diamante azul girando com anel de luz (`coroaVip`, `crGira`).
-  2. Nome VIP: plaquinha azul com diamantes + luz passando (`nomeVip`; ranking/chat com `.vnome`).
-  3. Balão de fala VIP (opção 3): branco, borda azul, diamantes nos cantos, luz passando; fica acima da coroa (`bubbleVip`).
-  4. Títulos VIP por tempo, SEM fundo: `vip1` (VIP 1 mês), `vip3` (VIP 3 meses), `viplenda` (VIP Lenda) — etapa 56.
-  5. Rastro VIP: pegadas de cristal azul (em `desenhaBrilhos`, `k:'vip'`).
-  6. Aviso pequeno "👑 Fulano chegou na cidade ✨" no canto de cima, 1x por dia por VIP (`avisoVip`).
-  7. Conforto VIP (etapa 57): mochila 40, casa 120 móveis, recompensa dá 20 XP (VIP 40), visual VIP volta sozinho ao renovar (localStorage `cidadeTonhao.vipVisual.<id>`).
-- **SQL que falta rodar ANTES de subir:** `entrega/sql-parte26.sql` (títulos VIP), `sql-parte27.sql` e `sql-parte28.sql` (conforto VIP). Ordem: 26 → 27 → 28. Depois trocar `VERSAO_JOGO` (ex.: `v20261202a`), fazer o **aviso de novidades** (NOVID + NOV_SLIDES) e só subir com "vamos subir".
-- **ESPERANDO ESCOLHA DO DONO: Pet VIP** — 4 opções feitas (1 papagaio azul voando, 2 gatinho de cristal, 3 raposa com cauda de fogo azul, 4 dragãozinho de diamante voando). Código das 4 em `ferramentas/opcoes/pet-vip-4-opcoes.js` (função `petVip(c,x,y,d,mv,V)`; no `desenhaPet`, se `p.pet==='vip'` desenhar com a opção escolhida). Falta: escolher, colocar no jogo, dar o pet para quem é VIP (`pets` no banco / `PETS.vip`) e mostrar na loja/perfil.
-- **Depois do pet, o dono pode querer (perguntar):** fundo especial no perfil do VIP; vaga VIP na frente do bar/praça; refazer os pets antigos que estão com cara 2D. Roupa VIP do mês: o dono PULOU.
-- **Testes 3D de personagem:** CANCELADOS pelo dono (pasta `teste-3d/` só guardada).
-- **Futebol/aposta:** REMOVIDOS (pesavam e aposta dava problema na Play Store). Não refazer sem pedir.
-- **Recompensa diária:** dono acha que funciona. Para conferir, há `conferir-premios.sql` (lê `recompensa_log`).
-- **Play Store:** teste fechado funcionando; falta juntar 12 testadores por 14 dias. App 2.0.4 gerado, dono decide quando enviar.
+## 3. Situação AGORA (01/12/2026)
+- **Ramo de trabalho atual:** `claude/new-session-hjlomy` (tem TUDO).
+- **Site no ar:** `v20261202a` = pacote VIP completo (coroa diamante, nome/balão VIP, títulos VIP, pegadas, aviso de chegada, conforto VIP) + **pets VIP 3D** + aviso de novidades com vídeo (`NOVID='v20261202'`, vídeo em `novidades/v20261202/`).
+- **Pets VIP** (`vip_dragao`, `vip_raposa`, `vip_cachorro`): modelos esculpidos em código (`ferramentas/pets3d/`: `sdf.js`, `pele.js`, `montar.js` dragão, `raposa2.js`, `cachorro2.js`). No jogo são fotos animadas em 8 direções (`pets/*.webp`, células 112px; colunas: 16 parado + 8 andando/voando; dragão tem `dragao-fogo.webp` com 16 quadros, fogo a cada ~34 s). Gerar de novo: `spr.html` + `node spr.js <pet> '[["idle",16],["walk",8]]'` (servidor local na pasta). Cliente: `VPET`, `drawVipPet`, `vpImg`. `subir-site.sh` copia a pasta `pets/`.
+- **Venda:** R$ 14,90 cada (produtos `pet_vip_*`), **só VIP compra** (trigger `so_vip_compra` em `pedidos` + trava no cliente), depois é do jogador para sempre (mesmo sem VIP). Etapa 58.
+- **Banco:** partes 26-29 entregues ao dono (`sql-celular/v20261202/`). Conferir se ele rodou todas.
+- **Play Store:** falta o dono criar no Play Console os produtos `pet_vip_dragao`, `pet_vip_raposa`, `pet_vip_cachorro` (R$ 14,90). App 2.0.4 gerado, não enviado.
+- **Papagaio VIP:** CANCELADO pelo dono.
+- Dono aprovou o estilo: realista, sombrio/imponente, preto + azul diamante. Regra dele: revisar com referência da internet antes de mostrar; animações suaves.
 - **Supabase:** aviso de limite em 16/12 (Realtime). Perguntar se resolveu.
 
 ## 4. Tudo que o jogo tem (resumo)
