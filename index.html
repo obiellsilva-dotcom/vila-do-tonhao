@@ -358,7 +358,7 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
  var N=+'__NASSETS__'||0,vistos={},nv=0,alvo=0,mostrado=0,t0=Date.now(),fim=false;
  var DICAS=['🎄 Boas festas da Vila do Tonhão!','🍺 O Tonhão tá gelando a cerveja…','🎁 Pegue o presente diário no botão 🎁','🐉 Pets VIP: dragão, raposa e cachorro','🎆 Feliz Ano Novo, vizinho!','🚗 Passe na concessionária do Zé'];var di=0;
  setInterval(function(){if(fim)return;dica.style.opacity=0;setTimeout(function(){di=(di+1)%DICAS.length;dica.textContent=DICAS[di];dica.style.opacity=.9},400)},3800);
- try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(/\/a\/[0-9a-f]{16}\./.test(e.name)&&!vistos[e.name]){vistos[e.name]=1;nv++}})}).observe({type:'resource',buffered:true})}catch(e){}
+ try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(/\/a\/[0-9a-f]{16}\./.test(e.name)&&!vistos[e.name]){vistos[e.name]=1;nv++;window.__cargaN=nv}})}).observe({type:'resource',buffered:true})}catch(e){}
  function temSessao(){try{for(var i=0;i<localStorage.length;i++)if(/^sb-.*-auth-token$/.test(localStorage.key(i)))return true}catch(e){}return false}
  function passo(){if(fim)return;var s=(Date.now()-t0)/1000,mainOk=!!window.__mainOk,ent=window.__entrou||(window.__euOk&&window.__euOk());
   var p;if(!mainOk){p=42*(1-Math.exp(-s/9));txt.textContent='Baixando a cidade…'}
@@ -430,8 +430,11 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
   d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9500;background:#2b1a20;border:2px solid #ffc94a;border-radius:16px;padding:14px;color:#fff;font:600 15px Fredoka,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.6);text-align:center';
   d.innerHTML='<div style="font-size:16px;margin-bottom:6px">⏳ Está demorando para entrar…</div><div style="font-size:13.5px;opacity:.85;margin-bottom:10px">Pode ser a internet ou uma versão antiga guardada no celular.</div><button id="travouBt" style="width:100%;border:0;border-radius:12px;padding:12px;font:700 16px Fredoka,sans-serif;background:#ffd23f;color:#3a1d10">🔄 Tentar de novo</button>';
   document.body.appendChild(d);document.getElementById('travouBt').onclick=function(){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}var u=location.pathname+'?'+(location.search.indexOf('app=1')>=0?'app=1&':'')+'nv='+Date.now();location.replace(u)}}
- var ok=function(){return window.__entrou||(window.__euOk&&window.__euOk())};var iv=setInterval(function(){if(ok()){clearInterval(iv);var d=document.getElementById('travou');if(d)d.remove();return}if(Date.now()-t0>15000&&temSessao()){mostra()}if(Date.now()-t0>300000)clearInterval(iv)},1000);
- window.addEventListener('error',function(){if(Date.now()-t0<20000&&temSessao())setTimeout(mostra,4000)});})();
+ var ok=function(){return window.__entrou||(window.__euOk&&window.__euOk())};var ultTick=Date.now(),calmo=Date.now(),ultSinal='',ultMuda=Date.now();
+ var iv=setInterval(function(){var n=Date.now();if(n-ultTick>2500)calmo=n;ultTick=n;if(ok()){clearInterval(iv);var d=document.getElementById('travou');if(d)d.remove();return}
+  var sinal=(window.__mainOk?'M':'')+(window.__cargaN||0);if(sinal!==ultSinal){ultSinal=sinal;ultMuda=n}
+  if(n-t0>45000&&n-calmo>6000&&n-ultMuda>12000&&temSessao())mostra();if(n-t0>300000)clearInterval(iv)},1000);
+ window.addEventListener('error',function(e){if(e&&e.filename&&/\/a\/[0-9a-f]{16}\.js|index\.html|viladotonhao/.test(e.filename)&&Date.now()-t0<60000&&temSessao())setTimeout(mostra,8000)});})();
 </script>
 <canvas id="c"></canvas>
 
