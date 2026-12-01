@@ -3573,7 +3573,7 @@ function predioFatias(list,b,dentro){
 }
 
 let chuva=0,gotas=[];
-function chuvaAlvo(){const s=Math.floor(Date.now()/600000),f=(Date.now()/600000)%1,q=x=>{x=Math.sin(x*127.1)*43758.5;return x-Math.floor(x)};return q(s)<.2?Math.min(1,f*6,(1-f)*6):0}
+function chuvaAlvo(){const s=Math.floor(Date.now()/600000),f=(Date.now()/600000)%1,q=x=>{x=Math.sin(x*127.1)*43758.5;return x-Math.floor(x)};return q(s)<.07?.8*Math.min(1,f*6,(1-f)*6):0}
 function darkness(){const h=hour();if(h>=6&&h<7.2)return .58*(1-(h-6)/1.2);if(h>=7.2&&h<17.4)return 0;if(h>=17.4&&h<19.4)return .58*(h-17.4)/2;return .58}
 /* ----- árvores 2.5D: copa com volume (sprite em cache), tronco, sombra do sol, balanço ----- */
 const TREE_SPR={};
