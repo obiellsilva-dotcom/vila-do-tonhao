@@ -29,8 +29,14 @@ if ini in s:
     a=s.index(ini);b=s.index('</script>',a)
     js=s[a+len('<script>'):b];h=hashlib.sha1(js.encode()).hexdigest()[:16];nome=f'a/{h}.js'
     open(os.path.join(out,nome),'w',encoding='utf-8').write(js)
-    s=s[:a]+f'<script src="{nome}" defer></script>'+s[b+len('</script>'):]
-    s=s.replace('<script src="libs/supabase-2.118.0.js"></script>','<script src="libs/supabase-2.118.0.js" defer></script>')
+    # só começa a baixar/rodar o código depois que a tela de carregamento já apareceu (senão, com o código guardado no
+    # celular, ele roda antes do 1º desenho e a barra fica congelada em 0%). async=false mantém a ordem: supabase, depois o jogo.
+    carrega=('<script>(function(){var f=0;function vai(){if(f)return;f=1;["libs/supabase-2.118.0.js","'+nome+'"].forEach(function(u){'
+             'var e=document.createElement("script");e.src=u;e.async=false;e.onerror=function(){window.__erroCarga=1};document.body.appendChild(e)})}'
+             'try{requestAnimationFrame(function(){setTimeout(vai,30)})}catch(e){}setTimeout(vai,400)})()</script>')
+    s=s[:a]+carrega+s[b+len('</script>'):]
+    assert s.count('<script src="libs/supabase-2.118.0.js"></script>')==1
+    s=s.replace('<script src="libs/supabase-2.118.0.js"></script>','')
     print('código principal ->',nome,len(js.encode())//1024,'KB')
 open(os.path.join(out,'index.html'),'w',encoding='utf-8').write(s)
 print(f'{n[0]} arquivos tirados ({n[1]//1024} KB); index.html agora {len(s.encode())//1024} KB')
