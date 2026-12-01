@@ -1795,8 +1795,19 @@ for(let y=16;y<=27;y++)for(let x=60;x<=78;x++)fieldTiles.push([x,y]);
 
 // decor
 const trees=[];
-for(let y=-MY;y<H+MY;y++)for(let x=-MX;x<W+MX;x++){const city=inCity(x,y),d=Math.max(-x,x-(W-1),-y,y-(H-1),0);if(tileAt(x,y)===G.GRASS&&!noTree.has(x+','+y)&&!(y===15&&x>=16&&x<=31)&&hsh(x,y,9)<(city?(y>57?.2:.14):d<=2?.25:.45))trees.push({x:(x+.2+hsh(x,y,10)*.6)*TILE,y:(y+.6+hsh(x,y,11)*.3)*TILE,s:.8+hsh(x,y,12)*.45,c:(k=>k<.1?3:k<.15?4:k<.19?5:k<.6?0:1)(hsh(x,y,13))})}
-plazaTrees.forEach(([x,y],i)=>trees.push({x:(x+.5)*TILE,y:(y+.8)*TILE,s:.95,c:i%3}));
+// natureza: tipos de árvore 3D -> 0 verde,1 verde escura,2 verde clara,3 pinheiro,4 ipê rosa,5 ipê amarelo,6 araucária,7 coqueiro,8 jacarandá,9 mangueira,10 moita,11 árvore de calçada
+const pertoAgua=(x,y,r)=>{for(let yy=y-r;yy<=y+r;yy++)for(let xx=x-r;xx<=x+r;xx++){const t=tileAt(xx,yy);if(t===G.WATER||t===G.SAND)return true}return false};
+for(let y=-MY;y<H+MY;y++)for(let x=-MX;x<W+MX;x++){const city=inCity(x,y),d=Math.max(-x,x-(W-1),-y,y-(H-1),0);if(tileAt(x,y)!==G.GRASS||noTree.has(x+','+y)||(y===15&&x>=16&&x<=31))continue;
+ const h=hsh(x,y,9),agua=pertoAgua(x,y,2),dens=agua?.3:city?(y>57?.1:.07):d<=2?.18:.32;const P={x:(x+.2+hsh(x,y,10)*.6)*TILE,y:(y+.6+hsh(x,y,11)*.3)*TILE,s:.8+hsh(x,y,12)*.45};const k=hsh(x,y,13);
+ if(h<dens){P.c=agua?(k<.75?7:k<.85?8:0):city?(k<.14?4:k<.26?5:k<.36?8:k<.48?9:k<.74?0:1):(k<.2?6:k<.32?3:k<.37?4:k<.42?5:k<.52?9:k<.78?0:1);if(P.c===7)P.s=.85+hsh(x,y,12)*.35;trees.push(P)}
+ else if(h<dens+(city?.05:.1)){P.c=10;P.s=.7+hsh(x,y,12)*.5;trees.push(P)}}
+// árvores de calçada: em canteirinhos a cada 4 quadrados, do lado da rua, longe das esquinas e das portas
+const CALC_ARV=new Map();{const portas=new Set();try{for(const b of B)if(b.front)portas.add(b.front[0]+','+b.front[1])}catch(e){}
+ const R_=(xx,yy)=>{const t=tileAt(xx,yy);return t===G.ROAD||t===G.BRIDGE};
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(tileAt(x,y)!==G.WALK)continue;const dn=R_(x,y+1),up=R_(x,y-1),rt=R_(x+1,y),lf=R_(x-1,y);if((dn||up)&&(rt||lf))continue;if(!(dn||up||rt||lf))continue;
+  const ao=dn||up?x:y;if(((ao%8)+8)%8!==2)continue;let perto=false;for(let k=-1;k<=1;k++)if(portas.has((x+(dn||up?k:0))+','+(y+(rt||lf?k:0)))||portas.has(x+','+(y-1))||portas.has(x+','+(y+1)))perto=true;if(perto)continue;
+  const lado=dn||up?(dn?[0,1]:[0,-1]):(rt?[1,0]:[-1,0]);const px=(x+.5+lado[0]*.12)*TILE,py=(y+.5+lado[1]*.12)*TILE;CALC_ARV.set(x+','+y,[px,py]);trees.push({x:px,y:py+4,s:.85+hsh(x,y,40)*.2,c:11})}}
+plazaTrees.forEach(([x,y],i)=>trees.push({x:(x+.5)*TILE,y:(y+.8)*TILE,s:.95,c:[0,4,8][i%3]}));
 // capim alto, flores e arbustos (gerados pelo mapa, iguais para todo mundo)
 const VEG=new Map(),FLORCOR=['#ffd23f','#ffffff','#ff7eb6','#b58cff','#ff5a4e','#ff9f43'];
 for(let y=-MY;y<H+MY;y++)for(let x=-MX;x<W+MX;x++){if(tileAt(x,y)!==G.GRASS||noTree.has(x+','+y)||(y>=13&&y<=16&&x>=15&&x<=32))continue;const city=inCity(x,y);
@@ -1950,7 +1961,8 @@ function paintTile(c,x,y){
   if(lf){c.fillStyle=SH;c.fillRect(px+S-3,vy0,3,vy1-vy0);c.fillStyle=TOP;c.fillRect(px+S,vy0,3,vy1-vy0)}
   if(ve){const a0=Math.atan2(cy-oy,0)*0+(rt?(dn?0:-Math.PI/2):(dn?Math.PI/2:Math.PI)),a1=a0+Math.PI/2;
    if(dn||rt){c.strokeStyle=FACE;c.lineWidth=4;c.beginPath();c.arc(ox,oy,RC+2,a0,a1);c.stroke()}
-   c.strokeStyle=TOP;c.lineWidth=3;c.beginPath();c.arc(ox,oy,RC-1.5,a0,a1);c.stroke()}}
+   c.strokeStyle=TOP;c.lineWidth=3;c.beginPath();c.arc(ox,oy,RC-1.5,a0,a1);c.stroke()}
+  const ca=typeof CALC_ARV!=='undefined'&&CALC_ARV.get(x+','+y);if(ca){const q=10;c.fillStyle='#8f8a80';c.fillRect(ca[0]-q-2,ca[1]-q-2,2*q+4,2*q+4);c.fillStyle='#5a3f2a';c.fillRect(ca[0]-q,ca[1]-q,2*q,2*q);c.fillStyle='rgba(110,170,70,.8)';for(let i=0;i<10;i++)c.fillRect(ca[0]-q+hsh(x,y,50+i)*2*q,ca[1]-q+hsh(x,y,60+i)*2*q,2,2)}}
 }
 const walkEdge=(x,y)=>{const t=tileAt(x,y);return t!==G.FOREST&&t!==G.GRASS&&t!==G.ROCK&&t!==G.HILL};
 // placas de madeira EM PÉ (antes eram pintadas deitadas no chão): o chão só guarda a posição, o desenho vai na lista de profundidade
@@ -4046,9 +4058,9 @@ function movLivre(t,r,x,y,ign){const R=eu.rm.R,[w,h]=movTam(t,r),an=MOV[t].anda;
 async function carregaMoveis(){if(!eu||!eu.rm||eu.rm.b.fixos){if(eu&&eu.rm)salaTiles();return}const n=eu.rm.n;try{const c=await api.casa(n);if(eu.rm&&eu.rm.n===n){eu.rm.moveis=(c&&c.moveis)||[];eu.rm.geladeira=(c&&c.geladeira)||{};eu.rm.est=(c&&c.estilo)||{};salaTiles();api.jukeDe(n).then(j=>{if(eu.rm&&eu.rm.n===n){JUKE_CASA.set(n,j);tocaJukeAqui()}}).catch(()=>{})}}catch(e){}}
 // mata fechada: árvores de verdade em cima do verde (sprite em cache, sem balanço)
 const MATA=new Map();
-for(let y=-MY;y<H+MY;y++){const row=[];for(let x=-MX;x<W+MX;x++){if(tileAt(x,y)!==G.FOREST)continue;const h=hsh(x,y,31);if(h>.62)continue;row.push({x:(x+.2+hsh(x,y,32)*.6)*TILE,y:(y+.3+hsh(x,y,33)*.6)*TILE,s:1.25+hsh(x,y,34)*.6,c:h<.1?3:h<.3?1:h<.5?2:0,v:Math.floor(hsh(x,y,35)*3)})}if(row.length)MATA.set(y,row)}
-function drawTreeLite(c,t){const s=t.s;c.fillStyle='rgba(10,25,15,.28)';c.beginPath();c.ellipse(t.x+5*s,t.y,14*s,5*s,0,0,7);c.fill();c.fillStyle='#5a3a22';c.fillRect(t.x-2.6*s,t.y-15*s,5.2*s,15*s);c.fillStyle='rgba(0,0,0,.25)';c.fillRect(t.x+.6*s,t.y-15*s,2*s,15*s);
- const k=balanco(t.x,t.y,.8)*1.6;c.drawImage(treeSpr(t.c,t.v),t.x-45*s+k,t.y-72*s,90*s,80*s)}
+for(let y=-MY;y<H+MY;y++){const row=[];for(let x=-MX;x<W+MX;x++){if(tileAt(x,y)!==G.FOREST)continue;const h=hsh(x,y,31);if(h>.62)continue;row.push({x:(x+.2+hsh(x,y,32)*.6)*TILE,y:(y+.3+hsh(x,y,33)*.6)*TILE,s:1.25+hsh(x,y,34)*.6,c:h<.12?6:h<.2?3:h<.35?1:h<.45?2:h<.5?9:0,v:Math.floor(hsh(x,y,35)*3)})}if(row.length)MATA.set(y,row)}
+function drawTreeLite(c,t){const s=t.s;c.fillStyle='rgba(10,25,15,.28)';c.beginPath();c.ellipse(t.x+5*s,t.y,14*s,5*s,0,0,7);c.fill();if(!arvImg()){c.fillStyle='#5a3a22';c.fillRect(t.x-2.6*s,t.y-15*s,5.2*s,15*s);c.fillStyle='rgba(0,0,0,.25)';c.fillRect(t.x+.6*s,t.y-15*s,2*s,15*s)}
+ const k=balanco(t.x,t.y,.8)*1.6;const A3=arvImg();if(A3)c.drawImage(A3,(t.v|0)%3*180,(t.c|0)*240,180,240,t.x-45*s+k,t.y-112*s,90*s,120*s);else if(t.c<=5)c.drawImage(treeSpr(t.c,t.v),t.x-45*s+k,t.y-72*s,90*s,80*s)}
 // cachoeira 3D: paredão de pedra com a água descendo pela frente
 function drawPenhasco(c){const y1=T(-15.2),HC=74;
  sombraChao(c,T(41.5),T(-17.6),T(51.6),y1);
@@ -4067,8 +4079,12 @@ function drawPenhasco(c){const y1=T(-15.2),HC=74;
  // espuma e névoa na base
  setCam(c);const b0=isoP(x0,y1),b1=isoP(x1,y1);for(let i=0;i<14;i++){const q=(now*.9+i/14)%1,t=((i*41)%100)/100,px=b0[0]+(b1[0]-b0[0])*t,py=b0[1]+(b1[1]-b0[1])*t;c.fillStyle=`rgba(255,255,255,${.8*(1-q)})`;circ(c,px+Math.sin(now*2+i)*3,py+4-q*12,3+q*6)}
  for(let i=0;i<6;i++){const q=(now*.25+i/6)%1,t=(i+.5)/6,px=b0[0]+(b1[0]-b0[0])*t,py=b0[1]+(b1[1]-b0[1])*t;c.fillStyle=`rgba(235,245,255,${.2*(1-q)})`;circ(c,px,py-q*40,10+q*16)}}
+// árvores 3D: fotos de modelos 3D (6 tipos x 3 variações, célula 180x160 = 90x80 no mundo; base do tronco em 45,72)
+let ARV_IMG=null;function arvImg(){if(!ARV_IMG){ARV_IMG=new Image();ARV_IMG.decoding='async';ARV_IMG.src='arvores/arvores.webp'}return ARV_IMG.complete&&ARV_IMG.naturalWidth?ARV_IMG:null}
 function drawTree(c,t){
- const v=(Math.abs(Math.round(t.x*7+t.y*3))>>3)%3,ss=sombraSol();
+ const v=(Math.abs(Math.round(t.x*7+t.y*3))>>3)%3,ss=sombraSol(),A3=arvImg();
+ if(A3){c.save();c.translate(t.x,t.y);c.scale(t.s,t.s);const k=balanco(t.x,t.y,.8)*.05;c.transform(1,0,k,1,0,0);c.drawImage(A3,v*180,(t.c|0)*240,180,240,-45,-112,90,120);c.restore();return}
+ if(t.c>5)return;
  c.save();c.translate(t.x,t.y);c.scale(t.s,t.s);
  c.save();c.globalAlpha=ss.a/.2;c.fillStyle='rgba(20,15,35,.2)';c.beginPath();c.ellipse(ss.dx*.6,-1,14,4.5,0,0,7);c.fill();
  c.beginPath();c.ellipse(ss.dx,1,t.c===3?9:15,t.c===3?4:6,0,0,7);c.fill();c.restore();

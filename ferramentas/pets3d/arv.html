@@ -1,0 +1,10 @@
+<body style="margin:0;background:#7fb35a"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import {arvore} from './arv.js';
+const P=new URLSearchParams(location.search);const PX=+P.get('px')||3;const Wp=90*PX,Hp=120*PX;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});r.setPixelRatio(1);r.setSize(Wp,Hp);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.9;r.setClearColor(0,0);document.body.appendChild(r.domElement);
+const sc=new THREE.Scene();const pm=new THREE.PMREMGenerator(r);sc.environment=pm.fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=.25;
+sc.add(new THREE.HemisphereLight(0xeaf4ff,0x40502a,.6));const dl=new THREE.DirectionalLight(0xfff2dd,1.6);dl.position.set(-3,5,3);sc.add(dl);
+const EL=.663,K=34,W3=90/K,H3=120/K;const cam=new THREE.OrthographicCamera(-W3/2,W3/2,(112/120)*H3,-(8/120)*H3,-50,50);cam.position.set(0,Math.sin(EL)*10,Math.cos(EL)*10);cam.lookAt(0,0,0);
+let atual=null;window.foto=(o)=>{if(atual)sc.remove(atual);atual=arvore(o);sc.add(atual);r.render(sc,cam);return r.domElement.toDataURL('image/png')};window.ok=1;
+</script></body>
