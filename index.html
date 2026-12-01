@@ -3573,7 +3573,8 @@ function predioFatias(list,b,dentro){
 }
 
 let chuva=0,gotas=[];
-function chuvaAlvo(){const s=Math.floor(Date.now()/600000),f=(Date.now()/600000)%1,q=x=>{x=Math.sin(x*127.1)*43758.5;return x-Math.floor(x)};return q(s)<.07?.8*Math.min(1,f*6,(1-f)*6):0}
+// chove 1 vez a cada 1h30, por 5 minutos (igual para todos os jogadores); começa e para aos poucos (40 s)
+function chuvaAlvo(){const P=90*60000,D=5*60000,t=Date.now()%P;if(t>=D)return 0;return .8*Math.min(1,t/40000,(D-t)/40000)}
 function darkness(){const h=hour();if(h>=6&&h<7.2)return .58*(1-(h-6)/1.2);if(h>=7.2&&h<17.4)return 0;if(h>=17.4&&h<19.4)return .58*(h-17.4)/2;return .58}
 /* ----- árvores 2.5D: copa com volume (sprite em cache), tronco, sombra do sol, balanço ----- */
 const TREE_SPR={};
@@ -7711,7 +7712,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
 $('cardSocial').onclick=()=>{if(selected&&selected.isPlayer)verPerfil(selected)};
 
 /* ----- aviso de versão nova do site ----- */
-const VERSAO_JOGO='v20261202j';
+const VERSAO_JOGO='v20261202k';
 setInterval(()=>{if(location.protocol!=='https:')return;fetch('/?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t.includes("VERSAO_JOGO='v")&&!t.includes(VERSAO_JOGO))confirmar('🆕 Atualização!','Saiu uma versão nova da cidade. Recarregue para jogar com as novidades.',()=>location.reload())}).catch(()=>{})},180000);
 
 /* ----- menu lateral, empregos e boas-vindas ----- */
