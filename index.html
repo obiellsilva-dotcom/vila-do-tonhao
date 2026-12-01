@@ -4967,7 +4967,7 @@ function luzDoDia(c,W,H,sala){luzMedir();if(sala||LUZAUTO.off||GFX_LUZ==='0')ret
 // ===== música de Natal perto da árvore da praça (mesma gravação CC0 da tela de carregamento) =====
 let natalAu=null,natalVol=0;
 setInterval(()=>{try{if(!eu)return;const dentro=!!(eu.rm||SALA_ON)||(eu.x>T(17)&&eu.x<T(31)&&eu.y>T(16)&&eu.y<T(27.2));const d=Math.hypot(eu.x-T(NATAL.x+1),eu.y-T(NATAL.y))/TILE;
- let alvo=Math.max(0,Math.min(1,1-(d-3)/10));alvo=alvo*alvo*.38*(CFG.sfx/100)*(Som.on?1:0)*(dentro||document.hidden?0:1);natalVol+=(alvo-natalVol)*.25;
+ let alvo=Math.max(0,Math.min(1,1-(d-3)/10));alvo=alvo*alvo*.1*(CFG.sfx/100)*(Som.on?1:0)*(dentro||document.hidden?0:1);natalVol+=(alvo-natalVol)*.25;
  if(natalVol>.004){if(!natalAu){natalAu=new Audio('carregar/natal.mp3');natalAu.loop=true;natalAu.volume=0}natalAu.volume=Math.min(1,natalVol);if(natalAu.paused){const pr=natalAu.play();if(pr&&pr.catch)pr.catch(()=>{})}}
  else if(natalAu&&!natalAu.paused)natalAu.pause()}catch(e){}},250);
 // ===== quanto de cada som de ambiente tocar, conforme onde a pessoa está e a hora =====
