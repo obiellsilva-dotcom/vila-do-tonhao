@@ -9,8 +9,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icones/icone-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23ffc94a%22/%3E%3Ctext x=%2250%22 y=%2276%22 font-size=%2270%22 text-anchor=%22middle%22%3E%F0%9F%8D%BA%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- fonte Fredoka guardada no próprio site (libs/): se a internet não alcança o Google, a tela de carregamento não trava -->
+<style>@font-face{font-family:'Fredoka';font-style:normal;font-weight:300 700;font-display:swap;src:url(libs/fredoka-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}@font-face{font-family:'Fredoka';font-style:normal;font-weight:300 700;font-display:swap;src:url(libs/fredoka-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}</style>
 <style>
 :root{color-scheme:dark;--bg:#2b1a20;--panel:rgba(43,26,32,.9);--ink:#fff3e0;--gold:#ffc94a;--red:#d8432f;--muted:#d9bfae}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -406,7 +406,7 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
   var acena=Math.sin(t*6)*.5;g.save();g.translate(18,-24);g.rotate(-1.9+acena);g.fillStyle='#d32f2f';rr(-4,0,8,18,4);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(0,19,4.5,0,7);g.fill();g.restore();
   g.restore()}
  var ult=performance.now();
- function anima(n){if(!el.isConnected)return;if(window.__cgTocarDepois)window.__cgTocarDepois();var dt=Math.min(.05,(n-ult)/1000);ult=n;var t=n/1000;mostrado+=(alvo-mostrado)*Math.min(1,dt*4);enche.style.width=mostrado.toFixed(1)+'%';pctEl.textContent=Math.floor(mostrado)+'%';
+ function anima(n){if(!el.parentNode)return;if(window.__cgTocarDepois)window.__cgTocarDepois();var dt=Math.min(.05,(n-ult)/1000);ult=n;var t=n/1000;mostrado+=(alvo-mostrado)*Math.min(1,dt*4);enche.style.width=mostrado.toFixed(1)+'%';pctEl.textContent=Math.floor(mostrado)+'%';
   g.clearRect(0,0,760,300);var W=760,SC=1.35,x0=95,x1=W-300,X=x0+(x1-x0)*mostrado/100,Y=160+Math.sin(t*1.3)*6;g.save();g.translate(X,Y);g.scale(SC,SC);g.translate(-X,-Y);
   // rastro de estrelas
   if(Math.random()<.7)brilho.push({x:X-70+Math.random()*10,y:Y+30+Math.random()*16,v:Math.random()*.5,t:t});
@@ -741,7 +741,7 @@ window.CIDADE_CONFIG = {
   maxPorSala: 50
 };
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+<script src="libs/supabase-2.118.0.js"></script>
 <script>
 (()=>{
 'use strict';window.__mainOk=1;
@@ -7711,7 +7711,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
 $('cardSocial').onclick=()=>{if(selected&&selected.isPlayer)verPerfil(selected)};
 
 /* ----- aviso de versão nova do site ----- */
-const VERSAO_JOGO='v20261202i';
+const VERSAO_JOGO='v20261202j';
 setInterval(()=>{if(location.protocol!=='https:')return;fetch('/?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t.includes("VERSAO_JOGO='v")&&!t.includes(VERSAO_JOGO))confirmar('🆕 Atualização!','Saiu uma versão nova da cidade. Recarregue para jogar com as novidades.',()=>location.reload())}).catch(()=>{})},180000);
 
 /* ----- menu lateral, empregos e boas-vindas ----- */
