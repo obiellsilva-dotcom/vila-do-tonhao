@@ -45,8 +45,10 @@ declare s integer := public._serv(); c jsonb; sub text; pid text;
 begin
   c := nullif(current_setting('request.jwt.claims', true), '')::jsonb;
   sub := c ->> 'sub';
+  perform set_config('vila.serv', s::text, true);
   if sub is null or sub !~ '^[0-9a-f-]{36}$' then return; end if;
   perform set_config('vila.conta', sub, true);
+  perform set_config('vila.serv', s::text, true);
   if s = 1 then return; end if;
   if not exists (select 1 from servidores where id = s) then raise exception 'Esse servidor não existe.'; end if;
   pid := public._id_no_servidor(sub::uuid, s)::text;
@@ -118,8 +120,12 @@ end $$;
 do $$
 begin
   -- quem depende das tabelas que vão mudar de chave
-  alter table public.hortas drop constraint if exists hortas_casa_fkey;
-  alter table public.comercio_itens drop constraint if exists comercio_itens_comercio_fkey;
+  if not exists (select 1 from pg_class where relname = 'hortas_t' and relnamespace = 'public'::regnamespace) then
+    alter table public.hortas drop constraint if exists hortas_casa_fkey;
+  end if;
+  if not exists (select 1 from pg_class where relname = 'comercio_itens_t' and relnamespace = 'public'::regnamespace) then
+    alter table public.comercio_itens drop constraint if exists comercio_itens_comercio_fkey;
+  end if;
   perform public._separa_por_servidor('casas', 'id');
   perform public._separa_por_servidor('vagas', 'id');
   perform public._separa_por_servidor('cidade', 'id');
@@ -145,6 +151,7 @@ begin
   foreach t in array array['moradores','casas','vagas','cidade','comercios','comercio_itens','hortas','eleicao_cand','eleicao_votos','eleicao_res','posts'] loop
     execute format('create or replace view public.%I with (security_invoker = true) as select * from public.%I where servidor = public._serv()', t, t || '_t');
     execute format('alter view public.%I alter column servidor set default public._serv()', t);
+    execute format('revoke all on public.%I from anon, authenticated, service_role', t);
     for g in select grantee, privilege_type from information_schema.role_table_grants
               where table_schema = 'public' and table_name = t || '_t' and grantee in ('anon', 'authenticated', 'service_role') loop
       execute format('grant %s on public.%I to %I', g.privilege_type, t, g.grantee);
@@ -152,15 +159,17 @@ begin
   end loop;
 end $$;
 
--- 7) funções que devolvem "um morador/casa/post" passam a devolver o tipo da vista
+-- 7) funções que recebem ou devolvem "um morador/casa/post" passam a usar o tipo da vista
 do $$
-declare f record; def text;
+declare f record; def text; cab text; i integer;
 begin
   for f in select p.oid, pg_get_functiondef(p.oid) d, p.oid::regprocedure::text sig from pg_proc p
             where p.pronamespace = 'public'::regnamespace
-              and p.prorettype in (select reltype from pg_class where relnamespace = 'public'::regnamespace and relname like '%\_t' and relkind = 'r') loop
-    def := regexp_replace(f.d, 'RETURNS public\.([a-z_]+)_t\M', 'RETURNS public.\1');
-    if def ~ 'RETURNS public\.[a-z_]+_t\M' then def := regexp_replace(f.d, 'RETURNS ([a-z_]+)_t\M', 'RETURNS public.\1'); end if;
+              and (p.prorettype in (select reltype from pg_class where relnamespace = 'public'::regnamespace and relname like '%\_t' and relkind = 'r')
+                or exists (select 1 from unnest(p.proargtypes) t where t in (select reltype from pg_class where relnamespace = 'public'::regnamespace and relname like '%\_t' and relkind = 'r'))) loop
+    i := strpos(f.d, E'\nAS $');
+    cab := regexp_replace(substr(f.d, 1, i), '\m(public\.)?([a-z_]+)_t\M', 'public.\2', 'g');
+    def := cab || substr(f.d, i + 1);
     execute 'drop function ' || f.sig;
     execute def;
   end loop;
@@ -191,7 +200,8 @@ declare d text;
 begin
   d := pg_get_functiondef('public._entregar(uuid,text,numeric)'::regprocedure);
   if d !~ 'vila\.serv' then
-    d := regexp_replace(d, E'\nbegin\n', E'\nbegin\n  perform set_config(''vila.serv'', coalesce((select m.servidor::text from public.pedidos p join public.moradores_t m on m.id = p.morador where p.id = p_pedido), ''1''), true);\n');
+    d := regexp_replace(d, '\mbegin\M', 'begin perform set_config(''vila.serv'', coalesce((select m.servidor::text from public.pedidos p join public.moradores_t m on m.id = p.morador where p.id = p_pedido), ''1''), true);');
+    if d !~ 'vila\.serv' then raise exception 'Não consegui ajustar a função _entregar.'; end if;
     execute d;
   end if;
 end $$;
@@ -246,6 +256,9 @@ begin
     select p_n, id, tipo, preco_ponto, nivel_min, despesa from comercios_t where servidor = 1 on conflict do nothing;
 end $$;
 revoke execute on function public._abrir_servidor(integer) from public, anon, authenticated;
+revoke execute on function public._separa_por_servidor(text, text) from public, anon, authenticated;
+revoke all on public.servidores from anon, authenticated;
+grant select on public.servidores to anon, authenticated;
 
 create or replace function public.admin_abrir_servidores(p_qtd integer) returns json
 language plpgsql security definer set search_path = public as $$
