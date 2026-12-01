@@ -3725,7 +3725,7 @@ function pisca(i){return Math.sin(now*3+i*1.7)>-.2}
 // a árvore é desenhada 1 vez numa imagem guardada; a cada quadro só pisca o pisca-pisca (leve no celular)
 let NATAL_CV=null;
 // árvore de Natal 3D (foto de um modelo 3D: pinheiro, bolas, festão e presentes); pisca-pisca e estrela desenhados por cima
-const NATAL3D={W:180,H:280,B:256,luzes:[[43.7,-22.3],[-36.2,-13.1],[16.7,-7.2],[-14,-12],[40.6,-30.5],[-42.6,-35.6],[-2.2,-19.7],[43.7,-46.4],[-33.7,-35.1],[30,-36.9],[-12.3,-36.7],[40.9,-61.1],[-35.8,-54.6],[11,-46.7],[-18.7,-54.7],[28.2,-63.4],[-37.8,-84.5],[0.8,-62],[36.7,-89],[-26.2,-74.9],[17.1,-74.8],[-17.3,-81.1],[29.8,-93.3],[-29.9,-95.7],[1.3,-88.3],[-22,-99.9],[21,-103.6],[-6.3,-105],[26.3,-118.9],[-24.7,-119.3],[15.1,-117.4],[-8.7,-121.7],[22.9,-133.1],[-24.6,-137.9],[-1.5,-130.9],[24.4,-150.3],[-18.3,-142.2],[16.3,-145.1],[-22.8,-158.6],[-6.9,-147.8],[19.3,-158.6],[-20.8,-163.9],[1.8,-157.3]],topo:[0, -189.1]};let NATAL_IMG=null;
+const NATAL3D={W:180,H:320,B:256,luzes:[[43.7,-22.3],[-36.2,-13.1],[16.7,-7.2],[-14,-12],[40.6,-30.5],[-42.6,-35.6],[-2.2,-19.7],[43.7,-46.4],[-33.7,-35.1],[30,-36.9],[-12.3,-36.7],[40.9,-61.1],[-35.8,-54.6],[11,-46.7],[-18.7,-54.7],[28.2,-63.4],[-37.8,-84.5],[0.8,-62],[36.7,-89],[-26.2,-74.9],[17.1,-74.8],[-17.3,-81.1],[29.8,-93.3],[-29.9,-95.7],[1.3,-88.3],[-22,-99.9],[21,-103.6],[-6.3,-105],[26.3,-118.9],[-24.7,-119.3],[15.1,-117.4],[-8.7,-121.7],[22.9,-133.1],[-24.6,-137.9],[-1.5,-130.9],[24.4,-150.3],[-18.3,-142.2],[16.3,-145.1],[-22.8,-158.6],[-6.9,-147.8],[19.3,-158.6],[-20.8,-163.9],[1.8,-157.3]],topo:[-1,-220]};let NATAL_IMG=null;
 function natalImg(){if(!NATAL_IMG){NATAL_IMG=new Image();NATAL_IMG.decoding='async';NATAL_IMG.src='arvores/natal.webp'}return NATAL_IMG.complete&&NATAL_IMG.naturalWidth?NATAL_IMG:null}
 function drawNatal(c){const x=T(NATAL.x),y=T(NATAL.y),S=2.3,N=7,H=12+N*11.5*S*.82+15*S,cores=['#ff3b3b','#ffd23f','#3bc4ff','#ff7ad9','#7dff6b','#ffffff'];
  const im3=natalImg();if(im3){const D=NATAL3D,sx=x,sy=y;c.fillStyle='rgba(20,15,35,.18)';c.beginPath();c.ellipse(sx+30,sy+10,85,26,.15,0,7);c.fill();c.drawImage(im3,sx-D.W/2,sy-D.B,D.W,D.H);
@@ -7711,7 +7711,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
 $('cardSocial').onclick=()=>{if(selected&&selected.isPlayer)verPerfil(selected)};
 
 /* ----- aviso de versão nova do site ----- */
-const VERSAO_JOGO='v20261202h';
+const VERSAO_JOGO='v20261202i';
 setInterval(()=>{if(location.protocol!=='https:')return;fetch('/?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t.includes("VERSAO_JOGO='v")&&!t.includes(VERSAO_JOGO))confirmar('🆕 Atualização!','Saiu uma versão nova da cidade. Recarregue para jogar com as novidades.',()=>location.reload())}).catch(()=>{})},180000);
 
 /* ----- menu lateral, empregos e boas-vindas ----- */
