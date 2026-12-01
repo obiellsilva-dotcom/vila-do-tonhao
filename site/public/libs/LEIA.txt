@@ -1,0 +1,3 @@
+Arquivos de terceiros guardados no próprio site (o jogo não depende de sites de fora para abrir):
+- supabase-2.118.0.js: supabase-js 2.118.0 (licença MIT), cópia de cdn.jsdelivr.net
+- fredoka-*.woff2: fonte Fredoka (SIL Open Font License 1.1, ver FREDOKA-OFL.txt), cópia do Google Fonts
