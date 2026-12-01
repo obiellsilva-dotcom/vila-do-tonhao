@@ -455,7 +455,7 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
 <div>🕹️ Joystick</div><div class="cfgg cfgj"><button data-j="esq">⬅️ Esquerda</button><button data-j="dir">Direita ➡️</button></div>
 <label style="display:flex;flex-direction:row;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" id="cfgPerf" style="width:22px;height:22px;margin:0;flex:none;accent-color:#ffc94a"><span>📊 Mostrar desempenho</span></label>
 <button class="btn ghost hidden" id="cfgAdm" style="color:#ff6b6b">🛡️ Painel do Admin</button>
-<div id="cfgVip" class="hint" style="border:1px solid #d4af37;border-radius:12px;padding:10px"></div>
+<div id="cfgVip" class="hint" style="border:1px solid #d4af37;border-radius:12px;padding:10px"></div><button class="btn hidden" id="cfgServ" style="width:100%;margin-top:8px">🌐 Trocar de servidor</button>
 <div style="display:flex;gap:6px"><button class="btn ghost" id="cfgPresente" style="flex:1">🎁 Presente do mês</button><button class="btn ghost" id="cfgCasa" style="flex:1">🏠 Ir para casa</button></div>
 <div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn ghost" href="privacidade.html" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none">📄 Privacidade</a><button class="btn ghost" id="cfgExcluir" style="flex:1;color:#ff7b7b">🗑️ Excluir minha conta</button></div>
 <div style="display:flex;gap:6px"><button class="btn ghost" id="cfgFb" style="flex:1">💬 Ideias e problemas</button><button class="btn ghost" id="cfgTeste" style="flex:1">🧪 Testar o app</button><button class="btn ghost" id="cfgTuto" style="flex:1">📖 Ver tutorial</button><button class="btn ghost" id="cfgConta" style="flex:1">🔐 Minha conta</button></div></div></div>
@@ -544,7 +544,7 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
   <p class="sub" style="font-size:11.5px;margin-top:10px">Itens de visual não dão XP nem vantagem no ranking. Dúvidas ou problemas com pagamento: fale com o dono da cidade.</p>
 </div></div>
 <div id="mForm" class="modal hidden"><div class="box" style="width:min(380px,100%)"><button class="x" data-close="mForm">×</button><h2 id="fTit"></h2><div id="fBody"></div></div></div>
-<div id="mConf" class="modal hidden"><div class="box" style="text-align:center;width:min(320px,100%)">
+<div id="mConf" class="modal hidden" style="z-index:9100"><div class="box" style="text-align:center;width:min(320px,100%)">
   <h2 id="confT">Confirmar</h2><p class="sub" id="confP"></p><div id="confOps" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px"></div>
   <div style="display:flex;gap:8px;justify-content:center"><button class="btn ghost" id="confNao">Cancelar</button><button class="btn" id="confSim">Confirmar</button></div>
 </div></div>
@@ -5365,7 +5365,7 @@ function traduzAuth(m){m=m||'';if(/invalid login/i.test(m))return'E-mail ou senh
  if(/password.*(6|characters)/i.test(m))return'A senha precisa ter pelo menos 6 letras ou números.';if(/email.*invalid|invalid.*email/i.test(m))return'E-mail inválido.';if(/not confirmed/i.test(m))return'Confirme seu e-mail pelo link que enviamos.';if(/rate limit/i.test(m))return'Muitas tentativas. Espere um pouco.';return m}
 const OFFCEL={n:0,msgs:{off1:[{id:0,de:'off1',texto:'E aí! Bora pescar no rio depois do trampo? 🎣',criado_em:new Date(Date.now()-36e5).toISOString()}]},amigos:[{id:'off1',nome:'Zé da Padaria',nivel:12,status:'amigo',online:true,visual:null},{id:'off2',nome:'Maria Flor',nivel:7,status:'recebido',online:false,visual:null}]};
 const api=ONLINE?(()=>{
- sb=window.supabase.createClient(CONF.supabaseUrl,CONF.supabaseAnonKey);
+ sb=window.supabase.createClient(CONF.supabaseUrl,CONF.supabaseAnonKey,{global:{fetch:(u,o)=>{o=o||{};if(SERV_ON&&SERV>1&&String(u).indexOf('/rest/v1/')>=0){const h=new Headers(o.headers||{});h.set('x-servidor',String(SERV));o=Object.assign({},o,{headers:h})}return fetch(u,o)}}});
  const rpc=async(fn,a)=>{const {data,error}=await sb.rpc(fn,a||{});if(error)throw new Error(error.message||'Erro no servidor');return data};
  const q=async pr=>{const {data,error}=await pr;if(error)throw new Error(error.message);return data};
  return{
@@ -5483,6 +5483,7 @@ const api=ONLINE?(()=>{
   admFeedbacks:()=>rpc('admin_feedbacks'),
   admResolver:(tp,id)=>rpc('admin_resolver',{p_tipo:tp,p_id:id}),
   admContagem:()=>rpc('admin_contagem'),
+  rpcLivre:(fn,a)=>rpc(fn,a),
   denunciar:(id,m)=>rpc('denunciar',{p_alvo:id,p_motivo:m})
  }})():{
   async sessao(){return L.me?'local':null},
@@ -6799,7 +6800,7 @@ const RT_URL=(CONF.realtimeUrl||'wss://vila-tempo-real.obiellsilva.workers.dev')
 let RT_OFF=!!CONF.semCloudflare,dbCh=null;
 function tirarCanal(c){if(!c)return;if(c.rt)c.close();else{try{sb.removeChannel(c)}catch(_){}}}
 function rtCanal(n,token,h){
- const q=token?'?token='+encodeURIComponent(token)+'&k='+encodeURIComponent(CONF.supabaseAnonKey||''):'';
+ const q=token?'?token='+encodeURIComponent(token)+'&k='+encodeURIComponent(CONF.supabaseAnonKey||'')+(SERV_ON?'&srv=1':''):'';
  const c={rt:true,n,ids:new Set(),state:'joining',ws:null,fechado:false,pg:0,
   presenceState(){const o={};this.ids.forEach(id=>{o[id]=[{}]});return o},
   send(m){try{if(this.ws&&this.ws.readyState===1)this.ws.send(JSON.stringify({t:m.event,p:m.payload}))}catch(e){}return Promise.resolve()},
@@ -6809,8 +6810,9 @@ function rtCanal(n,token,h){
  let ws;try{ws=new WebSocket(RT_URL+'/sala/'+n+q)}catch(e){setTimeout(()=>h.fim(null),0);return c}
  c.ws=ws;let ok=false;const t0=setTimeout(()=>{if(!ok){h.fim(null);c.close()}},8000);
  ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(_){return}if(!d)return;
-  if(d.t==='oi'){ok=true;clearTimeout(t0);c.state='joined';c.ids=new Set(d.ids||[]);h.fim(false);h.pres&&h.pres()}
-  else if(d.t==='cheia'){ok=true;clearTimeout(t0);c.fechado=true;h.fim(true)}
+  if(d.t==='fila'){ok=true;clearTimeout(t0);c.state='fila';telaFila(d)}
+  else if(d.t==='oi'){telaFila(null);ok=true;clearTimeout(t0);c.state='joined';c.ids=new Set(d.ids||[]);h.fim(false);h.pres&&h.pres()}
+  else if(d.t==='cheia'){ok=true;clearTimeout(t0);c.fechado=true;if(d.fila&&SERV_ON){telaFila(null);SERV_LOTADO=true;confirmar('⏳ Server '+SERV+' lotado','O servidor e a fila (10 lugares) estão cheios agora. Escolha outro servidor ou tente daqui a pouco.',null,[['🌐 Escolher outro',()=>{try{sessionStorage.setItem('vila.lista','1')}catch(_){}location.reload()}],['🔄 Tentar de novo',()=>{SERV_LOTADO=false;conectar()}]])}h.fim(true)}
   else if(d.t==='entrou'){c.ids.add(d.id);h.pres&&h.pres()}
   else if(d.t==='saiu'){c.ids.delete(d.id);h.pres&&h.pres()}
   else if(d.t==='db'){h.db&&h.db(d)}else if(d.t==='pos'){h.pos&&h.pos(d.p)}else if(d.t==='ev'){h.ev&&h.ev(d.p)}else if(d.t==='chat'){h.chat&&h.chat(d.r)}};
@@ -6824,16 +6826,16 @@ function avisoDb(d){const id=+d.id;if(!(id>0))return;if(d.tb==='casas')sb.from('
 function dbCanal(){if(dbCh||!ONLINE)return;dbCh=sb.channel('db-mudancas').on('postgres_changes',{event:'UPDATE',schema:'public',table:'casas'},p=>{if(p.new)onCasa(p.new)}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'vagas'},p=>{if(p.new)onVaga(p.new)}).subscribe()}
 async function conectarRT(){let tk=null;try{const {data}=await sb.auth.getSession();tk=data&&data.session&&data.session.access_token}catch(_){}if(!tk)return false;
  if(canal){const c0=canal;canal=null;tirarCanal(c0)}
- let n0=1;try{const r=await fetch(RT_URL.replace(/^ws/,'http')+'/salas',{cache:'no-store'}),j=await r.json(),i=(j.salas||[]).findIndex(x=>x<(j.max||MAX_SALA));if(i>=0)n0=i+1}catch(e){}
- for(let n=n0;n<=60;n++){let ativo=false,c=null;
+ let n0=1;if(SERV_ON)n0=SERV;else try{const r=await fetch(RT_URL.replace(/^ws/,'http')+'/salas',{cache:'no-store'}),j=await r.json(),i=(j.salas||[]).findIndex(x=>x<(j.max||MAX_SALA));if(i>=0)n0=i+1}catch(e){}
+ for(let n=n0;n<=(SERV_ON?SERV:60);n++){let ativo=false,c=null;
   const cheia=await new Promise(res=>{let done=false;const fim=v=>{if(!done){done=true;res(v)}};
    c=rtCanal(n,tk,{fim,db:d=>{if(ativo)avisoDb(d)},pos:p=>{if(ativo)onPos(p)},ev:p=>{if(ativo)onEv(p)},pres:()=>{if(ativo)syncPresence()},
     chat:r=>{if(!ativo||!r||typeof r.texto!=='string')return;const o=others.get(r.morador);if(o&&o.nome&&o.nome!=='…')r.nome=o.nome;r.sala=n;onChat(r,false)},
     caiu:cod=>{if(canal!==c)return;canal=null;if(cod===4001){toast('📱 Você abriu o jogo em outra aba ou aparelho.',5000);return}if(document.hidden)return;setTimeout(()=>{if(!canal&&eu&&!document.hidden)conectar()},2500)}})});
   if(cheia===null){c.close();return false}
-  if(cheia){c.close();continue}
+  if(cheia){c.close();if(SERV_ON)return true;continue}
   ativo=true;canal=c;sala=n;
-  syncPresence();sendPos(true);refreshHud();log(`🌐 Você entrou na sala ${n} da cidade`);
+  syncPresence();sendPos(true);refreshHud();log(SERV_ON?`🌐 Você entrou no Server ${n}`:`🌐 Você entrou na sala ${n} da cidade`);
   api.chat(n).then(rows=>rows.forEach(r=>onChat(r,true))).catch(()=>{});
   return true}
  toast('Todas as salas estão cheias! Tente daqui a pouco.',5000);return true}
@@ -6841,6 +6843,7 @@ async function conectarRT(){let tk=null;try{const {data}=await sb.auth.getSessio
 /* ----- salas online (Supabase Realtime) ----- */
 async function conectar(){
  if(!ONLINE){refreshHud();return}
+ if(SERV_LOTADO)return;
  if(espiaCh){const e=espiaCh;espiaCh=null;others.clear();tirarCanal(e);await new Promise(r=>setTimeout(r,400))}
  // Sem volta automática para o Supabase (gastava a cota de Realtime): se o Cloudflare falhar, tenta de novo nele.
  if(!RT_OFF){if(conectando)return;conectando=true;let ok=false;try{ok=await conectarRT()}catch(_){}conectando=false;if(ok){falhasRT=0;return}
@@ -7001,12 +7004,55 @@ function onCasa(c){
  const p=eu&&c.dono===eu.id?eu:perfis.get(c.dono);
  if(p)info.nome=p.nome;else api.perfis([c.dono]).then(r=>r.forEach(x=>{perfis.set(x.id,x);info.nome=x.nome})).catch(()=>{});
 }
+// ===== SERVIDORES: cada servidor é uma vida diferente (mesmo login, um personagem em cada) =====
+let SERV=1,SERV_ON=false,SERV_LISTA=[],SERV_LOTADO=false;try{SERV=+localStorage.getItem('vila.serv')||1}catch(_){}
+async function idNoServidor(conta,n){if(n<=1)return conta;const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(conta+':'+n)));const x=[...h].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,32);return x.slice(0,8)+'-'+x.slice(8,12)+'-'+x.slice(12,16)+'-'+x.slice(16,20)+'-'+x.slice(20,32)}
+async function listaServidores(){let l=[];try{const r=await fetch(RT_URL.replace(/^ws/,'http')+'/servidores?k='+encodeURIComponent(CONF.supabaseAnonKey||''),{cache:'no-store'});const j=await r.json();l=j.servidores||[]}catch(e){}
+ if(!l.length){const {data}=await sb.from('servidores').select('id,nome,aberto_em,max_online').order('id');l=(data||[]).map(x=>({id:x.id,nome:x.nome,aberto_em:x.aberto_em,max:x.max_online||50,n:0,fila:0}))}return l}
+function etiquetaServ(s,todos){const max=s.max||50,novo=s.id>1&&s.aberto_em&&Date.now()-new Date(s.aberto_em)<30*864e5;
+ if(s.n>=max)return['🔴 Cheio'+(s.fila?' · fila '+s.fila+'/10':''),'#ff6b6b'];if(s.n>=max*.7)return['🟡 Movimentado','#ffd23f'];
+ const rec=todos.filter(o=>o.n<(o.max||50)*.7).sort((a,b)=>b.n-a.n)[0];if(rec&&rec.id===s.id&&s.n>0)return['⭐ Recomendado','#7dff6b'];return novo?['🆕 Novo','#7fd3ff']:['🟢 Tranquilo','#7dff6b']}
+// mostra a lista e espera a pessoa escolher; devolve o número do servidor
+function telaServidores(meus){return new Promise(async res=>{
+ let el=document.getElementById('srvTela');if(el)el.remove();el=document.createElement('div');el.id='srvTela';
+ el.style.cssText='position:fixed;inset:0;z-index:9050;background:rgba(18,10,6,.92);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Fredoka,system-ui,sans-serif';
+ document.body.appendChild(el);const meu={};(meus||[]).forEach(m=>meu[m.servidor]=m);let fim=false;
+ const pinta=async()=>{if(fim)return;const l=await listaServidores();SERV_LISTA=l;if(fim)return;
+  el.innerHTML='<div style="background:#2a1a12;border:2px solid #d4af37;border-radius:18px;max-width:440px;width:100%;max-height:88vh;overflow:auto;padding:16px;color:#fff">'
+  +'<div style="font-size:22px;font-weight:700;color:#ffd23f;text-align:center">🌐 Escolha o servidor</div>'
+  +'<div style="font-size:13px;opacity:.85;text-align:center;margin:4px 0 12px">Cada servidor é uma vida diferente: casa, dinheiro e nível de um não passam para o outro. O 👑 VIP vale em todos.</div>'
+  +l.map(s=>{const [et,cor]=etiquetaServ(s,l),m=meu[s.id],ult=s.id===SERV&&m;return '<button data-s="'+s.id+'" style="display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;border-radius:12px;border:2px solid '+(ult?'#ffd23f':'#5a3d2b')+';background:'+(ult?'#4a2f1d':'#3a2518')+';color:#fff;font-family:inherit;cursor:pointer">'
+   +'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">'+esc(s.nome)+'</b><span style="font-size:13px;color:'+cor+'">'+et+'</span></div>'
+   +'<div style="font-size:13px;opacity:.9;margin-top:3px">👥 <b>'+s.n+'</b>/'+(s.max||50)+' jogando agora'+(s.fila?' · ⏳ '+s.fila+' na fila':'')+'</div>'
+   +'<div style="font-size:13px;margin-top:3px;color:'+(m?'#ffd23f':'#bbb')+'">'+(m?'🏠 Você mora aqui: <b>'+esc(m.nome)+'</b> · Nível '+m.nivel+(ult?' · último que jogou':''):'✨ Começar do zero')+'</div></button>'}).join('')
+  +'</div>';
+  el.querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>{const n=+b.dataset.s,s=l.find(x=>x.id===n),m=meu[n];
+   const vai=()=>{fim=true;clearInterval(iv);el.remove();res(n)};
+   if(m)vai();else confirmar('✨ '+esc(s.nome),'Você vai começar uma <b>vida nova</b> no '+esc(s.nome)+', do zero (nível 1 e R$ 100). Suas outras vidas continuam guardadas nos outros servidores.',vai)})};
+ await pinta();const iv=setInterval(pinta,5000)})}
+// depois do login: escolhe o servidor e devolve o id do personagem daquele servidor
+async function escolherServidor(conta){
+ try{const {data,error}=await sb.from('servidores').select('id').limit(1);if(error||!data||!data.length){SERV_ON=false;SERV=1;return conta}}catch(e){SERV_ON=false;SERV=1;return conta}
+ SERV_ON=true;window.__entrou=1;let meus=[];try{meus=await sb.rpc('meus_personagens').then(r=>r.data||[])}catch(e){}
+ try{const c=document.getElementById('carga');if(c)c.style.display='none'}catch(_){}
+ SERV=await telaServidores(meus);try{localStorage.setItem('vila.serv',String(SERV))}catch(_){}
+ return idNoServidor(conta,SERV)}
+function trocarServidor(){confirmar('🌐 Trocar de servidor','Você está no <b>Server '+SERV+'</b>. Quer voltar para a lista de servidores? Sua vida aqui fica guardada.',()=>{try{sessionStorage.setItem('vila.lista','1')}catch(_){}location.reload()})}
+// fila do servidor cheio
+function telaFila(d){let el=document.getElementById('srvFila');if(!d){if(el)el.remove();return}
+ if(!el){el=document.createElement('div');el.id='srvFila';el.style.cssText='position:fixed;inset:0;z-index:9050;background:rgba(18,10,6,.92);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Fredoka,system-ui,sans-serif';document.body.appendChild(el)}
+ el.innerHTML='<div style="background:#2a1a12;border:2px solid #d4af37;border-radius:18px;max-width:400px;width:100%;padding:18px;color:#fff;text-align:center">'
+ +'<div style="font-size:22px;font-weight:700;color:#ffd23f">⏳ Server '+SERV+' está cheio</div>'
+ +'<div style="font-size:40px;font-weight:700;margin:10px 0">'+d.pos+'º</div><div style="font-size:15px">da fila ('+d.total+' esperando)</div>'
+ +'<div style="font-size:13px;opacity:.85;margin:10px 0">'+(d.vip?'👑 Você é VIP: passa na frente de quem não é VIP.':'👑 Membros VIP passam na frente da fila.')+'<br>Assim que abrir uma vaga, você entra sozinho.</div>'
+ +'<button class="btn" id="srvFilaOutro" style="margin-top:6px">🌐 Escolher outro servidor</button></div>';
+ document.getElementById('srvFilaOutro').onclick=()=>{try{sessionStorage.setItem('vila.lista','1')}catch(_){}location.reload()}}
 async function iniciarOnline(){
  if(ONLINE){try{const cat=await api.catalogo();
   cat.trabalhos.forEach(t=>JOBS[t.id]={nome:t.nome,salario:t.salario,duracao:t.duracao,nivel_min:t.nivel_min,xp:t.xp,fome:t.fome});
   cat.loja.forEach(i=>{if(i.tipo==='consumo')LOJA[i.id]={nome:i.nome,preco:i.preco,local:i.local,fome:i.fome,sede:i.sede||0};else if(CAR_COLOR[i.id])CARS[i.id]={nome:i.nome,preco:i.preco,nivel_min:i.nivel_min}})}catch(e){console.warn('catálogo',e)}}
  await carregarCasas();await carregarVagas();
- try{const c=await api.conta();if(c&&c.anon){await sb.auth.signOut()}const id=c&&!c.anon?c.id:null;if(id){const m=await api.perfil(id);if(m){if(m.banido){toast('Você foi banido da cidade.',6000);return}await aplicarPerfil(m,false)}}}catch(e){console.warn('perfil',e)}
+ try{const c=await api.conta();if(c&&c.anon){await sb.auth.signOut()}const conta=c&&!c.anon?c.id:null;if(conta){const id=await escolherServidor(conta);if(SERV_ON){await carregarCasas();await carregarVagas()}const m=await api.perfil(id);if(m){if(m.banido){toast('Você foi banido da cidade.',6000);return}await aplicarPerfil(m,false)}else if(SERV_ON)abrirProvador()}}catch(e){console.warn('perfil',e)}
 }
 
 /* ----- bichos, frutas e efeitos da mata ----- */
@@ -7252,7 +7298,7 @@ const pintaSom=()=>{$('zsom').textContent=Som.on?'🔊':'🔇';$('zsom').setAttr
  $('zmus').textContent='🎵';$('zmus').classList.toggle('off',!Som.musica);$('zmus').setAttribute('aria-label',Som.musica?'desligar só a música':'ligar a música')};
 $('zsom').onclick=()=>{Som.toggle();pintaSom();Som.play('clique');toast(Som.on?'🔊 Sons ligados':'🔇 Todos os sons desligados',1500)};
 (()=>{const pinta=()=>{$('cfgMus').value=CFG.mus;$('cfgSfx').value=CFG.sfx;$('cfgMusV').textContent=CFG.mus+'%';$('cfgSfxV').textContent=CFG.sfx+'%';document.querySelectorAll('.cfgg button[data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===CFG.graf));document.querySelectorAll('.cfgj button').forEach(b=>b.classList.toggle('on',b.dataset.j===(CFG.joy||'dir')));$('cfgAdm').classList.toggle('hidden',!(eu&&eu.admin));$('cfgPerf').checked=!!CFG.perf};
- $('zcfg').onclick=()=>{pinta();$('cfgVip').innerHTML=souVip()?`👑 <b>Você é VIP</b> até ${new Date(eu.vip_ate).toLocaleDateString('pt-BR')}. Pegue o 🎁 presente do mês, vá para casa num toque e ganhe +50% de pontos no 🎟️ passe!`:'👑 <b>Seja VIP</b>: coroa azul, roupas e cores exclusivas, Lambordini, 🎁 presente todo mês, 🏠 ir para casa num toque e +50% de pontos no 🎟️ passe.'+(NO_APP?'':' Na 💎 Loja.');$('cfg').classList.remove('hidden')};$('cfgX').onclick=()=>$('cfg').classList.add('hidden');$('cfg').onclick=e=>{if(e.target.id==='cfg')$('cfg').classList.add('hidden')};
+ $('zcfg').onclick=()=>{pinta();{const b=$('cfgServ');if(b){b.classList.toggle('hidden',!SERV_ON);b.textContent='🌐 Trocar de servidor (você está no Server '+SERV+')';b.onclick=trocarServidor}}$('cfgVip').innerHTML=souVip()?`👑 <b>Você é VIP</b> até ${new Date(eu.vip_ate).toLocaleDateString('pt-BR')}. Pegue o 🎁 presente do mês, vá para casa num toque e ganhe +50% de pontos no 🎟️ passe!`:'👑 <b>Seja VIP</b>: coroa azul, roupas e cores exclusivas, Lambordini, 🎁 presente todo mês, 🏠 ir para casa num toque e +50% de pontos no 🎟️ passe.'+(NO_APP?'':' Na 💎 Loja.');$('cfg').classList.remove('hidden')};$('cfgX').onclick=()=>$('cfg').classList.add('hidden');$('cfg').onclick=e=>{if(e.target.id==='cfg')$('cfg').classList.add('hidden')};
  $('cfgTuto').onclick=()=>{$('cfg').classList.add('hidden');tutorial()};
  $('cfgConta').onclick=async()=>{$('cfg').classList.add('hidden');if(!ONLINE){toast('Modo local: não precisa de conta.');return}const c=await api.conta();
   if(!c||c.anon)abrirConta(null,!!eu);else if(confirm('Conectado como '+c.email+'. Quer sair da conta?')){await api.sair();location.reload()}};
@@ -7980,6 +8026,13 @@ function conviteTeste(forcar){if(!eu||NO_APP||!ONLINE)return;let ja=0;try{ja=+lo
 setTimeout(()=>{try{conviteTeste()}catch(e){}},45000);
 setTimeout(()=>{const b=$('cfgTeste');if(b){if(NO_APP){b.textContent='🔧 Diagnóstico';b.onclick=()=>{$('cfg').classList.add('hidden');diagPlay()};return}else b.onclick=()=>{$('cfg').classList.add('hidden');conviteTeste(true)}}},0);
 const ADM={den:0,fb:0};
+async function admServidores(){let rel={servidores:[]},l=[];try{l=await listaServidores()}catch(e){}try{rel=await (await fetch(RT_URL.replace(/^ws/,'http')+'/relatorio',{cache:'no-store'})).json()}catch(e){}
+ const R={};(rel.servidores||[]).forEach(x=>R[x.id]=x);const lot=l.filter(s=>(R[s.id]||{}).lotou>0).length;
+ const txt='<div style="font-size:13px;text-align:left">Mês '+esc(rel.mes||'')+'. <b>Pico</b> = mais jogadores ao mesmo tempo · <b>Lotou</b> = vezes que alguém caiu na fila · <b>Fila</b> = pessoas que esperaram.<br><br>'
+  +l.map(s=>{const r=R[s.id]||{};return '<b>'+esc(s.nome)+'</b>: agora '+s.n+'/'+(s.max||50)+' · pico '+(r.pico|0)+' · lotou '+(r.lotou|0)+'x · fila '+(r.fila|0)}).join('<br>')
+  +'<br><br>'+(lot>=l.length&&l.length?'🔴 <b>Todos lotaram este mês</b>: sugestão abrir mais 5.':lot?'🟡 '+lot+' de '+l.length+' lotaram: sugestão abrir 1 ou 2.':'🟢 Nenhum lotou: não precisa abrir agora.')+'<br><br>Servidor aberto <b>fica para sempre</b> (cada um guarda a vida dos jogadores).</div>';
+ const abre=n=>confirmar('🌐 Abrir '+n+' servidor'+(n>1?'es':''),'Tem certeza? Vai abrir <b>'+n+'</b> servidor'+(n>1?'es novos':' novo')+' (Server '+(l.length+1)+(n>1?' ao '+(l.length+n):'')+'). Isso não dá para desfazer.',()=>acao(async()=>{await api.rpcLivre('admin_abrir_servidores',{p_qtd:n});toast('✅ Servidor'+(n>1?'es abertos':' aberto')+'!',3000);setTimeout(admServidores,4000)}));
+ confirmar('🌐 Servidores',txt,null,[['➕ Abrir 1',()=>abre(1)],['➕ Abrir 2',()=>abre(2)],['➕ Abrir 5',()=>abre(5)]])}
 async function admContagem(){if(!eu||!eu.admin||!ONLINE)return;try{const r=await api.admContagem();ADM.den=r.denuncias|0;ADM.fb=r.feedbacks|0;const b=$('zadm');if(b){let i=b.querySelector('.bdgc');if(!i){i=document.createElement('span');i.className='bdgc';b.appendChild(i)}const n=ADM.den+ADM.fb;i.textContent=n>99?'99+':n;i.style.display=n?'flex':'none'}}catch(e){}}
 setInterval(()=>{if(eu&&eu.admin&&!document.hidden)admContagem()},60000);setTimeout(admContagem,6000);
 const admData=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};
@@ -8013,13 +8066,13 @@ async function admFeedbacks(){abrirForm('💬 Ideias e problemas','<div id="admL
 /* ----- painel do administrador ----- */
 function painelAdmin(){if(!eu||!eu.admin)return;
  const nomes=[...others.values()].filter(o=>o.seen).map(o=>o.nome);
- abrirForm('🛡️ Painel do Admin',`<div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:8px"><button class="btn" id="aDen" style="background:#d63031;color:#fff">🚨 Denúncias (${ADM.den})</button><button class="btn" id="aFb">💬 Ideias (${ADM.fb})</button></div><label class="fl">Jogador (nome exato)</label><input id="aNome" list="aLista" placeholder="Nome do jogador"><datalist id="aLista">${nomes.map(n=>'<option value="'+esc(n)+'">').join('')}</datalist>
+ abrirForm('🛡️ Painel do Admin',`<div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:8px"><button class="btn" id="aDen" style="background:#d63031;color:#fff">🚨 Denúncias (${ADM.den})</button><button class="btn" id="aFb">💬 Ideias (${ADM.fb})</button></div>${SERV_ON?'<button class="btn" id="aServ" style="width:100%;margin-bottom:8px">🌐 Servidores (resumo do mês e abrir novos)</button>':''}<label class="fl">Jogador (nome exato)</label><input id="aNome" list="aLista" placeholder="Nome do jogador"><datalist id="aLista">${nomes.map(n=>'<option value="'+esc(n)+'">').join('')}</datalist>
  <label class="fl">Valor (dinheiro, dias de VIP, nível, nº da casa ou minutos de silêncio)</label><input id="aVal" inputmode="numeric" placeholder="ex.: 5000">
  <div class="fx"><div><label class="fl">Pet</label><select id="aPet">${Object.keys(PETS).filter(k=>!PETS[k].vip).map(k=>'<option value="'+k+'">'+PETS[k].ic+' '+PETS[k].nome+'</option>').join('')}</select></div><div><label class="fl">Carro</label><select id="aCar">${Object.keys(CARS_PREMIUM).concat(Object.keys(CARS).filter(k=>!CARS_PREMIUM[k])).filter((v,i,a)=>a.indexOf(v)===i).map(k=>'<option value="'+k+'">'+(CARS[k]||CARS_PREMIUM[k]).nome+'</option>').join('')}</select></div></div>
  <div class="grid"><button class="btn" data-a="dinheiro">💰 Dar dinheiro</button><button class="btn" data-a="tirar">💸 Tirar dinheiro</button><button class="btn" data-a="vip">👑 Dar VIP (dias)</button><button class="btn" data-a="nivel">⭐ Definir nível</button><button class="btn" data-a="pet">🐾 Dar pet</button>
  <button class="btn" data-a="carro">🚗 Dar carro</button><button class="btn" data-a="casa">🏠 Dar casa (nº)</button><button class="btn ghost" data-a="tirar_casa">🏚️ Tirar casa</button><button class="btn ghost" data-a="expulsar">👢 Expulsar</button>
  <button class="btn ghost" data-a="silenciar">🔇 Silenciar (min)</button><button class="btn ghost" data-a="dessilenciar">🔈 Tirar silêncio</button><button class="btn ghost" data-a="banir" style="color:#ff6b6b">🚫 Banir</button><button class="btn ghost" data-a="desbanir">✅ Desbanir</button></div><div class="grid" style="grid-template-columns:1fr"><button class="btn" id="aAviso" style="background:#d63031;color:#fff">📢 Aviso para toda a cidade</button></div>`,
- box=>{$('aAviso').onclick=avisoGeral;$('aDen').onclick=()=>admDenuncias(false);$('aFb').onclick=admFeedbacks;admContagem().then(()=>{if($('aDen'))$('aDen').textContent='🚨 Denúncias ('+ADM.den+')';if($('aFb'))$('aFb').textContent='💬 Ideias ('+ADM.fb+')'});box.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const n=$('aNome').value.trim(),v=$('aVal').value.trim(),a=b.dataset.a;if(!n){toast('Escreva o nome do jogador.');return}
+ box=>{$('aAviso').onclick=avisoGeral;$('aDen').onclick=()=>admDenuncias(false);$('aFb').onclick=admFeedbacks;{const b=$('aServ');if(b)b.onclick=admServidores}admContagem().then(()=>{if($('aDen'))$('aDen').textContent='🚨 Denúncias ('+ADM.den+')';if($('aFb'))$('aFb').textContent='💬 Ideias ('+ADM.fb+')'});box.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const n=$('aNome').value.trim(),v=$('aVal').value.trim(),a=b.dataset.a;if(!n){toast('Escreva o nome do jogador.');return}
   const alvo=[...others.values()].find(o=>o.nome.toLowerCase()===n.toLowerCase());
   if(a==='expulsar'){if(!alvo){toast(n+' não está na sua sala agora.');return}emitEv('kick',{para:alvo.id});toast('👢 '+n+' foi expulso(a).');return}
   const acaoS=a==='tirar'?'dinheiro':a,val=a==='tirar'?-Math.abs(+v||0):a==='pet'?$('aPet').value:a==='carro'?$('aCar').value:a==='silenciar'?(+v||60):v;
@@ -8149,8 +8202,9 @@ $('contaOk').onclick=()=>{const e=$('contaEmail').value.trim(),p=$('contaSenha')
  if(contaModo==='nova'&&p!==$('contaSenha2').value){toast('As senhas não são iguais.');return}
  acao(async()=>{const id=contaModo==='nova'?await api.cadastrar(e,p):await api.entrar(e,p);$('mConta').classList.add('hidden');
   toast(contaModo==='nova'?'✅ Conta criada! Seu progresso está salvo.':'✅ Bem-vindo(a) de volta!',3500);
-  if(eu&&eu.id===id){contaDepois=null;return}
-  const m=await api.perfil(id);if(m){if(m.banido){toast('Você foi banido da cidade.',6000);return}await aplicarPerfil(m,false)}else abrirProvador();contaDepois=null})};
+  const cid=await escolherServidor(id);if(SERV_ON){await carregarCasas();await carregarVagas()}
+  if(eu&&eu.id===cid){contaDepois=null;return}
+  const m=await api.perfil(cid);if(m){if(m.banido){toast('Você foi banido da cidade.',6000);return}await aplicarPerfil(m,false)}else abrirProvador();contaDepois=null})};
 $('join').onclick=async()=>{if(ONLINE){let c=null;try{c=await api.conta()}catch(e){}if(!c||c.anon){abrirConta(abrirProvador,false);return}}abrirProvador()};
 /* ----- tutorial ----- */
 const TUTO=[
