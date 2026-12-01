@@ -1,0 +1,14 @@
+<body style="margin:0;background:#7fb35a"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import {arvoreNatal} from './natal3d.js';
+const PX=2,WW=180,HH=280,BASE=256,K=32;const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});r.setPixelRatio(1);r.setSize(WW*PX,HH*PX);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.95;r.setClearColor(0,0);document.body.appendChild(r.domElement);
+const sc=new THREE.Scene();const pm=new THREE.PMREMGenerator(r);sc.environment=pm.fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=.35;
+sc.add(new THREE.HemisphereLight(0xeaf4ff,0x40502a,.7));const dl=new THREE.DirectionalLight(0xfff2dd,1.9);dl.position.set(-3,5,3);sc.add(dl);
+const EL=.663;const cam=new THREE.OrthographicCamera(-WW/2/K,WW/2/K,BASE/K,-(HH-BASE)/K,-50,50);cam.position.set(0,Math.sin(EL)*10,Math.cos(EL)*10);cam.lookAt(0,0,0);cam.updateMatrixWorld();cam.updateProjectionMatrix();
+const A=arvoreNatal();sc.add(A.g);r.render(sc,cam);
+const pj=v=>{const p=v.clone().project(cam);return[+(((p.x+1)/2)*WW-WW/2).toFixed(1),+(((1-p.y)/2)*HH-BASE).toFixed(1)]};
+const viewDir=new THREE.Vector3(0,Math.sin(EL),Math.cos(EL));
+window.SAIDA={img:r.domElement.toDataURL('image/png'),luzes:A.luzes.filter(v=>V2(v)).map(pj),topo:pj(A.topo)};
+function V2(v){return new THREE.Vector3(v.x,0,v.z).normalize().dot(new THREE.Vector3(0,0,1))>-.15}
+window.ok=1;
+</script></body>
