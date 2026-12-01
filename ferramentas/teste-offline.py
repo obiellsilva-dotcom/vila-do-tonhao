@@ -17,3 +17,7 @@ open(os.path.join(out,'index.html'),'w',encoding='utf-8').write(s)
 for d in ('sons','icones','pets','novidades','arvores'):
     if not os.path.exists(os.path.join(out,d)):shutil.copytree(os.path.join(raiz,d),os.path.join(out,d))
 print('Teste offline em',os.path.join(out,'index.html'))
+
+# tira imagens/sons embutidos para arquivos separados (igual ao site no ar)
+import subprocess
+subprocess.run([sys.executable,os.path.join(raiz,'ferramentas','extrair-assets.py'),os.path.join(out,'index.html'),out],check=True)
