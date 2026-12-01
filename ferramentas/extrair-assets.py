@@ -20,5 +20,6 @@ def troca_raw(m):
     if b[:4] not in EXT:return m.group(0)
     n[0]+=1;return "'"+salva(b)+"'"
 s=re.sub(r"'([A-Za-z0-9+/=]{%d,})'"%MIN,troca_raw,s)
+s=s.replace("'__NASSETS__'","'%d'"%len(set(re.findall(r"a/[0-9a-f]{16}\.[a-z0-9]+",s))))
 open(os.path.join(out,'index.html'),'w',encoding='utf-8').write(s)
 print(f'{n[0]} arquivos tirados ({n[1]//1024} KB); index.html agora {len(s.encode())//1024} KB')
