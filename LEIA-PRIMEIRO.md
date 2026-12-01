@@ -117,3 +117,11 @@ O dono guarda a chave. **Só peça para ele anexar a chave quando for gerar uma 
 - Nomes de carros parecidos com os reais (Fuska, Fiestta, Opalla, Amarock, Hillux, Porshe GT, Ferrarini, Lambordini…). Músicas só brasileiras. Nada com direitos autorais ou marcas reais.
 - Ele recusou dar token da API do Cloudflare: o caminho é pelo GitHub (`main`).
 - Nunca pedir/compartilhar a chave do app fora do momento de gerar app.
+
+## Servidores (v20261202l, etapa 59) — NO AR
+- 5 servidores (Server 1 = todos os jogadores antigos). Mesmo login; **um personagem por servidor** (vidas separadas). VIP e admin valem em todos.
+- Banco: o jogo manda o cabeçalho `x-servidor: N`; o pre-request `antes_do_pedido` troca `auth.uid()` pelo personagem (`_id_no_servidor(conta,N)` = conta no Server 1, sha256 nos outros). Tabelas do mundo viraram `*_t` + vista com o nome antigo filtrada por `_serv()` (moradores, casas, vagas, cidade, comercios, comercio_itens, hortas, eleicao_*, posts). **Colunas novas: `alter table X_t` e recriar a vista.** `banco.sql` não pode mais ser rodado inteiro.
+- Compras: o pedido com id da conta vai para o personagem jogado por último (trigger `a_pedido_personagem`); `_entregar` usa o servidor do personagem.
+- Cloudflare: `/servidores` (online + fila), `/relatorio` (pico, lotou, fila do mês), fila de 10 com VIP na frente (`srv=1` na conexão).
+- Admin: painel 🛡️ → 🌐 Servidores → abrir 1/2/5 (`admin_abrir_servidores`). Servidor aberto é para sempre.
+- SQL agora pode ser rodado pela API do Supabase (chave salva no ambiente, nunca no git) — só com "pode".
