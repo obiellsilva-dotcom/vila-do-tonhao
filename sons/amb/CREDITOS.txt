@@ -1,0 +1,4 @@
+Sons de ambiente (todos CC0 / domínio público, do OpenGameArt.org):
+- vento.mp3, agua.mp3, passaros.mp3: "Park Ambiences" (park_ambience_wind/river/birds.wav) - CC0
+- grilos.mp3: "Crickets Ambient Noise (loopable)" (crickets-oneloop.mp3) - CC0
+Recortados em trechos de 20 s que repetem sem emenda (mono, 48 kbps).
