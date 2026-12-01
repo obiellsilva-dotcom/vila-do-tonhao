@@ -360,22 +360,13 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
    if(pa>=1){if(ent||!temSessao()||window.__semConta){p=100}else p=Math.max(p,88+Math.min(10,(s%60)/3))}}
   var MIN=8,lim=Math.min(100,100*Math.pow(Math.min(1,s/MIN),.85));if(p>lim)p=lim;
   alvo=Math.max(alvo,p);window.__cargaPct=alvo;if(alvo>=100){fim=true;window.__cargaFim=Date.now();paraMus();setTimeout(function(){el.classList.add('some');setTimeout(function(){el.remove()},700)},650)}}
- // musiquinha de Natal (Jingle Bells, domínio público) com sininho sintetizado; no app toca sozinha, no navegador começa no 1º toque
  var mus={ac:null,g:null,on:false};try{if(localStorage.getItem('cidadeTonhao.som')==='0')mus.off=true}catch(e){}
- var NT={C:523.25,D:587.33,E:659.25,F:698.46,G:783.99,c:261.63,g:392,f:349.23};
- var MEL=[['E',1],['E',1],['E',2],['E',1],['E',1],['E',2],['E',1],['G',1],['C',1.5],['D',.5],['E',4],['F',1],['F',1],['F',1.5],['F',.5],['F',1],['E',1],['E',1],['E',.5],['E',.5],['E',1],['D',1],['D',1],['E',1],['D',2],['G',2],
-  ['E',1],['E',1],['E',2],['E',1],['E',1],['E',2],['E',1],['G',1],['C',1.5],['D',.5],['E',4],['F',1],['F',1],['F',1.5],['F',.5],['F',1],['E',1],['E',1],['E',.5],['E',.5],['G',1],['G',1],['F',1],['D',1],['C',4]];
- var BAI=[['c',4],['c',4],['c',4],['g',4],['f',4],['c',4],['g',4],['g',4],['c',4],['c',4],['c',4],['g',4],['f',4],['c',4],['g',4],['c',4]];
- function sino(ac,dest,f,t,d,v){[[1,1],[2.01,.35],[3.02,.12],[4.2,.06]].forEach(function(h){var o=ac.createOscillator(),gg=ac.createGain();o.type='sine';o.frequency.value=f*h[0];gg.gain.setValueAtTime(0,t);gg.gain.linearRampToValueAtTime(v*h[1],t+.008);gg.gain.exponentialRampToValueAtTime(.0005,t+d*(1.6-h[0]*.2));o.connect(gg);gg.connect(dest);o.start(t);o.stop(t+d*1.7)})}
- function guizo(ac,dest,t,v){var len=Math.floor(ac.sampleRate*.12),b=ac.createBuffer(1,len,ac.sampleRate),a=b.getChannelData(0);for(var i=0;i<len;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);var s=ac.createBufferSource();s.buffer=b;var f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=6500;var gg=ac.createGain();gg.gain.value=v;s.connect(f);f.connect(gg);gg.connect(dest);s.start(t)}
- function tocar(){if(mus.on||mus.off||fim)return;try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;var ac=mus.ac||(mus.ac=new AC());if(ac.state==='suspended'){var pr0=ac.resume();if(pr0&&pr0.catch)pr0.catch(function(){})}if(ac.state!=='running'&&ac.state!=='suspended')return;
-  mus.on=true;var g=ac.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.16,ac.currentTime+.4);g.connect(ac.destination);mus.g=g;var B=.27,t=ac.currentTime+.15;
-  function volta(t0){if(!el.isConnected||fim||mus.off||ac.state==='closed')return;if(ac.state!=='running'){setTimeout(function(){volta(ac.currentTime+.15)},400);return}var t=Math.max(t0,ac.currentTime+.05);t0=t;MEL.forEach(function(n){sino(ac,g,NT[n[0]],t,Math.max(.35,n[1]*B*1.4),.55);t+=n[1]*B});var tb=t0;BAI.forEach(function(n){sino(ac,g,NT[n[0]],tb,n[1]*B*.9,.22);tb+=n[1]*B});for(var k=t0;k<t;k+=B)guizo(ac,g,k+(Math.round((k-t0)/B)%2?B*.5:0),.12);
-   setTimeout(function(){volta(t)},Math.max(0,(t-ac.currentTime-1)*1000))}
-  volta(t)}catch(e){}}
- function paraMus(){if(!mus.g||!mus.ac)return;try{var t=mus.ac.currentTime;mus.g.gain.cancelScheduledValues(t);mus.g.gain.setValueAtTime(mus.g.gain.value,t);mus.g.gain.linearRampToValueAtTime(0,t+1.2);mus.off=true;setTimeout(function(){try{var pr=mus.ac.suspend();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}},1500)}catch(e){}}
+ // música: "Jingle Bells" (gravação CC0 de ChristmasSongs, OpenGameArt). No app toca sozinha; no navegador começa no 1º toque.
+ var au=null;
+ function tocar(){if(mus.off||fim)return;try{if(!au){au=new Audio('carregar/natal.mp3');au.loop=true;au.volume=.4;au.preload='auto';window.__auCarga=au}var pr=au.play();if(pr&&pr.then)pr.then(function(){mus.on=true}).catch(function(){mus.on=false});else mus.on=true}catch(e){}}
+ function paraMus(){mus.off=true;if(!au)return;var v=au.volume,k=0,iv2=setInterval(function(){k++;try{au.volume=Math.max(0,v*(1-k/12))}catch(e){}if(k>=12){clearInterval(iv2);try{au.pause()}catch(e){}}},100)}
  tocar();
- ['pointerdown','touchstart','keydown'].forEach(function(ev){addEventListener(ev,function(){if(fim||mus.off)return;if(mus.ac&&mus.ac.state==='suspended'){var pr=mus.ac.resume();if(pr&&pr.catch)pr.catch(function(){})}else if(!mus.on)tocar()},{passive:true})});
+ ['pointerdown','touchstart','keydown'].forEach(function(ev){addEventListener(ev,function(){if(fim||mus.off)return;if(!mus.on)tocar()},{passive:true})});
  setInterval(passo,200);
  // trenó, presentes e neve
  var cv=document.getElementById('cgTreno'),g=cv.getContext('2d'),nc=document.getElementById('cgNeve'),ng=nc.getContext('2d'),flocos=[],pres=[],brilho=[];
