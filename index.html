@@ -356,8 +356,9 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
  function temSessao(){try{for(var i=0;i<localStorage.length;i++)if(/^sb-.*-auth-token$/.test(localStorage.key(i)))return true}catch(e){}return false}
  function passo(){if(fim)return;var s=(Date.now()-t0)/1000,mainOk=!!window.__mainOk,ent=window.__entrou||(window.__euOk&&window.__euOk());
   var p;if(!mainOk){p=42*(1-Math.exp(-s/9));txt.textContent='Baixando a cidade…'}
-  else{var pa=N?Math.min(1,nv/N):1;p=45+40*pa;txt.textContent=pa<1?'Carregando carros, casas e bichos…':'Entrando na cidade…';
+  else{if(!window.__tMain)window.__tMain=s;var pa=N?Math.min(1,Math.max(nv/N,(s-window.__tMain)/10)):1;p=45+40*pa;txt.textContent=pa<1?'Carregando carros, casas e bichos…':'Entrando na cidade…';
    if(pa>=1){if(ent||!temSessao()||window.__semConta){p=100}else p=Math.max(p,88+Math.min(10,(s%60)/3))}}
+  var MIN=8,lim=Math.min(100,100*Math.pow(Math.min(1,s/MIN),.85));if(p>lim)p=lim;
   alvo=Math.max(alvo,p);window.__cargaPct=alvo;if(alvo>=100){fim=true;window.__cargaFim=Date.now();paraMus();setTimeout(function(){el.classList.add('some');setTimeout(function(){el.remove()},700)},650)}}
  // musiquinha de Natal (Jingle Bells, domínio público) com sininho sintetizado; no app toca sozinha, no navegador começa no 1º toque
  var mus={ac:null,g:null,on:false};try{if(localStorage.getItem('cidadeTonhao.som')==='0')mus.off=true}catch(e){}
