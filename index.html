@@ -1805,8 +1805,8 @@ for(let y=-MY;y<H+MY;y++)for(let x=-MX;x<W+MX;x++){const city=inCity(x,y),d=Math
 const CALC_ARV=new Map();{const portas=new Set();try{for(const b of B)if(b.front)portas.add(b.front[0]+','+b.front[1])}catch(e){}
  const R_=(xx,yy)=>{const t=tileAt(xx,yy);return t===G.ROAD||t===G.BRIDGE};
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(tileAt(x,y)!==G.WALK)continue;const dn=R_(x,y+1),up=R_(x,y-1),rt=R_(x+1,y),lf=R_(x-1,y);if((dn||up)&&(rt||lf))continue;if(!(dn||up||rt||lf))continue;
-  const ao=dn||up?x:y;if(((ao%8)+8)%8!==2)continue;let perto=false;for(let k=-1;k<=1;k++)if(portas.has((x+(dn||up?k:0))+','+(y+(rt||lf?k:0)))||portas.has(x+','+(y-1))||portas.has(x+','+(y+1)))perto=true;if(perto)continue;
-  const lado=dn||up?(dn?[0,1]:[0,-1]):(rt?[1,0]:[-1,0]);const px=(x+.5+lado[0]*.12)*TILE,py=(y+.5+lado[1]*.12)*TILE;CALC_ARV.set(x+','+y,[px,py]);trees.push({x:px,y:py+4,s:.85+hsh(x,y,40)*.2,c:11})}}
+  const ao=dn||up?x:y;if(((ao%8)+8)%8!==2)continue;let perto=false;for(let k=-1;k<=1;k++)for(let kk=-1;kk<=1;kk++)if(LOTE_CAR.has((x+k)+','+(y+kk)))perto=true;for(let k=-1;k<=1;k++)if(portas.has((x+(dn||up?k:0))+','+(y+(rt||lf?k:0)))||portas.has(x+','+(y-1))||portas.has(x+','+(y+1)))perto=true;if(perto)continue;
+  const lado=dn||up?(dn?[0,1]:[0,-1]):(rt?[1,0]:[-1,0]);const px=(x+.5-lado[0]*.2)*TILE,py=(y+.5-lado[1]*.2)*TILE;{let dm=99;for(let yy=y-1;yy<=y+1;yy++)for(let xx=x-1;xx<=x+1;xx++)if(R_(xx,yy)){const cx=Math.max(xx*TILE,Math.min(px,xx*TILE+TILE)),cy=Math.max(yy*TILE,Math.min(py,yy*TILE+TILE));dm=Math.min(dm,Math.hypot(px-cx,py-cy))}if(dm<20)continue}CALC_ARV.set(x+','+y,[px,py]);trees.push({x:px,y:py+2,s:.62+hsh(x,y,40)*.1,c:11})}}
 plazaTrees.forEach(([x,y],i)=>trees.push({x:(x+.5)*TILE,y:(y+.8)*TILE,s:.95,c:[0,4,8][i%3]}));
 // capim alto, flores e arbustos (gerados pelo mapa, iguais para todo mundo)
 const VEG=new Map(),FLORCOR=['#ffd23f','#ffffff','#ff7eb6','#b58cff','#ff5a4e','#ff9f43'];
@@ -1962,7 +1962,7 @@ function paintTile(c,x,y){
   if(ve){const a0=Math.atan2(cy-oy,0)*0+(rt?(dn?0:-Math.PI/2):(dn?Math.PI/2:Math.PI)),a1=a0+Math.PI/2;
    if(dn||rt){c.strokeStyle=FACE;c.lineWidth=4;c.beginPath();c.arc(ox,oy,RC+2,a0,a1);c.stroke()}
    c.strokeStyle=TOP;c.lineWidth=3;c.beginPath();c.arc(ox,oy,RC-1.5,a0,a1);c.stroke()}
-  const ca=typeof CALC_ARV!=='undefined'&&CALC_ARV.get(x+','+y);if(ca){const q=10;c.fillStyle='#8f8a80';c.fillRect(ca[0]-q-2,ca[1]-q-2,2*q+4,2*q+4);c.fillStyle='#5a3f2a';c.fillRect(ca[0]-q,ca[1]-q,2*q,2*q);c.fillStyle='rgba(110,170,70,.8)';for(let i=0;i<10;i++)c.fillRect(ca[0]-q+hsh(x,y,50+i)*2*q,ca[1]-q+hsh(x,y,60+i)*2*q,2,2)}}
+  const ca=typeof CALC_ARV!=='undefined'&&CALC_ARV.get(x+','+y);if(ca){const q=7;c.fillStyle='#8f8a80';c.fillRect(ca[0]-q-2,ca[1]-q-2,2*q+4,2*q+4);c.fillStyle='#5a3f2a';c.fillRect(ca[0]-q,ca[1]-q,2*q,2*q);c.fillStyle='rgba(110,170,70,.8)';for(let i=0;i<10;i++)c.fillRect(ca[0]-q+hsh(x,y,50+i)*2*q,ca[1]-q+hsh(x,y,60+i)*2*q,2,2)}}
 }
 const walkEdge=(x,y)=>{const t=tileAt(x,y);return t!==G.FOREST&&t!==G.GRASS&&t!==G.ROCK&&t!==G.HILL};
 // placas de madeira EM PÉ (antes eram pintadas deitadas no chão): o chão só guarda a posição, o desenho vai na lista de profundidade
