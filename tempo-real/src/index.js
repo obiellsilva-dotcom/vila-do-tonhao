@@ -7,6 +7,17 @@
 const CORS = { 'Access-Control-Allow-Origin': '*' };
 const SALAS = 60;
 let cacheSalas = null, cacheEm = 0; // contagem de todas as salas, guardada por 3 s
+let cacheLista = null, listaEm = 0, cacheServ = null, servEm = 0; // lista de servidores (Supabase, 60 s) e contagem (3 s)
+const FILA_MAX = 10; // quantos podem esperar na fila de um servidor cheio (VIP sempre entra na fila, na frente)
+
+// id do personagem de uma conta num servidor (igual à função _id_no_servidor do banco)
+async function idNoServidor(conta, n) {
+  if (n <= 1) return conta;
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(conta + ':' + n)));
+  const x = [...h].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+  return x.slice(0, 8) + '-' + x.slice(8, 12) + '-' + x.slice(12, 16) + '-' + x.slice(16, 20) + '-' + x.slice(20, 32);
+}
+const mesAtual = () => new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 7); // mês no horário de Brasília
 const ultimoAviso = new Map(); // evita repetir o mesmo aviso do banco em menos de 1 s
 
 // confere o login no Supabase e devolve o id do jogador (ou null)
@@ -71,6 +82,30 @@ export default {
       }
       return new Response(cacheSalas, { headers: { ...CORS, 'Content-Type': 'application/json' } });
     }
+    // lista de servidores com quantos estão jogando agora e quantos na fila (tela de escolher servidor)
+    if (url.pathname === '/servidores') {
+      const k = url.searchParams.get('k') || '';
+      if ((!cacheLista || Date.now() - listaEm > 60000) && k) {
+        try {
+          const r = await fetch(env.SUPABASE_URL + '/rest/v1/servidores?select=id,nome,aberto_em,max_online&order=id', { headers: { apikey: k, Authorization: 'Bearer ' + k } });
+          if (r.ok) { const l = await r.json(); if (Array.isArray(l) && l.length) { cacheLista = l.filter(x => x.id >= 1 && x.id <= SALAS); listaEm = Date.now(); } }
+        } catch (e) {}
+      }
+      const lista = cacheLista || [{ id: 1, nome: 'Server 1', aberto_em: null, max_online: +(env.MAX_SALA || 50) }];
+      if (!cacheServ || Date.now() - servEm > 3000 || cacheServ.length !== lista.length) {
+        cacheServ = await Promise.all(lista.map(sv => env.SALA.get(env.SALA.idFromName('sala-' + sv.id)).fetch(new Request('https://sala/contar')).then(x => x.json()).catch(() => ({}))
+          .then(j => ({ id: sv.id, nome: sv.nome, aberto_em: sv.aberto_em, max: sv.max_online || +(env.MAX_SALA || 50), n: j.n | 0, fila: j.fila | 0 }))));
+        servEm = Date.now();
+      }
+      return new Response(JSON.stringify({ servidores: cacheServ, fila_max: FILA_MAX }), { headers: { ...CORS, 'Content-Type': 'application/json' } });
+    }
+    // resumo do mês de cada servidor (painel do admin): pico de jogadores, vezes que lotou, quantos esperaram na fila
+    if (url.pathname === '/relatorio') {
+      const lista = cacheLista || [{ id: 1 }];
+      const mes = url.searchParams.get('mes') || mesAtual();
+      const r = await Promise.all(lista.map(sv => env.SALA.get(env.SALA.idFromName('sala-' + sv.id)).fetch(new Request('https://sala/relatorio?mes=' + mes)).then(x => x.json()).catch(() => ({})).then(j => ({ id: sv.id, ...j }))));
+      return new Response(JSON.stringify({ mes, servidores: r }), { headers: { ...CORS, 'Content-Type': 'application/json' } });
+    }
     // aviso do banco (casa comprada, porta aberta, vaga ocupada): o Supabase chama aqui e todas as salas ficam sabendo.
     // Só passa a tabela e o número; o jogo confere no banco o que mudou (ninguém consegue mentir por aqui).
     if (url.pathname === '/glob' && req.method === 'POST') {
@@ -102,7 +137,17 @@ export default {
       } catch (e) {}
       if (!id) return new Response('login inválido', { status: 401, headers: CORS });
     }
-    const fwd = new Request('https://sala/ws?id=' + encodeURIComponent(id || '') + '&n=' + n + '&k=' + encodeURIComponent(url.searchParams.get('k') || ''), req);
+    // jogo novo (com servidores): cada servidor é uma vida, então o id é o do personagem daquele servidor
+    let vip = 0;
+    const srv = url.searchParams.get('srv') === '1';
+    if (srv && id) {
+      try {
+        const r = await fetch(env.SUPABASE_URL + '/rest/v1/rpc/conta_vip', { method: 'POST', headers: { Authorization: 'Bearer ' + token, apikey: url.searchParams.get('k') || '', 'Content-Type': 'application/json' }, body: '{}' });
+        if (r.ok && (await r.json()) === true) vip = 1;
+      } catch (e) {}
+      id = await idNoServidor(id, n);
+    }
+    const fwd = new Request('https://sala/ws?id=' + encodeURIComponent(id || '') + '&n=' + n + '&k=' + encodeURIComponent(url.searchParams.get('k') || '') + '&srv=' + (srv ? 1 : 0) + '&vip=' + vip, req);
     return env.SALA.get(env.SALA.idFromName('sala-' + n)).fetch(fwd);
   }
 };
@@ -138,18 +183,69 @@ export class Sala {
   }
 
   jogadores() { // conexões com login (quem só assiste não conta)
-    return this.abertas().map(ws => { try { return ws.deserializeAttachment() || {}; } catch (e) { return {}; } }).filter(a => a.id);
+    return this.abertas().map(ws => { try { return ws.deserializeAttachment() || {}; } catch (e) { return {}; } }).filter(a => a.id && !a.fila);
+  }
+
+  // fila de quem espera vaga: VIP primeiro (por ordem de chegada), depois os outros
+  filaWs() {
+    return this.abertas().map(ws => { let a = {}; try { a = ws.deserializeAttachment() || {}; } catch (e) {} return { ws, a }; })
+      .filter(o => o.a.fila && !o.a.fora).sort((x, y) => (y.a.vip | 0) - (x.a.vip | 0) || x.a.chegou - y.a.chegou);
+  }
+  avisaFila() { this.filaWs().forEach((o, i, l) => { try { o.ws.send(JSON.stringify({ t: 'fila', pos: i + 1, total: l.length, vip: o.a.vip | 0 })); } catch (e) {} }); }
+
+  // abriu vaga: o primeiro da fila entra
+  async chamaFila() {
+    const max = +(this.env.MAX_SALA || 50);
+    let mudou = false;
+    while (new Set(this.jogadores().map(a => a.id)).size < max) {
+      const o = this.filaWs()[0]; if (!o) break;
+      o.a.fila = false; o.a.ts = Date.now();
+      try { o.ws.serializeAttachment(o.a); } catch (e) { break; }
+      this.boasVindas(o.ws, o.a.id);
+      mudou = true;
+    }
+    if (mudou) this.avisaFila();
+  }
+  boasVindas(ws, id) {
+    const lista = [...new Set(this.jogadores().map(a => a.id))];
+    try { ws.send(JSON.stringify({ t: 'oi', eu: id, ids: lista })); } catch (e) {}
+    if (id) this.espalhar({ t: 'entrou', id }, ws);
+  }
+  // números do mês (para o admin decidir quando abrir servidores)
+  async anota(campo, valor) {
+    const k = 'rel:' + mesAtual();
+    const r = (await this.state.storage.get(k)) || { pico: 0, lotou: 0, fila: 0 };
+    if (campo === 'pico') { if (valor <= r.pico) return; r.pico = valor; } else r[campo] = (r[campo] || 0) + valor;
+    await this.state.storage.put(k, r);
   }
 
   async fetch(req) {
     const url = new URL(req.url);
-    if (url.pathname === '/contar') return new Response(JSON.stringify({ n: new Set(this.jogadores().map(a => a.id)).size }));
+    if (url.pathname === '/contar') return new Response(JSON.stringify({ n: new Set(this.jogadores().map(a => a.id)).size, fila: this.filaWs().length }));
+    if (url.pathname === '/relatorio') return new Response(JSON.stringify((await this.state.storage.get('rel:' + (url.searchParams.get('mes') || mesAtual()))) || { pico: 0, lotou: 0, fila: 0 }));
     if (url.pathname === '/aviso') { if (this.abertas().length) this.espalhar(await req.text()); return new Response('ok'); }
     const id = url.searchParams.get('id') || null;
     const max = +(this.env.MAX_SALA || 50);
     const ids = new Set(this.jogadores().map(a => a.id));
     const par = new WebSocketPair();
     const [cliente, servidor] = Object.values(par);
+    const srv = url.searchParams.get('srv') === '1', vip = url.searchParams.get('vip') === '1' ? 1 : 0;
+    if (srv && id && !ids.has(id) && ids.size >= max) {
+      // servidor cheio: entra na fila (VIP sempre entra e fica na frente)
+      for (const ws of this.state.getWebSockets()) { try { const a = ws.deserializeAttachment() || {}; if (a.id === id) ws.close(4001, 'conectou de novo'); } catch (e) {} }
+      const naFila = this.filaWs().filter(o => o.a.id !== id).length;
+      this.state.acceptWebSocket(servidor);
+      if (!vip && naFila >= FILA_MAX) {
+        servidor.send(JSON.stringify({ t: 'cheia', fila: true }));
+        servidor.close(4000, 'fila cheia');
+        return new Response(null, { status: 101, webSocket: cliente });
+      }
+      servidor.serializeAttachment({ id, ts: Date.now(), k: url.searchParams.get('k') || '', fila: true, vip, chegou: Date.now() });
+      await this.anota('lotou', 1); await this.anota('fila', 1);
+      this.avisaFila();
+      await this.vigiar();
+      return new Response(null, { status: 101, webSocket: cliente });
+    }
     if (id && !ids.has(id) && ids.size >= max) {
       this.state.acceptWebSocket(servidor);
       servidor.send(JSON.stringify({ t: 'cheia' }));
@@ -159,23 +255,26 @@ export class Sala {
     // a mesma pessoa conectada de novo: fecha a conexão antiga
     if (id) for (const ws of this.state.getWebSockets()) { try { const a = ws.deserializeAttachment() || {}; if (a.id === id) ws.close(4001, 'conectou de novo'); } catch (e) {} }
     this.state.acceptWebSocket(servidor);
-    servidor.serializeAttachment({ id, ts: Date.now(), k: url.searchParams.get('k') || '' });
-    const lista = [...new Set(this.jogadores().map(a => a.id))];
-    servidor.send(JSON.stringify({ t: 'oi', eu: id, ids: lista }));
-    if (id) this.espalhar({ t: 'entrou', id }, servidor);
+    servidor.serializeAttachment({ id, ts: Date.now(), k: url.searchParams.get('k') || '', vip });
+    this.boasVindas(servidor, id);
+    if (id) await this.anota('pico', new Set(this.jogadores().map(a => a.id)).size);
     await this.vigiar();
     return new Response(null, { status: 101, webSocket: cliente });
   }
 
   espalhar(obj, menos) {
     const txt = typeof obj === 'string' ? obj : JSON.stringify(obj);
-    for (const ws of this.abertas()) { if (ws === menos) continue; try { ws.send(txt); } catch (e) {} }
+    for (const ws of this.abertas()) {
+      if (ws === menos) continue;
+      try { if ((ws.deserializeAttachment() || {}).fila) continue; } catch (e) {}
+      try { ws.send(txt); } catch (e) {}
+    }
   }
 
   async webSocketMessage(ws, msg) {
     if (typeof msg !== 'string' || msg.length > 4000) return;
     let a; try { a = ws.deserializeAttachment() || {}; } catch (e) { return; }
-    if (!a.id) return; // quem só assiste não manda nada
+    if (!a.id || a.fila) return; // quem só assiste (ou espera na fila) não manda nada
     if (Date.now() - (a.ts || 0) > 20000) { a.ts = Date.now(); try { ws.serializeAttachment(a); } catch (e) {} }
     let d; try { d = JSON.parse(msg); } catch (e) { return; }
     if (!d || typeof d !== 'object') return;
@@ -207,6 +306,8 @@ export class Sala {
     let a; try { a = ws.deserializeAttachment() || {}; } catch (e) { a = {}; }
     if (!a.id || a.fora) return; // não avisa duas vezes
     try { a.fora = 1; ws.serializeAttachment(a); } catch (e) {}
+    if (a.fila) { this.avisaFila(); return; }
+    this.chamaFila();
     const ainda = this.abertas().some(o => { if (o === ws) return false; try { return (o.deserializeAttachment() || {}).id === a.id; } catch (e) { return false; } });
     if (!ainda) this.espalhar({ t: 'saiu', id: a.id }, ws);
   }
