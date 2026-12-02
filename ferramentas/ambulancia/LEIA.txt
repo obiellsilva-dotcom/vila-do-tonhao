@@ -1,0 +1,5 @@
+Ambulância do SAMU (v20261202o)
+- Modelo: '2024 Gazel NEXT Ambulance' de Res1n (Sketchfab, CC BY 4.0). O .glb NÃO vai para o git (17 MB); está com o dono.
+- samu_tex.py: troca a pintura russa por faixas vermelha/laranja (sem escritos e sem cruz vermelha, que é símbolo protegido).
+- amb-render.html (three.js): adesivos 3D (SAMU 192 nas laterais, teto e traseira; AMBULÂNCIA espelhado no capô), barra de luz movida para cima do para-brisa, luzes azuis nos cantos da caixa, traseira e grade.
+  Gera as folhas de 32 ângulos: body, wheel 0-3, lf, lr, giro. Rodar: node amb.run '[["sheet","body",0,0,"amb_body.png"],...]'
