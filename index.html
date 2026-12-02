@@ -5109,6 +5109,9 @@ function drawCena(){
  if(cam.z>.42)for(let ry=Math.floor(vy0/TILE)-1;ry<=Math.ceil(vy1/TILE)+1;ry++){const row=MATA.get(ry);if(!row)continue;for(let ii=0;ii<row.length;ii++){const o=row[ii];if(cam.z<1&&(ii+ry)%2)continue;if(o.x<vx0||o.x>vx1||!vis(o.x,o.y))continue;list.push({x:o.x,y:o.y,f:()=>drawTreeLite(ctx,o)})}}
  if(vis(T(NATAL.x),T(NATAL.y)))list.push({x:T(NATAL.x),y:T(NATAL.y),f:()=>drawNatal(ctx)});if(vis(T(NATAL.x+2.4),T(NATAL.y+.7)))list.push({x:T(NATAL.x+2.4),y:T(NATAL.y+.7),f:()=>drawNoel(ctx)});if(vis(T(27),T(35.4)))list.push({x:T(27),y:T(35.4),f:()=>drawTreno(ctx)});if(vis(T(24),T(40)))pombosItens(list);
  if(trabalho&&trabalho.entrega){const e=trabalho.entrega;list.push({x:e.x,y:e.y,k:1e9,f:()=>drawEntrega(ctx)});if(eu)list.push({x:eu.x,y:eu.y,k:1e9+1,f:()=>drawSetaPe(ctx,e)})}
+ if(SOC&&SOC.fase!=='levando'&&eu&&!eu.rm){const S=SOC;list.push({x:S.cx,y:S.cy,f:()=>drawSocCena(ctx,S,true,'c')});list.push({x:S.vx,y:S.vy,f:()=>drawSocCena(ctx,S,true,'v')})}
+ for(const [sid,S] of SOCS){if(Date.now()-S.t0>8*60000||!others.has(sid)){SOCS.delete(sid);continue}if(!eu||!eu.rm)list.push({x:S.cx,y:S.cy,f:()=>drawSocCena(ctx,S,false,'c')});list.push({x:S.vx,y:S.vy,f:()=>drawSocCena(ctx,S,false,'v')})}
+ {const al=socAlvo();if(al&&eu&&!eu.rm){if(SOC.fase==='levando')list.push({x:al.x,y:al.y,k:1e9,f:()=>drawEntrega(ctx,al)});list.push({x:eu.x,y:eu.y,k:1e9+2,f:()=>drawSetaPe(ctx,al)})}}
  if(MAPA_MARCA&&eu&&!eu.rm){const a=MAPA_MARCA;list.push({x:a.x,y:a.y,k:1e9,f:()=>drawEntrega(ctx,a)});list.push({x:eu.x,y:eu.y,k:1e9+1,f:()=>drawSetaPe(ctx,a)})}
  {const a=msAlvo();if(a&&a.seta){list.push({x:a.x,y:a.y,k:1e9,f:()=>drawEntrega(ctx,a)});list.push({x:eu.x,y:eu.y,k:1e9+1,f:()=>drawSetaPe(ctx,a)})}}
  condoItens(list);
@@ -5462,6 +5465,7 @@ const api=ONLINE?(()=>{
   terminar:()=>rpc('terminar_trabalho'),
   tarefa:()=>rpc('tarefa_feita'),
   rondaPolicia:()=>rpc('ronda_policia'),
+  socorroSamu:()=>rpc('socorro_samu'),
   erroTarefa:()=>rpc('erro_tarefa'),sinucaDupla:v=>rpc('sinuca_dupla',{p_venceu:!!v}),
   usarRastro:r=>rpc('usar_rastro',{p_rastro:r}),
   meuPasse:()=>rpc('meu_passe'),resgatarPasse:(n,t)=>rpc('resgatar_passe',{p_nivel:n,p_trilha:t}),presenteVip:()=>rpc('presente_vip'),vipInfo:()=>rpc('vip_info'),
@@ -5577,6 +5581,8 @@ const api=ONLINE?(()=>{
   async sinucaDupla(v){const m=lme();if(m.sinuca_em&&Date.now()-m.sinuca_em<90e3)fail('XP da sinuca só a cada 90 s.');const g=v?30:10,antes=m.nivel;m.xp+=g;const novo=LV.de(m.xp);let premio=0;for(let q=antes+1;q<=novo;q++)premio+=50*q;m.nivel=novo;m.dinheiro+=premio;m.sinuca_em=Date.now();lsave();return{xp_ganho:g,subiu:novo-antes,premio,eu:lest()}},
   async rondaPolicia(){const m=lme();if(m.trabalho!=='policia')fail('Você não está de patrulha.');const antes=m.nivel;m.xp+=20;const novo=LV.de(m.xp);let premio=0;for(let g=antes+1;g<=novo;g++)premio+=50*g;m.nivel=novo;m.dinheiro+=75+premio;
    passeLocal(m,15);const morreu=lfome(m,1),cansado=morreu||m.fome<10;if(cansado)m.trabalho=null;lsave();return{pago:75,xp_ganho:20,subiu:novo-antes,premio,morreu,cansado,eu:lest()}},
+  async socorroSamu(){const m=lme();if(m.trabalho!=='enfermeiro'&&m.trabalho!=='medico')fail('Você não está de plantão no SAMU.');const antes=m.nivel;m.xp+=40;const novo=LV.de(m.xp);let premio=0;for(let g=antes+1;g<=novo;g++)premio+=50*g;m.nivel=novo;m.dinheiro+=200+premio;
+   passeLocal(m,25);const morreu=lfome(m,2),cansado=morreu||m.fome<10;if(cansado)m.trabalho=null;lsave();return{pago:200,xp_ganho:40,subiu:novo-antes,premio,morreu,cansado,eu:lest()}},
   async cidade(){return null},
   async hortas(){const H=L.hortas||{};return{agora:new Date().toISOString(),h:Object.entries(H).flatMap(([c,o])=>Object.entries(o).map(([sl,r])=>({casa:+c,slot:+sl,planta:r.planta,em:r.em})))}},
   async plantar(c,sl,pl){const m=lme(),p=HORTA_PL[pl];if(!L.casas||!L.casas[c])fail('Só o dono da casa mexe na horta.');if(!p)fail('Semente inválida.');L.hortas=L.hortas||{};const o=L.hortas[c]=L.hortas[c]||{};if(o[sl])fail('Esse canteiro já está plantado.');if(m.dinheiro<p.semente)fail('Dinheiro insuficiente para a semente.');m.dinheiro-=p.semente;o[sl]={planta:pl,em:new Date().toISOString()};lsave();return{ok:true,eu:lest()}},
@@ -6548,7 +6554,57 @@ function viatPinta(){const p=$('viatPainel');p.querySelectorAll('[data-g]').forE
 function viatSet(g,sm){if(g!=null)eu.gM=g;if(sm!=null)eu.sirM=sm;eu.giro=(eu.gM|0)>0;viatPinta();sendPos(true)}
 $('workGiro').onclick=()=>{$('viatPainel').classList.toggle('hidden');viatPinta()};
 $('viatPainel').onclick=e=>{const t=e.target;if(t.dataset.g!=null)viatSet(+t.dataset.g,null);else if(t.dataset.s!=null)viatSet(null,+t.dataset.s)};
-function fimTurno(){if(eu&&parados.has('v'+eu.id)){parados.delete('v'+eu.id);emitEv('vtrOff',{})}if(trabalho)trabalho.vp=null;eu.giro=false;eu.sirM=0;eu.gM=0;$('viatPainel').classList.add('hidden');clearInterval(giroT);$('workGiro').classList.add('hidden');$('workGiro').textContent='🚨 Luzes e sirene ▾';
+// ===== CHAMADOS DO SAMU: acidente na rua, vítima no chão, mini jogo de socorro e levar ao hospital =====
+// Tudo roda no celular; o banco só paga no fim (socorro_samu, 1 pedido). Os outros jogadores veem a cena por 2 avisos (começou/acabou).
+let SOC=null,SOC_PROX=0;const SOCS=new Map();const SOC_JOB=j=>j==='enfermeiro'||j==='medico';
+const SOC_NOMES=['Seu Zé','Dona Cida','Jorginho','Tia Lurdes','Seu Valdir','Marquinhos','Dona Neusa','Paulão'],SOC_CARROS=['sedan','fusca','opala','kombi','caminhonete','esportivo'],SOC_CORES=['#c0392b','#2e6f95','#e67e22','#7f8c8d','#27ae60','#f1c40f','#8e44ad'];
+function socNovo(){if(!eu)return;let best=null;for(let k=0;k<160;k++){const tx=8+Math.floor(Math.random()*(W-16)),ty=8+Math.floor(Math.random()*(H-16));if(!carOk(tx,ty)||tileAt(tx,ty)!==G.ROAD)continue;const x=(tx+.5)*TILE,y=(ty+.5)*TILE,d=Math.hypot(x-eu.x,y-eu.y)/TILE;if(d<12||d>38)continue;best=[x,y];break}
+ if(!best){SOC_PROX=Date.now()+8000;return}const [cx,cy]=best;let [vx,vy]=calcadaPerto(cx,cy);{const dx=vx-cx,dy=vy-cy,dd=Math.hypot(dx,dy)||1;if(dd<44){vx=cx+dx/dd*44;vy=cy+dy/dd*44}}const r=Math.random;
+ SOC={fase:'indo',cx,cy,vx,vy,a:r()*6.28,k1:SOC_CARROS[r()*6|0],k2:SOC_CARROS[r()*6|0],c1:SOC_CORES[r()*7|0],c2:SOC_CORES[r()*7|0],nome:SOC_NOMES[r()*8|0],t0:Date.now()};SOC.v=visFromName(SOC.nome+SOC.t0);
+ emitEv('soc',{s:1,cx:Math.round(cx),cy:Math.round(cy),vx:Math.round(vx),vy:Math.round(vy),a:+SOC.a.toFixed(2),k1:SOC.k1,k2:SOC.k2,c1:SOC.c1,c2:SOC.c2,n:SOC.nome});
+ Som.play('sirene');toast('🚑 Chamado do SAMU! Acidente com vítima no chão. Siga a seta amarela e ligue a sirene!',5000)}
+function socFim(avisa){if(SOC&&avisa!==false)emitEv('soc',{s:0});SOC=null;socJogo(null)}
+function socAlvo(){if(!SOC)return null;if(SOC.fase==='levando'){const f=hosp.front;return{x:(f[0]+.5)*TILE,y:(f[1]+.5)*TILE,rotulo:'🏥 Hospital'}}return SOC.fase==='indo'||SOC.fase==='cena'?{x:SOC.vx,y:SOC.vy,rotulo:'🆘 Vítima'}:null}
+setInterval(()=>{if(!eu||!trabalho||!SOC_JOB(trabalho.job)){if(SOC)socFim();return}
+ const naAmb=!!trabalho.veic,comAmb=naAmb||!!trabalho.vp;
+ if(!SOC){if(comAmb&&Date.now()>SOC_PROX)socNovo();return}
+ if(Date.now()-SOC.t0>7*60000){toast('⏱️ O chamado expirou. Outro SAMU atendeu.',3500);socFim();SOC_PROX=Date.now()+20000;return}
+ const d=Math.hypot(eu.x-SOC.vx,eu.y-SOC.vy)/TILE;
+ if(SOC.fase==='indo'&&d<7){SOC.fase='cena';if(naAmb){eu.path=[];eu.tx=eu.x;eu.ty=eu.y}toast(naAmb?'🩺 Chegou! Desça da ambulância e toque em Prestar socorro.':'🩺 Toque em Prestar socorro.',3500);socBotao()}
+ if(SOC.fase==='levando'&&naAmb){const f=hosp.front,dh=Math.hypot(eu.x-(f[0]+.5)*TILE,eu.y-(f[1]+.5)*TILE)/TILE;if(dh<6&&!SOC.pagando)socPagar()}
+ if(SOC.fase==='cena'&&d>10){SOC.fase='indo';socBotao()}},400);
+function socBotao(){let b=document.getElementById('socBtn');if(!SOC||SOC.fase!=='cena'){if(b)b.remove();return}
+ if(!b){b=document.createElement('button');b.id='socBtn';b.className='btn';b.textContent='🩺 Prestar socorro';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:40;font-size:17px;padding:12px 22px;box-shadow:0 0 0 3px #fff,0 6px 20px rgba(0,0,0,.4)';
+  b.onclick=()=>{if(!SOC)return;if(trabalho&&trabalho.veic)$('workVeic').onclick();b.remove();irPara(SOC.vx+18,SOC.vy+6,()=>socJogo(1));if(Math.hypot(eu.x-SOC.vx,eu.y-SOC.vy)<T(1.2))socJogo(1)};document.body.appendChild(b)}}
+// mini jogo: 1) avaliar  2) massagem cardíaca no ritmo  3) imobilizar e maca
+function socJogo(et){let el=document.getElementById('socJogo');if(!et||!SOC){if(el)el.remove();return}if(SOC.fase==='jogo'&&et===1&&el)return;SOC.fase='jogo';
+ if(!el){el=document.createElement('div');el.id='socJogo';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:45;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(30,18,12,.0),rgba(30,18,12,.96) 18%);font-family:Fredoka,system-ui,sans-serif;color:#fff;text-align:center';document.body.appendChild(el)}
+ const passo=n=>'<div style="font-size:12px;opacity:.8;margin-bottom:4px">🚑 Socorro · etapa '+n+' de 3</div>';
+ const card=h=>{el.innerHTML='<div style="max-width:420px;margin:0 auto;background:#2a1a12;border:2px solid #d4af37;border-radius:16px;padding:12px">'+h+'</div>'};
+ if(et===1){let n=0;card(passo(1)+'<div style="font-size:16px;font-weight:700;color:#ffd23f">Avaliar a vítima</div><div id="sjT" style="font-size:14px;margin:8px 0">'+esc(SOC.nome)+' está caído(a) no chão. Chame para ver se responde.</div><button class="btn" id="sjB">🗣️ "Está me ouvindo?"</button>');
+  $('sjB').onclick=()=>{n++;Som.play('clique');if(n<2){$('sjT').textContent='…nada. Chame mais alto!';return}if(n===2){$('sjT').innerHTML='Não responde! Veja se está respirando.';$('sjB').textContent='👂 Ver a respiração';return}$('sjT').innerHTML='<b style="color:#ff7b7b">Não está respirando!</b> Comece a massagem cardíaca.';$('sjB').textContent='💪 Começar a massagem';$('sjB').onclick=()=>socJogo(2)}}
+ if(et===2){let ok=0,erro=0,t0=performance.now(),vivo=true;const META=10;
+  card(passo(2)+'<div style="font-size:16px;font-weight:700;color:#ffd23f">Massagem cardíaca</div><div style="font-size:13px;margin:4px 0 8px">Toque em <b>Comprimir</b> quando o coração estiver na faixa verde.</div>'
+   +'<div style="position:relative;height:30px;border-radius:15px;background:#3b261b;overflow:hidden;margin:0 6px"><div style="position:absolute;left:30%;width:34%;top:0;bottom:0;background:rgba(80,220,120,.55)"></div><div id="sjM" style="position:absolute;top:3px;font-size:22px;line-height:24px">❤️</div></div>'
+   +'<div id="sjC" style="margin:8px 0;font-size:14px">0 de '+META+'</div><button class="btn" id="sjB" style="font-size:18px;padding:12px 30px">💪 Comprimir</button>');
+  const pos=()=>{const t=(performance.now()-t0)/1000,f=(Math.sin(t*Math.PI*1.15)+1)/2;return f};
+  const anda=()=>{if(!vivo||!document.getElementById('sjM'))return;$('sjM').style.left='calc('+(pos()*88)+'% - 2px)';requestAnimationFrame(anda)};anda();
+  $('sjB').onclick=()=>{const f=pos(),bom=f>.3&&f<.7;if(bom){ok++;Som.play('moeda')}else{erro++;Som.play('clique');el.firstChild.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:180})}
+   $('sjC').innerHTML=ok+' de '+META+(erro?' <span style="opacity:.7">· fora do ritmo: '+erro+'</span>':'');if(ok>=META){vivo=false;Som.play('nivel');setTimeout(()=>socJogo(3),300)}}}
+ if(et===3){let h=0,seg=null;card(passo(3)+'<div style="font-size:16px;font-weight:700;color:#7dff9a">Voltou a respirar! 💚</div><div id="sjT" style="font-size:14px;margin:8px 0">Segure o botão para imobilizar o pescoço com o colar cervical.</div><div style="height:10px;border-radius:6px;background:#3b261b;overflow:hidden;margin:0 10px 10px"><div id="sjP" style="height:100%;width:0;background:#ffd23f"></div></div><button class="btn" id="sjB">🦺 Segure para imobilizar</button>');
+  const b=$('sjB'),solta=()=>{clearInterval(seg);seg=null};b.onpointerdown=()=>{if(seg)return;seg=setInterval(()=>{h+=4;$('sjP').style.width=Math.min(100,h)+'%';if(h>=100){solta();$('sjT').textContent='Pronto! Agora coloque na maca e leve para a ambulância.';b.textContent='🛏️ Colocar na maca';const tFim=performance.now();let ultToque=0;b.onpointerdown=()=>{ultToque=performance.now()};b.onpointerup=b.onpointerleave=null;setTimeout(()=>b.onclick=()=>{if(ultToque<tFim)return;socJogo(null);SOC.fase='levando';emitEv('soc',{s:0});Som.play('porta');toast('🚑 Vítima na ambulância! Leve ao Hospital com a sirene ligada.',4500);if(trabalho&&!trabalho.veic)$('workVeic').onclick()},450)}},60)};b.onpointerup=b.onpointerleave=solta}}
+async function socPagar(){if(!SOC)return;SOC.pagando=true;try{const r=tratar(await api.socorroSamu());floatText(eu.x,eu.y-40,'+'+money(r.pago||200)+' · +'+(r.xp_ganho||40)+' XP','#7dff9a');Som.play('nivel');toast('🏥 Vítima entregue no hospital! Você salvou uma vida. 💚 +'+money(r.pago||200)+' e +'+(r.xp_ganho||40)+' XP',5000);socFim(false);SOC_PROX=Date.now()+25000}
+ catch(e){SOC.pagando=false;toast('⏳ '+(e.message||'Registrando o atendimento…'),2500);SOC_PROX=Date.now()+25000}}
+// desenho da cena: carros batidos com fumaça, cones, vítima deitada com "!" e um curioso pedindo ajuda
+function drawSocCena(c,S,meu,parte){const a=S.a,cs=Math.cos(a),sn=Math.sin(a);
+ if(parte!=='v'){CAR_COR_ATUAL=S.c1;try{drawCarStack(c,S.cx-cs*22,S.cy-sn*11,S.k1,a+.5,null,{freio:0})}catch(e){}CAR_COR_ATUAL=S.c2;try{drawCarStack(c,S.cx+cs*22,S.cy+sn*11,S.k2,a+Math.PI-.4,null,{freio:0})}catch(e){}CAR_COR_ATUAL=null;
+ for(let i=0;i<5;i++){const t=(now*.5+i/5)%1,x=S.cx+Math.sin(i*2.3+now)*6,y=S.cy-18-t*44;c.fillStyle=`rgba(120,120,125,${.45*(1-t)})`;c.beginPath();c.arc(x,y,6+t*12,0,7);c.fill()}
+ for(const [ox,oy] of [[-34,14],[34,-12],[0,22]]){const x=S.cx+ox,y=S.cy+oy;c.fillStyle='#ff7a1a';c.beginPath();c.moveTo(x,y-11);c.lineTo(x-4.5,y);c.lineTo(x+4.5,y);c.closePath();c.fill();c.fillStyle='#fff';c.fillRect(x-2.6,y-6,5.2,1.6);c.fillStyle='#333';c.fillRect(x-5.5,y-.5,11,2)}}
+ if(parte!=='c'&&S.vx!=null&&!S.levada){c.save();c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(S.vx,S.vy+2,16,5,0,0,7);c.fill();c.translate(S.vx-15,S.vy+1);c.rotate(-Math.PI/2);try{drawPerson(c,0,0,S.v||visFromName(S.nome||'x'),{s:PS*1.15,dir:1})}catch(e){}c.restore();
+  const b=Math.abs(Math.sin(now*5))*4;c.fillStyle='#e53935';c.beginPath();c.arc(S.vx,S.vy-34-b,8,0,7);c.fill();c.fillStyle='#fff';c.font='bold 12px Fredoka,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('!',S.vx,S.vy-33.5-b);
+  try{drawPerson(c,S.vx+26,S.vy-10,visFromName('curioso'+(S.nome||'')),{s:PS,dir:-1})}catch(e){}
+  if(Math.sin(now*2)>-.3){c.font='bold 10px Fredoka,sans-serif';c.lineWidth=3;c.strokeStyle='rgba(20,10,14,.9)';c.strokeText('Socorro!',S.vx+26,S.vy-52);c.fillStyle='#fff';c.fillText('Socorro!',S.vx+26,S.vy-52)}c.textAlign='left';c.textBaseline='alphabetic'}}
+function fimTurno(){if(SOC)socFim();if(eu&&parados.has('v'+eu.id)){parados.delete('v'+eu.id);emitEv('vtrOff',{})}if(trabalho)trabalho.vp=null;eu.giro=false;eu.sirM=0;eu.gM=0;$('viatPainel').classList.add('hidden');clearInterval(giroT);$('workGiro').classList.add('hidden');$('workGiro').textContent='🚨 Luzes e sirene ▾';
  if(trabalho&&trabalho.job==='bar'){eu.x=T(22.5);eu.y=T(20.9)}
  trabalho=null;fecharTarefa();eu.hidden=false;eu.apron=false;eu.beer=false;eu.fish=false;eu.path=[];$('work').classList.add('hidden');sendPos(true);
 }
@@ -6967,6 +7023,7 @@ function onEv(p){
  if(p.k==='unpark')parados.delete(o.id);
  if(p.k==='vtr'&&(p.c==='viatura'||p.c==='duster'||p.c==='ambulancia'))parados.set('v'+o.id,{x:+p.x,y:+p.y,c:p.c,ang:+p.a||0,giro:+p.g||0,cor:null,nome:o.nome});
  if(p.k==='vtrOff')parados.delete('v'+o.id);
+ if(p.k==='soc'){if(+p.s===1)SOCS.set(o.id,{cx:+p.cx,cy:+p.cy,vx:+p.vx,vy:+p.vy,a:+p.a||0,k1:p.k1,k2:p.k2,c1:p.c1,c2:p.c2,nome:String(p.n||'').slice(0,20),t0:Date.now()});else SOCS.delete(o.id)}
  if(p.k==='apto'&&aptoVirtual(p.n))casasInfo.set(+p.n,+p.v?{dono:o.id,nome:o.nome}:{dono:null});
  if(p.k==='campainha'&&eu&&p.para===eu.id&&aptoVirtual(p.ap)){const ap=aptoVirtual(p.ap);Som.play('moeda');confirmar('🔔 Campainha!',`<b>${o.nome}</b> está tocando a campainha do seu apartamento (${ap.num}, Bloco ${ap.bloco.nome}). Deixa entrar?`,null,[['✅ Deixar entrar',()=>emitEv('campOk',{para:o.id,ap:ap.n})],['❌ Não',()=>emitEv('campNao',{para:o.id})]])}
  if(p.k==='campOk'&&eu&&p.para===eu.id&&aptoVirtual(p.ap)){const ap=aptoVirtual(p.ap);INTER_OK.add(ap.n);toast('🔓 '+o.nome+' abriu a porta!',2500);if(!carOf(eu)&&!trabalho)entrarSala(ap)}
@@ -7808,7 +7865,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
 $('cardSocial').onclick=()=>{if(selected&&selected.isPlayer)verPerfil(selected)};
 
 /* ----- aviso de versão nova do site ----- */
-const VERSAO_JOGO='v20261202p';
+const VERSAO_JOGO='v20261202q';
 setInterval(()=>{if(location.protocol!=='https:')return;fetch('/?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t.includes("VERSAO_JOGO='v")&&!t.includes(VERSAO_JOGO))confirmar('🆕 Atualização!','Saiu uma versão nova da cidade. Recarregue para jogar com as novidades.',()=>location.reload())}).catch(()=>{})},180000);
 
 /* ----- menu lateral, empregos e boas-vindas ----- */
