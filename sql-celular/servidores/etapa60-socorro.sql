@@ -1,6 +1,6 @@
 -- ETAPA 60: chamados do SAMU (acidentes leve, médio e grave). O chamado, a cena e os mini jogos rodam no celular;
--- o banco só paga no fim (1 pedido por resgate). Pagamento = salário de 1 tarefa do emprego × 8 (leve), 12 (médio) ou 16 (grave),
--- crescendo com o nível igual às tarefas (+6% por nível acima do mínimo). Grave perfeito: +50% de bônus e +40 XP,
+-- o banco só paga no fim (1 pedido por resgate). Pagamento = salário de 1 tarefa do emprego × 10 (leve), 15 (médio) ou 20 (grave),
+-- crescendo com o nível igual às tarefas (+6% por nível acima do mínimo). Grave perfeito: +50% de bônus e +50 XP,
 -- no máximo 1 vez a cada 10 minutos. Proteções: estar de plantão (enfermeiro/médico), 90 s entre resgates,
 -- grave só vale como grave a cada 8 minutos (senão paga como médio). Pode rodar de novo.
 create table if not exists public.socorros (
@@ -26,11 +26,11 @@ begin
   if s.em is not null and now() - s.em < interval '90 seconds' then raise exception 'Calma! O próximo chamado ainda não chegou.'; end if;
   if tipo = 'grave' and s.grave_em is not null and now() - s.grave_em < interval '8 minutes' then tipo := 'medio'; end if;
   select * into t from trabalhos where id = m.trabalho;
-  mult := case tipo when 'grave' then 16 when 'medio' then 12 else 8 end;
-  xp_g := case tipo when 'grave' then 80 when 'medio' then 60 else 40 end;
+  mult := case tipo when 'grave' then 20 when 'medio' then 15 else 10 end;
+  xp_g := case tipo when 'grave' then 100 when 'medio' then 75 else 50 end;
   pago := round(t.salario / 6.0 * (1 + 0.06 * greatest(0, m.nivel - t.nivel_min))) * mult;
   if tipo = 'grave' and coalesce(p_perfeito, false) and (s.bonus_em is null or now() - s.bonus_em >= interval '10 minutes') then
-    bonus := pago / 2; xp_g := xp_g + 40;
+    bonus := pago / 2; xp_g := xp_g + 50;
   end if;
   novo_xp := m.xp + xp_g;
   novo_nivel := nivel_de(novo_xp);

@@ -8,7 +8,8 @@ const CFGS={
   roda:(n,m)=>/^Gazelle_(180|179|181|178|110|111|108|109|112)$/.test(n),rodaExtra:()=>false,
   esconde:(n,m,c)=>m==='material_12'||m==='material_28',
   luz:(n,m,c)=>{if(['material_20','material_29','material_30'].includes(m))return'lf';if(m==='material_36')return'lr';if(m==='material_32'||m==='giroExtra')return'giro';return null},extra:true,
-  pinta:m=>false,vidro:m=>m==='material_7'||m==='material_10',cor:{'.003':0x3a3a3a,material_40:0x3a3a3a}},
+  pinta:m=>false,vidro:m=>m==='material_7'||m==='material_10',cor:{'.003':0x3a3a3a,material_40:0x3a3a3a},
+  dobra:[-19.9,7.15],porta:(m,c,n)=>{if(['material_36','material_37','.002','material_32','material_31','material_14','giroExtra','material_28'].includes(m))return null;if(c[0]<-18.95&&Math.abs(c[2])<6.95&&c[1]>2.1&&c[1]<17.9&&n.x<-.35)return c[2]<0?'pe':'pd';return null}},
  porsche:{f:'porsche.glb',U:22.7,
   roda:(n,m)=>['Tyre_Rim_Texture','Tyre_Texture','Brake_Disk_Texture'].includes(m),
   rodaExtra:(n,m,sz)=>m==='Dark_01'&&sz<0.3,
@@ -54,6 +55,11 @@ function adesivos(m,root){m.updateMatrixWorld(true);
  const poe=(orig,dir,w,h)=>{rc.set(new THREE.Vector3(...orig),new THREE.Vector3(...dir).normalize());const hit=rc.intersectObjects(todos,false)[0];if(!hit){console.log('luz sem alvo',orig);return}
   const n=hit.face.normal.clone().transformDirection(hit.object.matrixWorld),o=new THREE.Object3D();o.position.copy(hit.point).addScaledVector(n,.1);o.lookAt(o.position.clone().add(n));
   const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,.22),gm);b.position.copy(o.position);b.quaternion.copy(o.quaternion);b.name='giroExtra';root.add(b)};
+ {const im=new THREE.MeshStandardMaterial({color:0x2c3138,roughness:.9});im.name='interior';const caixa=new THREE.Mesh(new THREE.BoxGeometry(27,14.6,13.4),im);caixa.position.set(-5.6,10,0);caixa.name='interior';root.add(caixa);
+  const chao=new THREE.Mesh(new THREE.BoxGeometry(27,.3,13),new THREE.MeshStandardMaterial({color:0x8a9099,roughness:.8}));chao.material.name='interior';chao.position.set(-5.6,3,0);root.add(chao);
+  const mc=new THREE.MeshStandardMaterial({color:0xe8732a,roughness:.5});mc.name='interior';const maca=new THREE.Mesh(new THREE.BoxGeometry(16,1,4.2),mc);maca.position.set(-11,6,2.6);root.add(maca);
+  const col=new THREE.MeshStandardMaterial({color:0x3d6fb6,roughness:.6});col.name='interior';const colch=new THREE.Mesh(new THREE.BoxGeometry(15,.7,3.8),col);colch.position.set(-11,6.8,2.6);root.add(colch);
+  const arm=new THREE.MeshStandardMaterial({color:0xdfe4ea,roughness:.6});arm.name='interior';const armario=new THREE.Mesh(new THREE.BoxGeometry(14,10,2.4),arm);armario.position.set(-8,10,-5.4);root.add(armario)}
  for(const z of [-1,1]){poe([-18.4,17.6,30*z],[0,0,-z],1.4,.6);poe([10.8,17.2,30*z],[0,0,-z],1.4,.6);poe([-40,18,5.2*z],[1,0,0],1.2,.6);poe([40,5.3,1.7*z],[-1,0,0],1.0,.42);poe([40,5.3,3.3*z],[-1,0,0],1.0,.42)}}
 
 const U=K.U,C=74,EL=.663;
@@ -74,9 +80,10 @@ new GLTFLoader().load(K.f,g=>{const m=g.scene;m.updateMatrixWorld(true);if(K.tex
  for(const o of meshes){const geo=o.geometry,pos=geo.attributes.position,idx=geo.index,n=idx?idx.count/3:pos.count/3,v=new THREE.Vector3(),buck={};
   const mb=new THREE.Box3().setFromObject(o),msz=mb.getSize(new THREE.Vector3()),mc=mb.getCenter(new THREE.Vector3());
   let rodaInteira=-1;if(K.roda(o.parent&&o.parent.name||o.name,o.material.name)||K.rodaExtra(o.name,o.material.name,Math.max(msz.x,msz.y,msz.z)))rodaInteira=rodaDe(mc);
-  for(let t=0;t<n;t++){let s=[0,0,0];const ii=[];for(let k=0;k<3;k++){const i=idx?idx.getX(t*3+k):t*3+k;ii.push(i);v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);s[0]+=v.x/3;s[1]+=v.y/3;s[2]+=v.z/3}
+  for(let t=0;t<n;t++){let s=[0,0,0];const ii=[],vv=[];for(let k=0;k<3;k++){const i=idx?idx.getX(t*3+k):t*3+k;ii.push(i);v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);vv.push(v.clone());s[0]+=v.x/3;s[1]+=v.y/3;s[2]+=v.z/3}
+   const nrm=new THREE.Vector3().subVectors(vv[1],vv[0]).cross(new THREE.Vector3().subVectors(vv[2],vv[0])).normalize();
    let p='body';const c=[s[0]-cx,s[1]-y0,s[2]-cz];
-   if(K.esconde(o.name,o.material.name,[s[0],s[1],s[2]]))p='hide';else if(K.cobre&&K.cobre(o.name,o.material.name,[s[0],s[1],s[2]]))p='pb';else if(rodaInteira>=0)p='w'+rodaInteira;else{const L=K.luz(o.name,o.material.name,[s[0],s[1],s[2]]);if(L)p=L}
+   if(K.esconde(o.name,o.material.name,[s[0],s[1],s[2]]))p='hide';else if(K.porta&&K.porta(o.material.name,[s[0],s[1],s[2]],nrm))p=K.porta(o.material.name,[s[0],s[1],s[2]],nrm);else if(K.cobre&&K.cobre(o.name,o.material.name,[s[0],s[1],s[2]]))p='pb';else if(rodaInteira>=0)p='w'+rodaInteira;else{const L=K.luz(o.name,o.material.name,[s[0],s[1],s[2]]);if(L)p=L}
    (buck[p]=buck[p]||[]).push(...ii)}
   for(const p in buck){if(p==='hide')continue;const g2=new THREE.BufferGeometry();for(const a in geo.attributes)g2.setAttribute(a,geo.attributes[a]);g2.setIndex(buck[p]);
    let mat=o.material.clone();if(mat.metalness!==undefined)mat.metalness=Math.min(mat.metalness,.15);
@@ -84,8 +91,8 @@ new GLTFLoader().load(K.f,g=>{const m=g.scene;m.updateMatrixWorld(true);if(K.tex
    if(K.cor&&K.cor[o.material.name]){mat.map=null;mat.color.set(K.cor[o.material.name])}
    if(K.vidro(o.material.name)&&p==='body'){mat.transmission=0;mat.side=THREE.DoubleSide;mat.depthWrite=true;mat.alphaMap=null;mat.map=null;mat.color=new THREE.Color(0x0e1218);mat.emissive=new THREE.Color(0x232c38);mat.emissiveIntensity=1;mat.opacity=1;mat.transparent=false}
    const mm=new THREE.Mesh(g2,mat);mm.matrixAutoUpdate=false;mm.matrix.copy(o.matrixWorld);mm.userData.orig=mat;mm.userData.paint=pinta;
-   let holder=mm;if(p[0]==='w'){const k=+p.slice(1),cc=centros[k];const piv=new THREE.Group();piv.position.set(cc.x,cc.y,cc.z);const inner=new THREE.Group();inner.position.set(-cc.x,-cc.y,-cc.z);piv.add(inner);inner.add(mm);holder=piv;mm.userData.piv=piv}
-   const off=new THREE.Group();off.position.set(-cx,-y0,-cz);off.add(holder);baseG.add(off);const key=p[0]==='w'?'wheel':p==='pb'?'body':p;if(p==='giro')mm.userData.giro=1;(parts[key]=parts[key]||[]).push(mm)}}
+   let holder=mm;if(p==='pe'||p==='pd'){const hz=p==='pe'?-K.dobra[1]:K.dobra[1],hx=K.dobra[0];const piv=new THREE.Group();piv.position.set(hx,0,hz);const inner=new THREE.Group();inner.position.set(-hx,0,-hz);piv.add(inner);inner.add(mm);holder=piv;mm.userData.porta=piv;mm.userData.lado=p==='pe'?1:-1}else if(p[0]==='w'){const k=+p.slice(1),cc=centros[k];const piv=new THREE.Group();piv.position.set(cc.x,cc.y,cc.z);const inner=new THREE.Group();inner.position.set(-cc.x,-cc.y,-cc.z);piv.add(inner);inner.add(mm);holder=piv;mm.userData.piv=piv}
+   const off=new THREE.Group();off.position.set(-cx,-y0,-cz);off.add(holder);baseG.add(off);const key=p[0]==='w'?'wheel':p==='pb'||p==='pe'||p==='pd'?'body':p;if(p==='giro')mm.userData.giro=1;(parts[key]=parts[key]||[]).push(mm)}}
  ['body','wheel','lf','lr','giro'].forEach(k=>parts[k]=parts[k]||[]);
  const cz0=0;
  // centre: x,z centre and y min = 0 (model already y>=0)
@@ -95,6 +102,8 @@ new GLTFLoader().load(K.f,g=>{const m=g.scene;m.updateMatrixWorld(true);if(K.tex
  const giM=new THREE.MeshBasicMaterial({color:0x2a7bff,side:THREE.DoubleSide}),lfM=new THREE.MeshBasicMaterial({color:0xfff4d8,side:THREE.DoubleSide}),lrM=new THREE.MeshBasicMaterial({color:0xff2a2a,side:THREE.DoubleSide});
  window.renderSheet=(mode,k)=>{const all=Object.values(parts).flat();
   for(const mm of all){mm.visible=true;mm.renderOrder=0;mm.material=mm.userData.orig}
+  const abre=a=>{for(const mm of all)if(mm.userData.porta)mm.userData.porta.rotation.y=mm.userData.lado*a};abre(0);
+  if(mode==='aberta'){abre(1.85);parts.wheel.forEach(mm=>mm.visible=false)}
   if(mode==='body'){parts.wheel.forEach(mm=>mm.visible=false);parts.lf.forEach(mm=>mm.material=mm.userData.orig);}
   if(mode==='mask'){r.setClearColor(0x000000,1);all.forEach(mm=>{mm.material=mm.userData.paint?white:black});parts.wheel.forEach(mm=>mm.visible=false)}else r.setClearColor(0x000000,0);
   if(mode==='wheel'){all.forEach(mm=>{if(!parts.wheel.includes(mm)){mm.material=occ;mm.renderOrder=-1}});parts.wheel.forEach(mm=>{if(K.eixo==='z')mm.userData.piv.rotation.z=-k*Math.PI/10;else mm.userData.piv.rotation.x=k*Math.PI/10})}
@@ -103,9 +112,9 @@ new GLTFLoader().load(K.f,g=>{const m=g.scene;m.updateMatrixWorld(true);if(K.tex
   if(mode==='full'){/* tudo com rodas */}
   bg.clearRect(0,0,2560,1280);
   for(let i=0;i<32;i++){const th=-Math.PI+i*Math.PI/16,se=Math.sin(EL),yaw=Math.atan2(Math.sin(th)/se,Math.cos(th));yawG.rotation.y=-yaw;r.render(sc,cam);bg.drawImage(r.domElement,(i%8)*320,Math.floor(i/8)*320)}
-  if(mode==='wheel')parts.wheel.forEach(mm=>{mm.userData.piv.rotation.x=0;mm.userData.piv.rotation.z=0});
+  if(mode==='wheel')parts.wheel.forEach(mm=>{mm.userData.piv.rotation.x=0;mm.userData.piv.rotation.z=0});abre(0);
   return big.toDataURL(mode==='mask'?'image/png':'image/png')};
- window.closeup=(th,h,z,mode)=>{const W=640;r.setSize(W,W);for(const mm of Object.values(parts).flat()){mm.visible=true;mm.material=mm.userData.orig}const se=Math.sin(EL),yaw=Math.atan2(Math.sin(th)/se,Math.cos(th));yawG.rotation.y=-yaw;const c2=new THREE.OrthographicCamera(-80/z,80/z,80/z+h,-80/z+h,-2000,2000);c2.position.copy(cam.position);c2.lookAt(0,0,0);c2.position.y+=h;c2.updateProjectionMatrix();r.setClearColor(0x7a8c7a,1);r.render(sc,c2);const d=r.domElement.toDataURL();r.setSize(320,320);r.setClearColor(0,0);return d};
+ window.closeup=(th,h,z,mode)=>{for(const mm of Object.values(parts).flat())if(mm.userData.porta)mm.userData.porta.rotation.y=mode==='aberta'?mm.userData.lado*1.85:0;const W=640;r.setSize(W,W);for(const mm of Object.values(parts).flat()){mm.visible=true;mm.material=mm.userData.orig}const se=Math.sin(EL),yaw=Math.atan2(Math.sin(th)/se,Math.cos(th));yawG.rotation.y=-yaw;const c2=new THREE.OrthographicCamera(-80/z,80/z,80/z+h,-80/z+h,-2000,2000);c2.position.copy(cam.position);c2.lookAt(0,0,0);c2.position.y+=h;c2.updateProjectionMatrix();r.setClearColor(0x7a8c7a,1);r.render(sc,c2);const d=r.domElement.toDataURL();r.setSize(320,320);r.setClearColor(0,0);return d};
  yawG.rotation.y=0;sc.updateMatrixWorld(true);const FP={};for(const k of ['lf','lr','giro']){let n=0,X=0,AZ=0,Y=0;const v=new THREE.Vector3();for(const mm of parts[k]){const ix=mm.geometry.index,pa=mm.geometry.attributes.position;for(let q=0;q<ix.count;q++){v.fromBufferAttribute(pa,ix.getX(q)).applyMatrix4(mm.matrixWorld);X+=v.x;AZ+=Math.abs(v.z);Y+=v.y;n++}}FP[k]=[X/n,AZ/n,Y/n].map(x=>+x.toFixed(1))}window.FP=FP;
 const GB=[];for(const mm of parts.giro){const b=new THREE.Box3().setFromObject(mm);GB.push([b.min.x,b.max.x,b.min.z,b.max.z,b.min.y,b.max.y].map(x=>+x.toFixed(1)))}const RB=centros.map(c=>{const v=c.clone();baseG.localToWorld(v.sub(new THREE.Vector3(cx,y0,cz)));return v.toArray().map(x=>+x.toFixed(1))});
 window.R={gb:GB,rodasW:RB,fp:FP,parts:Object.fromEntries(Object.entries(parts).map(([k,v])=>[k,v.length])),rodas:centros.length,box:[box.min.toArray(),box.max.toArray()]};
