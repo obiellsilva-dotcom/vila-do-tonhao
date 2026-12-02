@@ -6424,7 +6424,7 @@ const TAREFAS={
 
 TAREFAS.oficina.gerar=function(){const d=pk(DEFEITOS),op=emb(DEFEITOS.filter(x=>x!==d)).slice(0,3).concat([d]);return{ped:`<span class="cli">🚗💨</span>"${d[0]}"`,ops:emb(op).map(x=>({t:x[1],ok:x===d}))}};
 let tarAnim=null;
-function abrirTarefa(){if(!trabalho||!TAREFAS[trabalho.job])return;const T0=TAREFAS[trabalho.job],lug=lugarDoJob(trabalho.job);
+function abrirTarefa(){if(!trabalho||!TAREFAS[trabalho.job]||trabalho.socorrista)return;const T0=TAREFAS[trabalho.job],lug=lugarDoJob(trabalho.job);
  $('tCena').style.background=CENA[T0.cena]||CENA.prefeitura;$('tDeco').textContent=T0.deco;$('tTit').textContent=T0.tit;$('tarefa').classList.remove('hidden');proxTarefa()}
 function fecharTarefa(){cancelAnimationFrame(tarAnim);tarAnim=null;$('tarefa').classList.add('hidden')}
 function tarFeedback(ok){if(!ok&&trabalho&&trabalho.job!=='pescador')multaErro();const f=$('tFb');f.textContent=ok?'✅':'❌';f.classList.remove('on');void f.offsetWidth;f.classList.add('on');setTimeout(()=>f.classList.remove('on'),550);Som.play(ok?'moeda':'erro')}
@@ -6467,7 +6467,7 @@ $('workVeic').onclick=()=>{if(!trabalho)return;
   const vp=trabalho.vp;
   if(trabalho.ape&&vp&&Math.hypot(eu.x-vp.x,eu.y-vp.y)>T(2.4)){irPara(vp.x,vp.y,()=>{if(trabalho&&trabalho.ape)$('workVeic').onclick()});toast(pol?'🚶 Indo até a viatura…':'🚶 Indo até a Duster…',1800);return}
   if(!pol&&!trabalho.duster){trabalho.duster=true;trabalho.ape=false}else trabalho.ape=!trabalho.ape;
-  if(!trabalho.ape){if(vp){eu.x=vp.x;eu.y=vp.y;eu._mov={ang:vp.ang};parados.delete('v'+eu.id);trabalho.vp=null;emitEv('vtrOff',{})}else{const t=nearestCarTile(eu.x,eu.y,8);if(t){eu.x=(t[0]+.5)*TILE;eu.y=(t[1]+.5)*TILE+9}eu._mov=null}Som.play('porta');toast(pol?'🚓 De volta à viatura!':'🚙 De volta à Duster!',2000)}
+  if(!trabalho.ape){if(vp){eu.x=vp.x;eu.y=vp.y;eu._mov={x:vp.x,y:vp.y,vx:0,vy:0,v:0,ac:0,t:now,fu:0,ang:vp.ang,w:0,st:0,rl:0,pt:0};parados.delete('v'+eu.id);trabalho.vp=null;emitEv('vtrOff',{})}else{const t=nearestCarTile(eu.x,eu.y,8);if(t){eu.x=(t[0]+.5)*TILE;eu.y=(t[1]+.5)*TILE+9}eu._mov=null}Som.play('porta');toast(pol?'🚓 De volta à viatura!':'🚙 De volta à Duster!',2000)}
   else{const c=pol?'viatura':'duster',ang=eu._mov?eu._mov.ang:0,g=pol?(eu.gM|0):0;trabalho.vp={x:eu.x,y:eu.y,c,ang};parados.set('v'+eu.id,{x:eu.x,y:eu.y,c,ang,giro:g,cor:null,nome:eu.nome});emitEv('vtr',{x:Math.round(eu.x),y:Math.round(eu.y),c,a:+ang.toFixed(2),g});
    const [px,py]=calcadaPerto(eu.x,eu.y);eu.x=px;eu.y=py;Som.play('porta');if(pol&&eu.sirM)viatSet(null,0);toast(pol?'🚶 A pé! A viatura fica aqui. Toque no botão para voltar a ela.':'🚶 A pé! A Duster fica aqui.',2800)}
   $('workVeic').textContent=trabalho.ape?(pol?'🚓 Voltar à viatura':'🚙 Voltar à Duster'):(pol?'🚶 Descer da viatura':'🚶 Descer da Duster');sendPos(true);return}
@@ -6476,7 +6476,8 @@ $('workVeic').onclick=()=>{if(!trabalho)return;
  if(VEIC_JOB[trabalho.job]==='ambulancia'){const vp=trabalho.vp;eu.path=[];
   if(!trabalho.veic&&vp&&Math.hypot(eu.x-vp.x,eu.y-vp.y)>T(2.4)){irPara(vp.x,vp.y,()=>{if(trabalho&&!trabalho.veic)$('workVeic').onclick()});toast('🚶 Indo até a ambulância…',1800);return}
   trabalho.veic=!trabalho.veic;
-  if(trabalho.veic){if(vp){eu.x=vp.x;eu.y=vp.y;eu._mov={ang:vp.ang};parados.delete('v'+eu.id);trabalho.vp=null;emitEv('vtrOff',{})}else{const t=nearestCarTile(eu.x,eu.y,8);if(t){eu.x=(t[0]+.5)*TILE;eu.y=(t[1]+.5)*TILE+9}eu._mov=null}
+  if(trabalho.veic&&!trabalho.socorrista){trabalho.socorrista=true;trabalho.entrega=null;trabalho.legs=null;cancelAnimationFrame(tarAnim);$('tarefa').classList.add('hidden');toast('🚑 Modo socorrista: agora você atende só os chamados do SAMU neste turno.',3500)}
+  if(trabalho.veic){if(vp){eu.x=vp.x;eu.y=vp.y;eu._mov={x:vp.x,y:vp.y,vx:0,vy:0,v:0,ac:0,t:now,fu:0,ang:vp.ang,w:0,st:0,rl:0,pt:0};parados.delete('v'+eu.id);trabalho.vp=null;emitEv('vtrOff',{})}else{const t=nearestCarTile(eu.x,eu.y,8);if(t){eu.x=(t[0]+.5)*TILE;eu.y=(t[1]+.5)*TILE+9}eu._mov=null}
    Som.play('porta');toast(vp?'🚑 De volta à ambulância!':'🚑 Ambulância do SAMU! Toque na rua para dirigir. Use 🚨 para ligar as luzes e a sirene.',vp?2000:3200);$('workGiro').classList.remove('hidden')}
   else{const ang=eu._mov?eu._mov.ang:0,g=eu.gM|0;trabalho.vp={x:eu.x,y:eu.y,c:'ambulancia',ang};parados.set('v'+eu.id,{x:eu.x,y:eu.y,c:'ambulancia',ang,giro:g,cor:null,nome:eu.nome});emitEv('vtr',{x:Math.round(eu.x),y:Math.round(eu.y),c:'ambulancia',a:+ang.toFixed(2),g});
    const [px,py]=calcadaPerto(eu.x,eu.y);eu.x=px;eu.y=py;Som.play('porta');if(eu.sirM)viatSet(null,0);toast('🚶 A pé! A ambulância fica aqui'+(g?' com as luzes ligadas':'')+'. Toque no botão para voltar a ela.',2800)}
@@ -6486,7 +6487,7 @@ $('workVeic').onclick=()=>{if(!trabalho)return;
  if(trabalho.veic){const t=nearestCarTile(eu.x,eu.y,8);if(t){eu.x=(t[0]+.5)*TILE;eu.y=(t[1]+.5)*TILE+9}eu._mov=null;Som.play('buzina');toast(amb?'🚑 Ambulância do SAMU! Toque na rua para dirigir. Use 🚨 para ligar as luzes e a sirene.':'🚚 Veículo do trabalho! Toque na rua para dirigir.',3200);if(amb)$('workGiro').classList.remove('hidden')}
  else{const [px,py]=calcadaPerto(eu.x,eu.y);eu.x=px;eu.y=py;Som.play('porta');if(amb){viatSet(0,0);$('viatPainel').classList.add('hidden');$('workGiro').classList.add('hidden')}}
  $('workVeic').textContent=trabalho.veic?(amb?'🚶 Descer da ambulância':'🚶 Descer do veículo'):(amb?'🚑 Usar a ambulância':'🚚 Usar veículo do trabalho');sendPos(true)};
-function proxRua(){if(!trabalho||!RUA[trabalho.job])return;fecharTarefa();trabalho.legs=RUA[trabalho.job]().map(l=>l.p?{x:l.p[0],y:l.p[1],r:l.r,f:l.f}:l);ruaLeg()}
+function proxRua(){if(!trabalho||!RUA[trabalho.job]||trabalho.socorrista)return;fecharTarefa();trabalho.legs=RUA[trabalho.job]().map(l=>l.p?{x:l.p[0],y:l.p[1],r:l.r,f:l.f}:l);ruaLeg()}
 function ruaLeg(){const l=trabalho.legs[0],ct=nearestCarTile(l.x,l.y,10);trabalho.entrega={x:l.x,y:l.y,rotulo:l.r,rua:true,cx:ct?(ct[0]+.5)*TILE:null,cy:ct?(ct[1]+.5)*TILE:null};follow=eu;sendPos(true);toast(l.r+' · siga a seta amarela.',2500)}
 function comecarEntrega(e){if(!trabalho)return;const [mx,my]=inTables[e.mesa];trabalho.entrega={x:T(mx),y:T(my),n:e.mesa+1,item:e.item};fecharTarefa();eu.beer=true;sendPos(true);
  toast(`🍽️ Leve ${e.item} até a <b>mesa ${e.mesa+1}</b>! Siga a seta amarela.`.replace(/<\/?b>/g,''),3500)}
@@ -6507,7 +6508,7 @@ function tarAcertou(reabrir){if(!trabalho)return;const tr=trabalho;tr.feitas++;i
   if(r.cansado&&trabalho===tr){fimTurno();if(!r.morreu)toast('😩 Você está cansado(a) e com fome. Coma alguma coisa antes de voltar!',4500)}})
   .catch(e=>{if(/calma/i.test(e.message))setTimeout(vai,800);else toast(e.message,3000)});
  vai();setTimeout(()=>{if(trabalho===tr){if(RUA[tr.job]&&!reabrir)proxRua();else if(reabrir)abrirTarefa();else proxTarefa()}},reabrir?900:Math.max(600,2600-(Date.now()-t0)))}
-function proxTarefa(){cancelAnimationFrame(tarAnim);const T0=TAREFAS[trabalho.job],fz=trabalho.forcar;trabalho.forcar=null;const g=fz?{tipo:'marcar',tit:'🔎 Vistoria: '+fz.I.ic+' '+fz.I.n+' · marque TODOS os problemas',ped:'<span class="cli">📋</span>Marque o que está <b>irregular</b> e toque em Concluir.',itens:fz.itens}:T0.gerar(),box=$('tBox'),TP=g.tipo||T0.tipo;let trava=false;$('tTit').textContent=g.tit||T0.tit;
+function proxTarefa(){cancelAnimationFrame(tarAnim);if(trabalho&&trabalho.socorrista){$('tarefa').classList.add('hidden');return}const T0=TAREFAS[trabalho.job],fz=trabalho.forcar;trabalho.forcar=null;const g=fz?{tipo:'marcar',tit:'🔎 Vistoria: '+fz.I.ic+' '+fz.I.n+' · marque TODOS os problemas',ped:'<span class="cli">📋</span>Marque o que está <b>irregular</b> e toque em Concluir.',itens:fz.itens}:T0.gerar(),box=$('tBox'),TP=g.tipo||T0.tipo;let trava=false;$('tTit').textContent=g.tit||T0.tit;
  if(g.campo){box.innerHTML=`<div class="ped">${g.ped}</div><div class="ops"></div>`;const b=document.createElement('button');b.className='op';b.innerHTML='🚶 Ir a pé fazer a vistoria';b.onclick=()=>comecarInspecao(false);box.querySelector('.ops').appendChild(b);const b2=document.createElement('button');b2.className='op';b2.innerHTML='🚙 Usar veículo da prefeitura (Duster)';b2.onclick=()=>comecarInspecao(true);box.querySelector('.ops').appendChild(b2);return}
  if(TP==='marcar'){box.innerHTML=`<div class="ped">${g.ped}</div><div class="ops"></div>`;const ops=box.querySelector('.ops'),sel=new Set();
   g.itens.forEach((it,i)=>{const b=document.createElement('button');b.className='op';b.innerHTML=it.t;b.onclick=()=>{if(sel.has(i)){sel.delete(i);b.classList.remove('ok')}else{sel.add(i);b.classList.add('ok')}};ops.appendChild(b)});
@@ -7969,7 +7970,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
 $('cardSocial').onclick=()=>{if(selected&&selected.isPlayer)verPerfil(selected)};
 
 /* ----- aviso de versão nova do site ----- */
-const VERSAO_JOGO='v20261202q';
+const VERSAO_JOGO='v20261202r';
 setInterval(()=>{if(location.protocol!=='https:')return;fetch('/?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t.includes("VERSAO_JOGO='v")&&!t.includes(VERSAO_JOGO))confirmar('🆕 Atualização!','Saiu uma versão nova da cidade. Recarregue para jogar com as novidades.',()=>location.reload())}).catch(()=>{})},180000);
 
 /* ----- menu lateral, empregos e boas-vindas ----- */
