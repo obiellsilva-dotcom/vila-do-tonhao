@@ -5109,7 +5109,8 @@ function drawCena(){
  if(cam.z>.42)for(let ry=Math.floor(vy0/TILE)-1;ry<=Math.ceil(vy1/TILE)+1;ry++){const row=MATA.get(ry);if(!row)continue;for(let ii=0;ii<row.length;ii++){const o=row[ii];if(cam.z<1&&(ii+ry)%2)continue;if(o.x<vx0||o.x>vx1||!vis(o.x,o.y))continue;list.push({x:o.x,y:o.y,f:()=>drawTreeLite(ctx,o)})}}
  if(vis(T(NATAL.x),T(NATAL.y)))list.push({x:T(NATAL.x),y:T(NATAL.y),f:()=>drawNatal(ctx)});if(vis(T(NATAL.x+2.4),T(NATAL.y+.7)))list.push({x:T(NATAL.x+2.4),y:T(NATAL.y+.7),f:()=>drawNoel(ctx)});if(vis(T(27),T(35.4)))list.push({x:T(27),y:T(35.4),f:()=>drawTreno(ctx)});if(vis(T(24),T(40)))pombosItens(list);
  if(trabalho&&trabalho.entrega){const e=trabalho.entrega;list.push({x:e.x,y:e.y,k:1e9,f:()=>drawEntrega(ctx)});if(eu)list.push({x:eu.x,y:eu.y,k:1e9+1,f:()=>drawSetaPe(ctx,e)})}
- if(SOC&&SOC.fase!=='levando'&&eu&&!eu.rm){const S=SOC,cs=Math.cos(S.a),sn=Math.sin(S.a);list.push({x:S.cx-cs*34,y:S.cy-sn*34,f:()=>drawSocCena(ctx,S,true,'c1')});list.push({x:S.cx+cs*34,y:S.cy+sn*34,f:()=>drawSocCena(ctx,S,true,'c2')});list.push({x:S.cx,y:S.cy+2,f:()=>drawSocCena(ctx,S,true,'c')});list.push({x:S.vx,y:S.vy,f:()=>drawSocCena(ctx,S,true,'v')});list.push({x:S.vx+cs*40,y:S.vy+sn*40,f:()=>drawSocCena(ctx,S,true,'v2')})}
+ if(SOC&&SOC.fase!=='levando'&&eu&&!eu.rm)socLista(list,SOC,true);
+ if(eu&&!eu.rm&&SOCS.size){const vis2=[...SOCS.entries()].filter(([id,S])=>{if(Date.now()-S.t0>8*60000||!others.has(id)){SOCS.delete(id);return false}return Math.hypot(S.cx-eu.x,S.cy-eu.y)<T(25)}).sort((A,B)=>Math.hypot(A[1].cx-eu.x,A[1].cy-eu.y)-Math.hypot(B[1].cx-eu.x,B[1].cy-eu.y)).slice(0,2);for(const [,S] of vis2)socLista(list,S,false)}
  {const al=socAlvo();if(al&&eu&&!eu.rm){if(SOC.fase==='levando')list.push({x:al.x,y:al.y,k:1e9,f:()=>drawEntrega(ctx,al)});list.push({x:eu.x,y:eu.y,k:1e9+2,f:()=>drawSetaPe(ctx,al)})}}
  if(MAPA_MARCA&&eu&&!eu.rm){const a=MAPA_MARCA;list.push({x:a.x,y:a.y,k:1e9,f:()=>drawEntrega(ctx,a)});list.push({x:eu.x,y:eu.y,k:1e9+1,f:()=>drawSetaPe(ctx,a)})}
  {const a=msAlvo();if(a&&a.seta){list.push({x:a.x,y:a.y,k:1e9,f:()=>drawEntrega(ctx,a)});list.push({x:eu.x,y:eu.y,k:1e9+1,f:()=>drawSetaPe(ctx,a)})}}
@@ -5465,7 +5466,7 @@ const api=ONLINE?(()=>{
   terminar:()=>rpc('terminar_trabalho'),
   tarefa:()=>rpc('tarefa_feita'),
   rondaPolicia:()=>rpc('ronda_policia'),
-  socorroSamu:()=>rpc('socorro_samu'),
+  socorroSamu:(t,pf)=>rpc('socorro_samu',{p_tipo:t,p_perfeito:!!pf}),
   erroTarefa:()=>rpc('erro_tarefa'),sinucaDupla:v=>rpc('sinuca_dupla',{p_venceu:!!v}),
   usarRastro:r=>rpc('usar_rastro',{p_rastro:r}),
   meuPasse:()=>rpc('meu_passe'),resgatarPasse:(n,t)=>rpc('resgatar_passe',{p_nivel:n,p_trilha:t}),presenteVip:()=>rpc('presente_vip'),vipInfo:()=>rpc('vip_info'),
@@ -5581,8 +5582,8 @@ const api=ONLINE?(()=>{
   async sinucaDupla(v){const m=lme();if(m.sinuca_em&&Date.now()-m.sinuca_em<90e3)fail('XP da sinuca só a cada 90 s.');const g=v?30:10,antes=m.nivel;m.xp+=g;const novo=LV.de(m.xp);let premio=0;for(let q=antes+1;q<=novo;q++)premio+=50*q;m.nivel=novo;m.dinheiro+=premio;m.sinuca_em=Date.now();lsave();return{xp_ganho:g,subiu:novo-antes,premio,eu:lest()}},
   async rondaPolicia(){const m=lme();if(m.trabalho!=='policia')fail('Você não está de patrulha.');const antes=m.nivel;m.xp+=20;const novo=LV.de(m.xp);let premio=0;for(let g=antes+1;g<=novo;g++)premio+=50*g;m.nivel=novo;m.dinheiro+=75+premio;
    passeLocal(m,15);const morreu=lfome(m,1),cansado=morreu||m.fome<10;if(cansado)m.trabalho=null;lsave();return{pago:75,xp_ganho:20,subiu:novo-antes,premio,morreu,cansado,eu:lest()}},
-  async socorroSamu(){const m=lme();if(m.trabalho!=='enfermeiro'&&m.trabalho!=='medico')fail('Você não está de plantão no SAMU.');const antes=m.nivel;m.xp+=40;const novo=LV.de(m.xp);let premio=0;for(let g=antes+1;g<=novo;g++)premio+=50*g;m.nivel=novo;m.dinheiro+=200+premio;
-   passeLocal(m,25);const morreu=lfome(m,2),cansado=morreu||m.fome<10;if(cansado)m.trabalho=null;lsave();return{pago:200,xp_ganho:40,subiu:novo-antes,premio,morreu,cansado,eu:lest()}},
+  async socorroSamu(tp,pf){const m=lme();if(m.trabalho!=='enfermeiro'&&m.trabalho!=='medico')fail('Você não está de plantão no SAMU.');const J=JOBS[m.trabalho],mult=tp==='grave'?16:tp==='medio'?12:8,pago=Math.round(J.salario/6*(1+.06*Math.max(0,m.nivel-J.nivel_min)))*mult,bonus=tp==='grave'&&pf?Math.floor(pago/2):0,xg=(tp==='grave'?80:tp==='medio'?60:40)+(bonus?40:0);
+   const antes=m.nivel;m.xp+=xg;const novo=LV.de(m.xp);let premio=0;for(let g=antes+1;g<=novo;g++)premio+=50*g;m.nivel=novo;m.dinheiro+=pago+bonus+premio;passeLocal(m,10+mult);const morreu=lfome(m,2),cansado=morreu||m.fome<10;if(cansado)m.trabalho=null;lsave();return{tipo:tp,pago,bonus,xp_ganho:xg,subiu:novo-antes,premio,morreu,cansado,eu:lest()}},
   async cidade(){return null},
   async hortas(){const H=L.hortas||{};return{agora:new Date().toISOString(),h:Object.entries(H).flatMap(([c,o])=>Object.entries(o).map(([sl,r])=>({casa:+c,slot:+sl,planta:r.planta,em:r.em})))}},
   async plantar(c,sl,pl){const m=lme(),p=HORTA_PL[pl];if(!L.casas||!L.casas[c])fail('Só o dono da casa mexe na horta.');if(!p)fail('Semente inválida.');L.hortas=L.hortas||{};const o=L.hortas[c]=L.hortas[c]||{};if(o[sl])fail('Esse canteiro já está plantado.');if(m.dinheiro<p.semente)fail('Dinheiro insuficiente para a semente.');m.dinheiro-=p.semente;o[sl]={planta:pl,em:new Date().toISOString()};lsave();return{ok:true,eu:lest()}},
@@ -6554,66 +6555,129 @@ function viatPinta(){const p=$('viatPainel');p.querySelectorAll('[data-g]').forE
 function viatSet(g,sm){if(g!=null)eu.gM=g;if(sm!=null)eu.sirM=sm;eu.giro=(eu.gM|0)>0;viatPinta();sendPos(true)}
 $('workGiro').onclick=()=>{$('viatPainel').classList.toggle('hidden');viatPinta()};
 $('viatPainel').onclick=e=>{const t=e.target;if(t.dataset.g!=null)viatSet(+t.dataset.g,null);else if(t.dataset.s!=null)viatSet(null,+t.dataset.s)};
-// ===== CHAMADOS DO SAMU: acidente na rua, vítima no chão, mini jogo de socorro e levar ao hospital =====
-// Tudo roda no celular e só quem está de plantão vê a cena (os outros não gastam nada); o banco só paga no fim (socorro_samu, 1 pedido).
-let SOC=null,SOC_PROX=0;const SOC_JOB=j=>j==='enfermeiro'||j==='medico';
-const SOC_NOMES=['Seu Zé','Dona Cida','Jorginho','Tia Lurdes','Seu Valdir','Marquinhos','Dona Neusa','Paulão'],SOC_CARROS=['sedan','fusca','opala','kombi','caminhonete','esportivo'],SOC_CORES=['#c0392b','#2e6f95','#e67e22','#7f8c8d','#27ae60','#f1c40f','#8e44ad'];
-function socNovo(){if(!eu)return;let best=null;for(let k=0;k<160;k++){const tx=8+Math.floor(Math.random()*(W-16)),ty=8+Math.floor(Math.random()*(H-16));if(!carOk(tx,ty)||tileAt(tx,ty)!==G.ROAD)continue;const R=(x,y)=>tileAt(x,y)===G.ROAD,hz=R(tx-1,ty)&&R(tx+1,ty)&&R(tx-2,ty)&&R(tx+2,ty),vt=R(tx,ty-1)&&R(tx,ty+1)&&R(tx,ty-2)&&R(tx,ty+2);if(hz===vt)continue;const x=(tx+.5)*TILE,y=(ty+.5)*TILE,d=Math.hypot(x-eu.x,y-eu.y)/TILE;if(d<12||d>38)continue;// calçada do lado da frente (virada para a câmera), andando reto a partir da rua
-  const sx=hz?0:1,sy=hz?1:0;let cal=null;for(let k=1;k<=4;k++){const t=tileAt(tx+sx*k,ty+sy*k);if(t===G.WALK){cal=[(tx+sx*k+.5)*TILE,(ty+sy*k+.5)*TILE];break}if(t!==G.ROAD)break}if(!cal)continue;best=[x,y,hz?0:Math.PI/2,cal];break}
- if(!best){SOC_PROX=Date.now()+8000;return}const [cx,cy,ar,cal]=best;let [vx,vy]=cal;{const dx=vx-cx,dy=vy-cy,dd=Math.hypot(dx,dy)||1;if(dd<44){vx=cx+dx/dd*44;vy=cy+dy/dd*44}}const r=Math.random;
- SOC={fase:'indo',cx,cy,vx,vy,a:ar,n2:SOC_NOMES[r()*8|0],k1:SOC_CARROS[r()*6|0],k2:SOC_CARROS[r()*6|0],c1:SOC_CORES[r()*7|0],c2:SOC_CORES[r()*7|0],nome:SOC_NOMES[r()*8|0],t0:Date.now()};SOC.v=visFromName(SOC.nome+SOC.t0);
- Som.play('sirene');toast('🚑 Chamado do SAMU! Acidente com vítima no chão. Siga a seta amarela e ligue a sirene!',5000)}
-function socFim(){SOC=null;socJogo(null)}
+// ===== CHAMADOS DO SAMU: acidentes sorteados (leve, médio, grave), mini jogos na própria vítima e levar ao hospital =====
+// Tudo roda no celular; o banco só paga no fim (socorro_samu, 1 pedido). Só os GRAVES aparecem para os outros jogadores
+// (2 avisos pela Cloudflare) e cada um vê no máximo 2 acidentes de outros médicos, os mais perto, para não poluir a cidade.
+let SOC=null,SOC_PROX=0,SOC_GRAVE_EM=0;const SOCS=new Map();const SOC_JOB=j=>j==='enfermeiro'||j==='medico';
+const SOC_NOMES=['Seu Zé','Dona Cida','Jorginho','Tia Lurdes','Seu Valdir','Marquinhos','Dona Neusa','Paulão','Rafinha','Dona Zezé','Toninho','Bia'],SOC_CARROS=['sedan','fusca','opala','kombi','caminhonete','esportivo'],SOC_CORES=['#c0392b','#2e6f95','#e67e22','#7f8c8d','#27ae60','#f1c40f','#8e44ad','#ecf0f1','#2c3e50'];
+// cenas: [tipo, id, texto do chamado]
+const SOC_CENAS=[['leve','moto','Motoqueiro caiu da moto'],['leve','bike','Ciclista caiu na rua'],['leve','queda','Pedestre tropeçou e caiu'],['medio','batida','Batida entre dois carros'],['medio','poste','Carro bateu no poste'],['grave','atropelo','Atropelamento! Vítima não responde'],['grave','forte','Batida forte! Vítima não respira']];
+const SOC_ROT={leve:'🟢 Leve',medio:'🟡 Médio',grave:'🔴 Grave'};
+function socSorteia(){const r=Math.random(),pode=Date.now()-SOC_GRAVE_EM>8*60000;let t=r<.10&&pode?'grave':r<.45?'medio':'leve';const op=SOC_CENAS.filter(c=>c[0]===t);return op[Math.random()*op.length|0]}
+function socNovo(){if(!eu)return;let best=null;for(let k=0;k<200;k++){const tx=8+Math.floor(Math.random()*(W-16)),ty=8+Math.floor(Math.random()*(H-16));if(!carOk(tx,ty)||tileAt(tx,ty)!==G.ROAD)continue;
+  const R=(x,y)=>tileAt(x,y)===G.ROAD,hz=R(tx-1,ty)&&R(tx+1,ty)&&R(tx-2,ty)&&R(tx+2,ty),vt=R(tx,ty-1)&&R(tx,ty+1)&&R(tx,ty-2)&&R(tx,ty+2);if(hz===vt)continue;
+  const x=(tx+.5)*TILE,y=(ty+.5)*TILE,d=Math.hypot(x-eu.x,y-eu.y)/TILE;if(d<12||d>38)continue;
+  // calçada do lado da frente (virada para a câmera), andando reto a partir da rua
+  const sx=hz?0:1,sy=hz?1:0;let cal=null;for(let k2=1;k2<=4;k2++){const t=tileAt(tx+sx*k2,ty+sy*k2);if(t===G.WALK){cal=[(tx+sx*k2+.5)*TILE,(ty+sy*k2+.5)*TILE];break}if(t!==G.ROAD)break}if(!cal)continue;
+  best=[x,y,hz?0:Math.PI/2,cal];break}
+ if(!best){SOC_PROX=Date.now()+8000;return}const [cx,cy,ar,cal]=best,r=Math.random,cena=socSorteia();let [vx,vy]=cal;
+ // atropelamento: a vítima fica na rua, na frente do carro
+ if(cena[1]==='atropelo'){vx=cx+(cal[0]-cx)*.45;vy=cy+(cal[1]-cy)*.45}
+ SOC={fase:'indo',tipo:cena[0],cena:cena[1],txt:cena[2],cx,cy,vx,vy,a:ar,k1:SOC_CARROS[r()*6|0],k2:SOC_CARROS[r()*6|0],c1:SOC_CORES[r()*9|0],c2:SOC_CORES[r()*9|0],nome:SOC_NOMES[r()*12|0],n2:SOC_NOMES[r()*12|0],dois:cena[1]==='batida'||cena[1]==='forte',t0:Date.now()};SOC.v=visFromName(SOC.nome+SOC.t0);
+ if(SOC.tipo==='grave')emitEv('soc',{s:1,cn:SOC.cena,cx:Math.round(cx),cy:Math.round(cy),vx:Math.round(vx),vy:Math.round(vy),a:+ar.toFixed(2),k1:SOC.k1,k2:SOC.k2,c1:SOC.c1,c2:SOC.c2,n:SOC.nome});
+ Som.play('sirene');toast('🚑 Chamado do SAMU ('+SOC_ROT[SOC.tipo]+'): '+SOC.txt+'. Siga a seta amarela e ligue a sirene!',5000)}
+function socFim(){if(SOC&&SOC.tipo==='grave'&&SOC.fase!=='levando')emitEv('soc',{s:0});SOC=null;socMini(null)}
 function socAlvo(){if(!SOC)return null;if(SOC.fase==='levando'){const f=hosp.front;return{x:(f[0]+.5)*TILE,y:(f[1]+.5)*TILE,rotulo:'🏥 Hospital'}}return SOC.fase==='indo'||SOC.fase==='cena'?{x:SOC.vx,y:SOC.vy,rotulo:'🆘 Vítima'}:null}
 setInterval(()=>{if(!eu||!trabalho||!SOC_JOB(trabalho.job)){if(SOC)socFim();return}
  const naAmb=!!trabalho.veic,comAmb=naAmb||!!trabalho.vp;
  if(!SOC){if(comAmb&&Date.now()>SOC_PROX)socNovo();return}
  if(Date.now()-SOC.t0>7*60000){toast('⏱️ O chamado expirou. Outro SAMU atendeu.',3500);socFim();SOC_PROX=Date.now()+20000;return}
  const d=Math.hypot(eu.x-SOC.vx,eu.y-SOC.vy)/TILE;
- if(SOC.fase==='indo'&&d<7){SOC.fase='cena';if(naAmb){eu.path=[];eu.tx=eu.x;eu.ty=eu.y}toast(naAmb?'🩺 Chegou! Desça da ambulância e toque em Prestar socorro.':'🩺 Toque em Prestar socorro.',3500);socBotao()}
+ if(SOC.fase==='indo'&&d<7){SOC.fase='cena';if(naAmb){eu.path=[];eu.tx=eu.x;eu.ty=eu.y}toast(naAmb?'🩺 Chegou! Toque em Prestar socorro.':'🩺 Toque em Prestar socorro.',3500);socBotao()}
  if(SOC.fase==='levando'&&naAmb){const f=hosp.front,dh=Math.hypot(eu.x-(f[0]+.5)*TILE,eu.y-(f[1]+.5)*TILE)/TILE;if(dh<6&&!SOC.pagando)socPagar()}
  if(SOC.fase==='cena'&&d>10){SOC.fase='indo';socBotao()}},400);
 function socBotao(){let b=document.getElementById('socBtn');if(!SOC||SOC.fase!=='cena'){if(b)b.remove();return}
  if(!b){b=document.createElement('button');b.id='socBtn';b.className='btn';b.textContent='🩺 Prestar socorro';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:40;font-size:17px;padding:12px 22px;box-shadow:0 0 0 3px #fff,0 6px 20px rgba(0,0,0,.4)';
-  b.onclick=()=>{if(!SOC)return;if(trabalho&&trabalho.veic)$('workVeic').onclick();b.remove();irPara(SOC.vx+18,SOC.vy+6,()=>socJogo(1));if(Math.hypot(eu.x-SOC.vx,eu.y-SOC.vy)<T(1.2))socJogo(1)};document.body.appendChild(b)}}
-// mini jogo: 1) avaliar  2) massagem cardíaca no ritmo  3) imobilizar e maca
-function socJogo(et){let el=document.getElementById('socJogo');if(!et||!SOC){if(el)el.remove();return}if(SOC.fase==='jogo'&&et===1&&el)return;SOC.fase='jogo';
- if(!el){el=document.createElement('div');el.id='socJogo';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:45;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(30,18,12,.0),rgba(30,18,12,.96) 18%);font-family:Fredoka,system-ui,sans-serif;color:#fff;text-align:center';document.body.appendChild(el)}
- const passo=n=>'<div style="font-size:12px;opacity:.8;margin-bottom:4px">🚑 Socorro · etapa '+n+' de 3</div>';
- const card=h=>{el.innerHTML='<div style="max-width:420px;margin:0 auto;background:#2a1a12;border:2px solid #d4af37;border-radius:16px;padding:12px">'+h+'</div>'};
- if(et===1){let n=0;card(passo(1)+'<div style="font-size:16px;font-weight:700;color:#ffd23f">Avaliar a vítima</div><div id="sjT" style="font-size:14px;margin:8px 0">'+esc(SOC.nome)+' está caído(a) no chão. Chame para ver se responde.</div><button class="btn" id="sjB">🗣️ "Está me ouvindo?"</button>');
-  $('sjB').onclick=()=>{n++;Som.play('clique');if(n<2){$('sjT').textContent='…nada. Chame mais alto!';return}if(n===2){$('sjT').innerHTML='Não responde! Veja se está respirando.';$('sjB').textContent='👂 Ver a respiração';return}$('sjT').innerHTML='<b style="color:#ff7b7b">Não está respirando!</b> Comece a massagem cardíaca.';$('sjB').textContent='💪 Começar a massagem';$('sjB').onclick=()=>socJogo(2)}}
- if(et===2){let ok=0,erro=0,t0=performance.now(),vivo=true;const META=10;
-  card(passo(2)+'<div style="font-size:16px;font-weight:700;color:#ffd23f">Massagem cardíaca</div><div style="font-size:13px;margin:4px 0 8px">Toque em <b>Comprimir</b> quando o coração estiver na faixa verde.</div>'
-   +'<div style="position:relative;height:30px;border-radius:15px;background:#3b261b;overflow:hidden;margin:0 6px"><div style="position:absolute;left:30%;width:34%;top:0;bottom:0;background:rgba(80,220,120,.55)"></div><div id="sjM" style="position:absolute;top:3px;font-size:22px;line-height:24px">❤️</div></div>'
-   +'<div id="sjC" style="margin:8px 0;font-size:14px">0 de '+META+'</div><button class="btn" id="sjB" style="font-size:18px;padding:12px 30px">💪 Comprimir</button>');
-  const pos=()=>{const t=(performance.now()-t0)/1000,f=(Math.sin(t*Math.PI*1.15)+1)/2;return f};
-  const anda=()=>{if(!vivo||!document.getElementById('sjM'))return;$('sjM').style.left='calc('+(pos()*88)+'% - 2px)';requestAnimationFrame(anda)};anda();
-  $('sjB').onclick=()=>{const f=pos(),bom=f>.3&&f<.7;if(bom){ok++;Som.play('moeda')}else{erro++;Som.play('clique');el.firstChild.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:180})}
-   $('sjC').innerHTML=ok+' de '+META+(erro?' <span style="opacity:.7">· fora do ritmo: '+erro+'</span>':'');if(ok>=META){vivo=false;Som.play('nivel');setTimeout(()=>socJogo(3),300)}}}
- if(et===3){let h=0,seg=null;card(passo(3)+'<div style="font-size:16px;font-weight:700;color:#7dff9a">Voltou a respirar! 💚</div><div id="sjT" style="font-size:14px;margin:8px 0">Segure o botão para imobilizar o pescoço com o colar cervical.</div><div style="height:10px;border-radius:6px;background:#3b261b;overflow:hidden;margin:0 10px 10px"><div id="sjP" style="height:100%;width:0;background:#ffd23f"></div></div><button class="btn" id="sjB">🦺 Segure para imobilizar</button>');
-  const b=$('sjB'),solta=()=>{clearInterval(seg);seg=null};b.onpointerdown=()=>{if(seg)return;seg=setInterval(()=>{h+=4;$('sjP').style.width=Math.min(100,h)+'%';if(h>=100){solta();$('sjT').textContent='Pronto! Agora coloque na maca e leve para a ambulância.';b.textContent='🛏️ Colocar na maca';const tFim=performance.now();let ultToque=0;b.onpointerdown=()=>{ultToque=performance.now()};b.onpointerup=b.onpointerleave=null;setTimeout(()=>b.onclick=()=>{if(ultToque<tFim)return;socJogo(null);SOC.fase='levando';Som.play('porta');toast('🚑 Vítima na ambulância! Leve ao Hospital com a sirene ligada.',4500);if(trabalho&&!trabalho.veic)$('workVeic').onclick()},450)}},60)};b.onpointerup=b.onpointerleave=solta}}
-async function socPagar(){if(!SOC)return;SOC.pagando=true;try{const r=tratar(await api.socorroSamu());floatText(eu.x,eu.y-40,'+'+money(r.pago||200)+' · +'+(r.xp_ganho||40)+' XP','#7dff9a');Som.play('nivel');toast('🏥 Vítima entregue no hospital! Você salvou uma vida. 💚 +'+money(r.pago||200)+' e +'+(r.xp_ganho||40)+' XP',5000);socFim();SOC_PROX=Date.now()+25000}
+  b.onclick=()=>{if(!SOC)return;if(trabalho&&trabalho.veic)$('workVeic').onclick();b.remove();SOC.fase='jogo';irPara(SOC.vx+18,SOC.vy+6,()=>{});socMini(SOC.tipo)};document.body.appendChild(b)}}
+
+// ---------- mini jogo: a vítima grande na tela; arrastar colar e maca, esfregar e enfaixar o machucado, massagem no peito ----------
+let SM=null;
+function socMini(tipo){let el=document.getElementById('socJogo');if(!tipo||!SOC){if(el)el.remove();if(SM)SM.vivo=false;SM=null;return}
+ if(el)el.remove();el=document.createElement('div');el.id='socJogo';
+ el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:45;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(20,12,8,0),rgba(20,12,8,.97) 10%);font-family:Fredoka,system-ui,sans-serif;color:#fff;text-align:center';
+ el.innerHTML='<div style="max-width:440px;margin:0 auto;background:#2a1a12;border:2px solid #d4af37;border-radius:16px;padding:8px 8px 10px"><div id="smTop" style="font-size:12px;opacity:.85"></div><div id="smTit" style="font-size:16px;font-weight:700;color:#ffd23f;margin:2px 0"></div><div id="smTxt" style="font-size:13px;min-height:34px;margin-bottom:4px"></div><canvas id="smCv" style="width:100%;border-radius:12px;touch-action:none;display:block"></canvas><div id="smBar" style="height:8px;border-radius:5px;background:#3b261b;overflow:hidden;margin-top:6px"><div id="smP" style="height:100%;width:0;background:#7dff9a;transition:width .15s"></div></div></div>';
+ document.body.appendChild(el);const cv=$('smCv'),Wc=420,Hc=260;cv.width=Wc*2;cv.height=Hc*2;const g=cv.getContext('2d');g.scale(2,2);
+ const ETAPAS={leve:['avaliar','limpar','enfaixar'],medio:['avaliar','colar','maca'],grave:['chamar','massagem','colar','maca']}[tipo];
+ SM={vivo:true,tipo,et:0,ETAPAS,prog:0,erros:0,toques:0,arr:null,colar:false,maca:false,limpo:0,faixa:0,acordou:false,peito:0,bat0:performance.now(),fala:null,falaT:0,ultX:null,perfeito:true};
+ // geometria da vítima deitada (cabeça à esquerda): s = escala do personagem
+ const s=5.2,ox=330,oy=148,P={cab:[ox-39*s,oy],pesc:[ox-31*s,oy],peito:[ox-21.5*s,oy-1],perna:[ox-9*s,oy+3]};
+ const ferr={colar:{x:60,y:228,ic:'colar'},maca:{x:210,y:236,ic:'maca'},soro:{x:60,y:228,ic:'🧴'},faixa:{x:150,y:228,ic:'🩹'}};
+ const fala=(t,ms)=>{SM.fala=t;SM.falaT=performance.now()+(ms||1600)};
+ const titulos={avaliar:['Avaliar a vítima','Toque no ombro da vítima para ver se ela responde.'],chamar:['Avaliar a vítima','Toque nos ombros e chame: "Está me ouvindo?"'],limpar:['Limpar o machucado','Arraste o 🧴 soro até o machucado e esfregue até limpar.'],enfaixar:['Enfaixar','Arraste a 🩹 atadura até a perna e passe o dedo de um lado para o outro para enrolar.'],colar:['Colar cervical','Arraste o colar até o pescoço da vítima.'],maca:['Colocar na maca','Arraste a maca até debaixo da vítima.'],massagem:['Massagem cardíaca','Toque no CENTRO DO PEITO quando o anel encostar no círculo. Ritmo de 110 por minuto!']};
+ const mostra=()=>{const e=ETAPAS[SM.et],t=titulos[e];$('smTop').textContent='🚑 '+SOC_ROT[tipo]+' · etapa '+(SM.et+1)+' de '+ETAPAS.length;$('smTit').textContent=t[0];$('smTxt').textContent=t[1];SM.prog=0;$('smP').style.width='0'};
+ const proxima=()=>{if(!SM||!SOC)return;SM.et++;Som.play('moeda');if(SM.et>=ETAPAS.length){const tp=SM.tipo,er=SM.erros;SM.vivo=false;socMini(null);SOC.fase='levando';SOC.perfeito=tp==='grave'&&er<=3;if(SOC.tipo==='grave')emitEv('soc',{s:0});Som.play('porta');
+   toast(SOC.perfeito?'⭐ Atendimento perfeito! Leve a vítima ao Hospital para ganhar o bônus.':'🚑 Vítima na ambulância! Leve ao Hospital com a sirene ligada.',4500);if(trabalho&&!trabalho.veic)$('workVeic').onclick();return}mostra()};
+ const avanca=v=>{if(!SM||SM.passando)return;SM.prog=Math.min(100,v);$('smP').style.width=SM.prog+'%';if(SM.prog>=100){SM.passando=true;SM.arr=null;setTimeout(()=>{if(SM)SM.passando=false;proxima()},350)}};
+ mostra();
+ const pos=ev=>{const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)*Wc/r.width,(ev.clientY-r.top)*Hc/r.height]};
+ const perto=(p,q,r)=>Math.hypot(p[0]-q[0],p[1]-q[1])<r;
+ cv.onpointerdown=ev=>{if(!SM||!SM.vivo)return;cv.setPointerCapture&&cv.setPointerCapture(ev.pointerId);const p=pos(ev),e=ETAPAS[SM.et];
+  if(e==='avaliar'||e==='chamar'){if(perto(p,[P.peito[0]-10,P.peito[1]],60)){SM.toques++;Som.play('clique');const n=e==='chamar'?3:2;fala(SM.toques<n?'"Está me ouvindo?"':(e==='chamar'?'…não respira!':'"Ai… tá doendo…"'),1400);avanca(SM.toques/n*100)}return}
+  if(e==='massagem'){if(perto(p,P.peito,46)){const per=545,f=((performance.now()-SM.bat0)%per)/per,dist=Math.min(f,1-f)*per;SM.peito=1;if(dist<150){SM.toques++;Som.play('clique');avanca(SM.toques/20*100);if(SM.toques%5===0)fala(['💓','💓 tum-tum','💓 voltando…','💨 respirou!'][Math.min(3,SM.toques/5-1)],900)}else{SM.erros++;fala(dist<230?'quase! no ritmo':'fora do ritmo',700)}}else fala('No centro do peito!',800);return}
+  for(const k of (e==='limpar'?['soro']:e==='enfaixar'?['faixa']:e==='colar'?['colar']:e==='maca'?['maca']:[])){const f=ferr[k];if(perto(p,[f.x,f.y],34)){SM.arr={k,x:p[0],y:p[1]};return}}};
+ cv.onpointermove=ev=>{if(!SM||!SM.arr)return;const p=pos(ev),e=ETAPAS[SM.et];SM.arr.x=p[0];SM.arr.y=p[1];
+  if(e==='limpar'&&SM.arr.k==='soro'&&perto(p,P.perna,30)){if(SM.ultX!=null&&Math.abs(p[0]-SM.ultX)>3){SM.limpo+=Math.abs(p[0]-SM.ultX);avanca(SM.limpo/260*100)}SM.ultX=p[0]}
+  if(e==='enfaixar'&&SM.arr.k==='faixa'&&Math.abs(p[0]-P.perna[0])<55&&Math.abs(p[1]-P.perna[1])<45){if(SM.ultY!=null&&Math.sign(p[1]-P.perna[1])!==Math.sign(SM.ultY-P.perna[1])){SM.faixa++;Som.play('clique');avanca(SM.faixa/6*100)}SM.ultY=p[1]}};
+ cv.onpointerup=ev=>{if(!SM||!SM.arr)return;const p=pos(ev),e=ETAPAS[SM.et],k=SM.arr.k;SM.arr=null;SM.ultX=null;SM.ultY=null;
+  if(e==='colar'&&k==='colar'){if(perto(p,P.pesc,40)){SM.colar=true;avanca(100);fala('Pescoço imobilizado ✅',1100)}else fala('Arraste até o pescoço',900)}
+  if(e==='maca'&&k==='maca'){if(Math.abs(p[1]-oy)<40&&p[0]>80&&p[0]<330){SM.maca=true;avanca(100);fala('Na maca ✅',1100)}else fala('Arraste para debaixo da vítima',900)}};
+ // desenho do mini jogo
+ const vit=SOC.v||visFromName(SOC.nome||'x');
+ const desenha=()=>{if(!SM||!SM.vivo||!document.getElementById('smCv'))return;const e=ETAPAS[SM.et],t=performance.now();
+  g.clearRect(0,0,Wc,Hc);const bg=g.createLinearGradient(0,0,0,Hc);bg.addColorStop(0,'#5d6168');bg.addColorStop(1,'#43464c');g.fillStyle=bg;g.fillRect(0,0,Wc,Hc);
+  g.strokeStyle='rgba(255,210,63,.5)';g.lineWidth=4;g.setLineDash([22,18]);g.beginPath();g.moveTo(0,40);g.lineTo(Wc,40);g.stroke();g.setLineDash([]);
+  // maca debaixo da vítima
+  if(SM.maca){g.fillStyle='#e8732a';g.fillRect(70,oy-38,290,76);g.fillStyle='#fff';g.fillRect(70,oy-38,290,6);g.fillRect(70,oy+32,290,6);g.fillStyle='#2b2b2b';for(const x of [92,338])g.fillRect(x-4,oy+38,8,10)}
+  g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(ox-115,oy+34,140,18,0,0,7);g.fill();
+  // vítima deitada (respira quando acorda; o peito afunda na massagem)
+  const resp=SM.acordou||tipo!=='grave'?Math.sin(t/600)*.02:0;SM.peito*=.82;
+  g.save();g.translate(ox,oy);g.rotate(-Math.PI/2);g.scale(1+resp-SM.peito*.04,1);try{drawPerson(g,0,0,vit,{s,dir:1,blink:tipo==='grave'&&!SM.acordou})}catch(_){}g.restore();
+  // machucado na perna (leve): vermelho, vai limpando; atadura enrolando
+  if(tipo==='leve'){const [lx,ly]=P.perna,lim=Math.min(1,SM.limpo/260);g.fillStyle=`rgba(200,40,40,${.75*(1-lim)})`;g.beginPath();g.ellipse(lx,ly,11,7,0,0,7);g.fill();if(lim>0){g.fillStyle=`rgba(255,170,170,${lim*.6})`;g.beginPath();g.ellipse(lx,ly,10,6,0,0,7);g.fill()}
+   for(let i=0;i<Math.min(6,SM.faixa);i++){g.fillStyle=i%2?'#f2f2f2':'#e6e6e6';g.fillRect(lx-16+i*5,ly-12,6,24)}}
+  // colar cervical no pescoço
+  if(SM.colar){const [nx,ny]=P.pesc;g.fillStyle='#ff8c1a';g.fillRect(nx-6,ny-17,12,34);g.fillStyle='#fff';g.fillRect(nx-6,ny-2,12,4)}
+  // massagem: alvo no centro do peito e o anel do ritmo
+  if(e==='massagem'){const [px,py]=P.peito,per=545,f=((t-SM.bat0)%per)/per,R=18+ (1-f)*30;g.strokeStyle='rgba(255,80,80,.9)';g.lineWidth=3;g.beginPath();g.arc(px,py,18,0,7);g.stroke();g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2;g.beginPath();g.arc(px,py,R,0,7);g.stroke();g.fillStyle='rgba(255,80,80,.25)';g.beginPath();g.arc(px,py,18,0,7);g.fill();g.font='16px sans-serif';g.textAlign='center';g.fillText('🖐️',px,py+6);
+   // monitor cardíaco
+   g.fillStyle='rgba(0,0,0,.55)';g.fillRect(Wc-120,8,112,40);g.strokeStyle='#7dff9a';g.lineWidth=1.6;g.beginPath();for(let x=0;x<104;x++){const k=(x+t/12)%52,y=k>20&&k<24?-14*(SM.toques/20)-2:k>24&&k<27?8*(SM.toques/20):0;x?g.lineTo(Wc-116+x,28+y):g.moveTo(Wc-116,28+y)}g.stroke();g.fillStyle='#7dff9a';g.font='bold 10px Fredoka,sans-serif';g.textAlign='left';g.fillText('❤ '+SM.toques+'/20  erros '+SM.erros,Wc-116,46)}
+  if((e==='avaliar'||e==='chamar')&&Math.sin(t/250)>0){const [px,py]=P.peito;g.strokeStyle='rgba(255,210,63,.9)';g.lineWidth=3;g.beginPath();g.arc(px-10,py,30,0,7);g.stroke();g.font='18px sans-serif';g.textAlign='center';g.fillText('👆',px-10,py-34)}
+  // ferramentas (arrastar)
+  const desFerr=(k,x,y)=>{g.save();g.translate(x,y);if(k==='colar'){g.fillStyle='#ff8c1a';g.beginPath();g.ellipse(0,0,22,12,0,0,7);g.fill();g.fillStyle='#2a1a12';g.beginPath();g.ellipse(0,2,12,5,0,0,7);g.fill();g.fillStyle='#fff';g.fillRect(-4,-12,8,5)}
+   else if(k==='maca'){g.fillStyle='#e8732a';g.fillRect(-60,-12,120,24);g.fillStyle='#fff';g.fillRect(-60,-12,120,4);g.fillRect(-60,8,120,4)}else{g.font='30px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ferr[k].ic,0,0);g.textBaseline='alphabetic'}g.restore()};
+  const usa={limpar:['soro'],enfaixar:['faixa'],colar:['colar'],maca:['maca']}[e]||[];
+  for(const k of usa){if(SM.arr&&SM.arr.k===k)continue;const f=ferr[k],b=Math.sin(t/220)*2;g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(f.x,f.y+b,k==='maca'?0:30,0,7);g.fill();desFerr(k,f.x,f.y+b)}
+  if(SM.arr)desFerr(SM.arr.k,SM.arr.x,SM.arr.y);
+  // fala / reação
+  if(SM.fala&&t<SM.falaT){const [hx,hy]=P.cab;g.font='bold 13px Fredoka,sans-serif';g.textAlign='center';const w=g.measureText(SM.fala).width+16;g.fillStyle='rgba(255,255,255,.95)';g.beginPath();g.roundRect?g.roundRect(hx+10-w/2,hy-62,w,24,10):g.rect(hx+10-w/2,hy-62,w,24);g.fill();g.fillStyle='#2a1a12';g.fillText(SM.fala,hx+10,hy-45)}
+  if(e==='massagem'&&SM.toques>=20)SM.acordou=true;
+  requestAnimationFrame(desenha)};desenha()}
+async function socPagar(){if(!SOC)return;SOC.pagando=true;try{const r=tratar(await api.socorroSamu(SOC.tipo,!!SOC.perfeito));if(SOC.tipo==='grave')SOC_GRAVE_EM=Date.now();
+  const tot=(r.pago||0)+(r.bonus||0);floatText(eu.x,eu.y-40,'+'+money(tot)+' · +'+(r.xp_ganho||0)+' XP','#7dff9a');Som.play('nivel');
+  toast('🏥 Vítima entregue no hospital! Você salvou uma vida. 💚 +'+money(r.pago||0)+(r.bonus?' + bônus '+money(r.bonus):'')+' e +'+(r.xp_ganho||0)+' XP',5500);socFim();SOC_PROX=Date.now()+25000}
  catch(e){SOC.pagando=false;toast('⏳ '+(e.message||'Registrando o atendimento…'),2500);SOC_PROX=Date.now()+25000}}
-// desenho da cena: carros batidos com fumaça, cones, vítima deitada com "!" e um curioso pedindo ajuda
-// cena do acidente: dois carros batidos de frente, vapor do motor e pisca-alerta, cacos e óleo, cones; na calçada duas vítimas lado a lado e um morador pedindo socorro
-function drawSocCena(c,S,meu,parte){const a=S.a,cs=Math.cos(a),sn=Math.sin(a),px=-sn,py=cs;
- if(parte!=='v'){
-  c.fillStyle='rgba(20,18,22,.55)';c.beginPath();c.ellipse(S.cx+6,S.cy+6,26,9,0,0,7);c.fill();
-  c.fillStyle='rgba(230,240,255,.8)';for(let i=0;i<9;i++){const ox=Math.sin(i*7.1)*20,oy=Math.cos(i*3.3)*8;c.fillRect(S.cx+ox,S.cy+oy,2,1.2)}
-  if(parte==='c1'){CAR_COR_ATUAL=S.c1;try{drawCarStack(c,S.cx-cs*34+px*5,S.cy-sn*34+py*5,S.k1,a+.32,null,{freio:1})}catch(e){}CAR_COR_ATUAL=null;return}
-  if(parte==='c2'){CAR_COR_ATUAL=S.c2;try{drawCarStack(c,S.cx+cs*34-px*5,S.cy+sn*34-py*5,S.k2,a+Math.PI-.28,null,{freio:0})}catch(e){}CAR_COR_ATUAL=null;return}
-  for(const k of [-16,14])for(let i=0;i<6;i++){const t=(now*.4+i/6+k)%1,x=S.cx+cs*k+Math.sin(i*2.3+now*.7)*5+t*8,y=S.cy+sn*k-14-t*52,r=5+t*14;c.fillStyle=`rgba(${200+t*40|0},${200+t*40|0},${205+t*40|0},${.5*(1-t)})`;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
-  if(Math.floor(now*2.2)%2===0){c.save();c.globalCompositeOperation='lighter';for(const [k,dir] of [[-34,1],[34,-1]])for(const lado of [-1,1]){const x=S.cx+cs*(k+dir*20)+px*9*lado,y=S.cy+sn*(k+dir*20)+py*9*lado-6,g=c.createRadialGradient(x,y,0,x,y,9);g.addColorStop(0,'rgba(255,170,40,.9)');g.addColorStop(1,'rgba(255,140,20,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,9,0,7);c.fill()}c.restore()}
-  for(const [ox,oy] of [[-46,18],[46,-16],[-4,30]]){const x=S.cx+ox,y=S.cy+oy;c.fillStyle='#ff7a1a';c.beginPath();c.moveTo(x,y-11);c.lineTo(x-4.5,y);c.lineTo(x+4.5,y);c.closePath();c.fill();c.fillStyle='#fff';c.fillRect(x-2.6,y-6,5.2,1.6);c.fillStyle='#333';c.fillRect(x-5.5,y-.5,11,2)}}
- if(parte!=='c'&&S.vx!=null&&!S.levada){
-  const deitado=(x,y,v,esc)=>{c.save();c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x,y+2,16,5,0,0,7);c.fill();c.translate(x-15,y+1);c.rotate(-Math.PI/2);try{drawPerson(c,0,0,v,{s:PS*esc,dir:1})}catch(e){}c.restore()};
-  if(parte==='v2'){deitado(S.vx+cs*40,S.vy+sn*40,visFromName((S.n2||'b')+'2'),1.05);c.font='bold 9px Fredoka,sans-serif';c.lineWidth=3;c.strokeStyle='rgba(20,10,14,.9)';c.textAlign='center';if(Math.sin(now*1.6)>0){c.strokeText('Ai… minha perna',S.vx+cs*40,S.vy+sn*40-14);c.fillStyle='#ffd0d0';c.fillText('Ai… minha perna',S.vx+cs*40,S.vy+sn*40-14)}c.textAlign='left';return}
-  deitado(S.vx,S.vy,S.v||visFromName(S.nome||'x'),1.15);
-  const b=Math.abs(Math.sin(now*5))*4;c.fillStyle='#e53935';c.beginPath();c.arc(S.vx,S.vy-34-b,8,0,7);c.fill();c.fillStyle='#fff';c.font='bold 12px Fredoka,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('!',S.vx,S.vy-33.5-b);
-  c.lineWidth=3;c.strokeStyle='rgba(20,10,14,.9)';
-  try{drawPerson(c,S.vx-cs*40,S.vy-sn*40,visFromName('curioso'+(S.nome||'')),{s:PS,dir:1})}catch(e){}
-  if(Math.sin(now*2)>-.3){c.font='bold 10px Fredoka,sans-serif';c.strokeText('Socorro!',S.vx-cs*40,S.vy-sn*40-46);c.fillStyle='#fff';c.fillText('Socorro!',S.vx-cs*40,S.vy-sn*40-46)}c.textAlign='left';c.textBaseline='alphabetic'}}
+// desenho da cena no mapa: veículos conforme a cena, vapor e pisca-alerta, cones; vítimas e curiosos na calçada
+function drawSocCena(c,S,meu,parte){const a=S.a,cs=Math.cos(a),sn=Math.sin(a),px=-sn,py=cs,cn=S.cena||'batida';
+ const carro=(k,cor,x,y,an)=>{CAR_COR_ATUAL=cor;try{drawCarStack(c,x,y,k,an,null,{freio:0})}catch(e){}CAR_COR_ATUAL=null};
+ if(parte==='c1'){if(cn==='batida'||cn==='forte')carro(S.k1,S.c1,S.cx-cs*34+px*5,S.cy-sn*34+py*5,a+.32);else if(cn==='poste'||cn==='atropelo')carro(S.k1,S.c1,S.cx-cs*16,S.cy-sn*16,a+(cn==='poste'?.55:.12));else if(cn==='moto')carro('moto',S.c1,S.cx+px*10,S.cy+py*10,a+1.3);return}
+ if(parte==='c2'){if(cn==='batida'||cn==='forte')carro(S.k2,S.c2,S.cx+cs*34-px*5,S.cy+sn*34-py*5,a+Math.PI-.28);return}
+ if(parte!=='v'&&parte!=='v2'){
+  if(cn!=='queda'&&cn!=='bike'){c.fillStyle='rgba(20,18,22,.45)';c.beginPath();c.ellipse(S.cx+6,S.cy+6,22,8,0,0,7);c.fill();c.fillStyle='rgba(230,240,255,.8)';for(let i=0;i<7;i++){const ox=Math.sin(i*7.1)*18,oy=Math.cos(i*3.3)*7;c.fillRect(S.cx+ox,S.cy+oy,2,1.2)}}
+  if(cn==='poste'){const x=S.cx+cs*26+px*14,y=S.cy+sn*26+py*14;c.save();c.translate(x,y);c.rotate(.18);c.fillStyle='#6f7680';c.fillRect(-2,-70,4,70);c.fillStyle='#4b5058';c.fillRect(-2,-72,16,4);c.restore()}
+  if(cn==='bike'){const x=S.cx+px*14,y=S.cy+py*14;c.save();c.translate(x,y);c.rotate(a+.9);c.strokeStyle='#222';c.lineWidth=2;c.beginPath();c.arc(-9,0,6,0,7);c.arc(9,0,6,0,7);c.stroke();c.strokeStyle='#1e88e5';c.beginPath();c.moveTo(-9,0);c.lineTo(0,-6);c.lineTo(9,0);c.lineTo(-2,0);c.closePath();c.stroke();c.restore()}
+  if(cn==='batida'||cn==='forte'||cn==='poste'){const forte=cn==='forte';for(const k of (cn==='poste'?[18]:[-16,14]))for(let i=0;i<6;i++){const tt=(((now*.4+i/6+k/37)%1)+1)%1,x=S.cx+cs*k+Math.sin(i*2.3+now*.7)*5+tt*8,y=S.cy+sn*k-14-tt*(forte?70:52),rr=5+tt*(forte?20:14),g0=forte?90+tt*80:200+tt*40;c.fillStyle=`rgba(${g0|0},${g0|0},${g0+5|0},${.5*(1-tt)})`;c.beginPath();c.arc(x,y,rr,0,7);c.fill()}}
+  if(cn!=='queda'&&Math.floor(now*2.2)%2===0){c.save();c.globalCompositeOperation='lighter';const pts=cn==='batida'||cn==='forte'?[[-34,1],[34,-1]]:[[-16,1]];for(const [k,dir] of pts)for(const lado of [-1,1]){const x=S.cx+cs*(k+dir*20)+px*9*lado,y=S.cy+sn*(k+dir*20)+py*9*lado-6,g=c.createRadialGradient(x,y,0,x,y,9);g.addColorStop(0,'rgba(255,170,40,.9)');g.addColorStop(1,'rgba(255,140,20,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,9,0,7);c.fill()}c.restore()}
+  for(const [ox,oy] of [[-46,18],[46,-16],[-4,30]]){const x=S.cx+ox,y=S.cy+oy;c.fillStyle='#ff7a1a';c.beginPath();c.moveTo(x,y-11);c.lineTo(x-4.5,y);c.lineTo(x+4.5,y);c.closePath();c.fill();c.fillStyle='#fff';c.fillRect(x-2.6,y-6,5.2,1.6);c.fillStyle='#333';c.fillRect(x-5.5,y-.5,11,2)}
+  return}
+ if(S.vx==null)return;
+ const deitado=(x,y,v,esc)=>{c.save();c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x,y+2,16,5,0,0,7);c.fill();c.translate(x-15,y+1);c.rotate(-Math.PI/2);try{drawPerson(c,0,0,v,{s:PS*esc,dir:1})}catch(e){}c.restore()};
+ c.font='bold 9px Fredoka,sans-serif';c.lineWidth=3;c.strokeStyle='rgba(20,10,14,.9)';c.textAlign='center';
+ if(parte==='v2'){if(!S.dois)return;deitado(S.vx+cs*40,S.vy+sn*40,visFromName((S.n2||'b')+'2'),1.05);if(Math.sin(now*1.6)>0){c.strokeText('Ai… minha perna',S.vx+cs*40,S.vy+sn*40-14);c.fillStyle='#ffd0d0';c.fillText('Ai… minha perna',S.vx+cs*40,S.vy+sn*40-14)}c.textAlign='left';return}
+ deitado(S.vx,S.vy,S.v||visFromName(S.nome||'x'),1.15);
+ const grave=S.tipo==='grave'||cn==='atropelo'||cn==='forte',b=Math.abs(Math.sin(now*(grave?8:5)))*4;c.fillStyle=grave?'#e53935':'#f39c12';c.beginPath();c.arc(S.vx,S.vy-34-b,8,0,7);c.fill();c.fillStyle='#fff';c.font='bold 12px Fredoka,sans-serif';c.textBaseline='middle';c.fillText('!',S.vx,S.vy-33.5-b);c.textBaseline='alphabetic';
+ try{drawPerson(c,S.vx-cs*40,S.vy-sn*40,visFromName('curioso'+(S.nome||'')),{s:PS,dir:1})}catch(e){}
+ if(Math.sin(now*2)>-.3){c.font='bold 10px Fredoka,sans-serif';c.strokeText(grave?'Ele não respira!':'Socorro!',S.vx-cs*40,S.vy-sn*40-46);c.fillStyle='#fff';c.fillText(grave?'Ele não respira!':'Socorro!',S.vx-cs*40,S.vy-sn*40-46)}c.textAlign='left'}
+function socLista(list,S,meu){const cs=Math.cos(S.a),sn=Math.sin(S.a);list.push({x:S.cx-cs*34,y:S.cy-sn*34,f:()=>drawSocCena(ctx,S,meu,'c1')});list.push({x:S.cx+cs*34,y:S.cy+sn*34,f:()=>drawSocCena(ctx,S,meu,'c2')});list.push({x:S.cx,y:S.cy+2,f:()=>drawSocCena(ctx,S,meu,'c')});list.push({x:S.vx,y:S.vy,f:()=>drawSocCena(ctx,S,meu,'v')});list.push({x:S.vx+cs*40,y:S.vy+sn*40,f:()=>drawSocCena(ctx,S,meu,'v2')})}
 function fimTurno(){if(SOC)socFim();if(eu&&parados.has('v'+eu.id)){parados.delete('v'+eu.id);emitEv('vtrOff',{})}if(trabalho)trabalho.vp=null;eu.giro=false;eu.sirM=0;eu.gM=0;$('viatPainel').classList.add('hidden');clearInterval(giroT);$('workGiro').classList.add('hidden');$('workGiro').textContent='🚨 Luzes e sirene ▾';
  if(trabalho&&trabalho.job==='bar'){eu.x=T(22.5);eu.y=T(20.9)}
  trabalho=null;fecharTarefa();eu.hidden=false;eu.apron=false;eu.beer=false;eu.fish=false;eu.path=[];$('work').classList.add('hidden');sendPos(true);
@@ -7033,6 +7097,7 @@ function onEv(p){
  if(p.k==='unpark')parados.delete(o.id);
  if(p.k==='vtr'&&(p.c==='viatura'||p.c==='duster'||p.c==='ambulancia'))parados.set('v'+o.id,{x:+p.x,y:+p.y,c:p.c,ang:+p.a||0,giro:+p.g||0,cor:null,nome:o.nome});
  if(p.k==='vtrOff')parados.delete('v'+o.id);
+ if(p.k==='soc'){if(+p.s===1)SOCS.set(o.id,{tipo:'grave',cena:String(p.cn||'forte').slice(0,10),dois:p.cn==='forte',cx:+p.cx,cy:+p.cy,vx:+p.vx,vy:+p.vy,a:+p.a||0,k1:p.k1,k2:p.k2,c1:p.c1,c2:p.c2,nome:String(p.n||'').slice(0,20),t0:Date.now()});else SOCS.delete(o.id)}
  if(p.k==='apto'&&aptoVirtual(p.n))casasInfo.set(+p.n,+p.v?{dono:o.id,nome:o.nome}:{dono:null});
  if(p.k==='campainha'&&eu&&p.para===eu.id&&aptoVirtual(p.ap)){const ap=aptoVirtual(p.ap);Som.play('moeda');confirmar('🔔 Campainha!',`<b>${o.nome}</b> está tocando a campainha do seu apartamento (${ap.num}, Bloco ${ap.bloco.nome}). Deixa entrar?`,null,[['✅ Deixar entrar',()=>emitEv('campOk',{para:o.id,ap:ap.n})],['❌ Não',()=>emitEv('campNao',{para:o.id})]])}
  if(p.k==='campOk'&&eu&&p.para===eu.id&&aptoVirtual(p.ap)){const ap=aptoVirtual(p.ap);INTER_OK.add(ap.n);toast('🔓 '+o.nome+' abriu a porta!',2500);if(!carOf(eu)&&!trabalho)entrarSala(ap)}
