@@ -5883,15 +5883,15 @@ async function celAvisos(){if(!eu)return;try{const r=await api.naoLidas();if(!r)
 setInterval(()=>{if(eu&&!document.hidden)celAvisos()},25000);
 
 /* ----- novidades da atualização: aparece 1 vez para cada pessoa ----- */
-const NOVID='v20261202b'; // natureza nova, sons de ambiente, pets VIP
+const NOVID='v20261202r'; // servidores, ambulância do SAMU, chamados de resgate com mini jogos
 const novEmo=(g,t,a,b)=>{g.textAlign='center';g.font='70px sans-serif';g.fillText(a,110,128+Math.sin(t*2.2)*6);if(b){g.font='44px sans-serif';const L=b.split(' ');g.fillText(L[Math.floor(t/1.1)%L.length],220,122+Math.cos(t*2)*5)}};
 const NOV_VID='novidades/';
 const NOV_SLIDES=[
- {t:'🌳 Natureza nova',x:'A cidade ficou mais bonita: <b>árvores em 3D</b> (araucária, coqueiro, ipê rosa e amarelo, jacarandá, mangueira), <b>árvores nas calçadas</b>, chão com textura, <b>sombras</b> dos prédios e das árvores e <b>luz do fim de tarde</b> dourada.',d:(g,t)=>novEmo(g,t,'🌳','🌴 🌸 🌅')},
- {t:'🔊 A cidade tem som',x:'Agora dá para ouvir o <b>vento</b> na rua, <b>passarinhos</b> perto das árvores, <b>grilos</b> à noite e a <b>água</b> do rio e do lago. Dentro de casa o som fica abafado. O volume segue o controle de efeitos nas ⚙️.',d:(g,t)=>novEmo(g,t,'🔊','🐦 🦗 💧')},
- {t:'🐉 Pets VIP em 3D',v:'v20261202/pets',x:'Chegaram os <b>pets VIP</b>: <b>Dragão</b> que voa e cospe <b>fogo azul</b>, <b>Raposa</b> com a cauda em chamas e <b>Cachorro</b> dobermann com coleira de diamantes. Animados em 3D! Na <b>💎 Loja → 🐾 Pets</b>. Só quem é 👑 VIP compra, e depois é seu para sempre.'},
- {t:'👑 Visual VIP novo',x:'Coroa de <b>diamante azul</b> girando, nome com <b>placa de diamantes</b>, <b>balão de fala VIP</b>, <b>pegadas de cristal</b> e aviso quando um VIP chega na cidade. Títulos novos: <b>VIP 1 mês</b>, <b>VIP 3 meses</b> e <b>VIP Lenda</b>.',d:(g,t)=>novEmo(g,t,'👑','💎 ✨ 👣')},
- {t:'🎒 Conforto VIP',x:'VIP agora tem <b>mochila de 40</b> de cada item, <b>casa com até 120 móveis</b> e ganha o <b>dobro de XP</b> na recompensa diária. Seu visual VIP volta sozinho quando você renova.',d:(g,t)=>novEmo(g,t,'🎒','🏠 ⭐ 🔄')}
+ {t:'🚑 Chamados do SAMU',v:'v20261202r/samu',x:'Enfermeiro(a) e Médico(a) agora são <b>socorristas</b>: toque em <b>🚑 Usar a ambulância</b> e atenda <b>acidentes pela cidade</b>. Avalie a vítima, faça a <b>massagem cardíaca</b>, coloque o <b>colar cervical</b>, suba na <b>maca</b>, leve até a traseira da ambulância e corra para o <b>hospital</b> com a sirene ligada!'},
+ {t:'💰 Resgate paga bem',x:'Acidente <b>leve</b>, <b>médio</b> ou <b>grave</b>: quanto mais grave, mais paga (cresce com o seu nível). No <b>grave</b>, faça a massagem no ritmo certo e ganhe um <b>bônus</b>! Os acidentes graves aparecem para quem estiver perto.',d:(g,t)=>novEmo(g,t,'💰','🟢 🟡 🔴')},
+ {t:'🚨 Ambulância nova',x:'Ambulância do <b>SAMU 192</b> com <b>giroflex azul</b>, sirene própria e portas de trás que abrem. Quando você desce, ela <b>fica estacionada com as luzes ligadas</b>. E a equipe ganhou o <b>macacão do SAMU</b>.',d:(g,t)=>novEmo(g,t,'🚨','🚑 🔵 👨‍⚕️')},
+ {t:'🌐 Servidores',x:'A cidade agora tem <b>5 servidores</b>. O <b>Server 1</b> é a sua vida de sempre. Nos outros você começa uma <b>vida nova</b> do zero. Servidor cheio tem <b>fila</b>, e o 👑 VIP passa na frente. Troque em <b>⚙️ → 🌐 Trocar de servidor</b>.',d:(g,t)=>novEmo(g,t,'🌐','1 2 3 4 5')},
+ {t:'⚡ Mais leve e menos chuva',x:'A tela de carregamento ficou <b>mais leve</b> e não trava mais em 0%. E a chuva agora cai <b>1 vez a cada 1h30</b>, por 5 minutos.',d:(g,t)=>novEmo(g,t,'⚡','☔ 📱 ✅')}
 ];
 
 /* ===== Agradecimento aos testadores + título Pioneiro (até 31/12/2026). Aparece 1 vez depois das novidades; depois fica o botão 🎉 no canto ===== */
