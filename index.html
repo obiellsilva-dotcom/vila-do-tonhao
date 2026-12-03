@@ -5934,15 +5934,14 @@ async function celAvisos(){if(!eu)return;try{const r=await api.naoLidas();if(!r)
 setInterval(()=>{if(eu&&!document.hidden)celAvisos()},25000);
 
 /* ----- novidades da atualização: aparece 1 vez para cada pessoa ----- */
-const NOVID='v20261202r'; // servidores, ambulância do SAMU, chamados de resgate com mini jogos
+const NOVID='v20261203a'; // polícia nova: ponto, viaturas, ocorrências, patentes
 const novEmo=(g,t,a,b)=>{g.textAlign='center';g.font='70px sans-serif';g.fillText(a,110,128+Math.sin(t*2.2)*6);if(b){g.font='44px sans-serif';const L=b.split(' ');g.fillText(L[Math.floor(t/1.1)%L.length],220,122+Math.cos(t*2)*5)}};
 const NOV_VID='novidades/';
 const NOV_SLIDES=[
- {t:'🚑 Chamados do SAMU',v:'v20261202r/samu',x:'Enfermeiro(a) e Médico(a) agora são <b>socorristas</b>: toque em <b>🚑 Usar a ambulância</b> e atenda <b>acidentes pela cidade</b>. Avalie a vítima, faça a <b>massagem cardíaca</b>, coloque o <b>colar cervical</b>, suba na <b>maca</b>, leve até a traseira da ambulância e corra para o <b>hospital</b> com a sirene ligada!'},
- {t:'💰 Resgate paga bem',x:'Acidente <b>leve</b>, <b>médio</b> ou <b>grave</b>: quanto mais grave, mais paga (cresce com o seu nível). No <b>grave</b>, faça a massagem no ritmo certo e ganhe um <b>bônus</b>! Os acidentes graves aparecem para quem estiver perto.',d:(g,t)=>novEmo(g,t,'💰','🟢 🟡 🔴')},
- {t:'🚨 Ambulância nova',x:'Ambulância do <b>SAMU 192</b> com <b>giroflex azul</b>, sirene própria e portas de trás que abrem. Quando você desce, ela <b>fica estacionada com as luzes ligadas</b>. E a equipe ganhou o <b>macacão do SAMU</b>.',d:(g,t)=>novEmo(g,t,'🚨','🚑 🔵 👨‍⚕️')},
- {t:'🌐 Servidores',x:'A cidade agora tem <b>5 servidores</b>. O <b>Server 1</b> é a sua vida de sempre. Nos outros você começa uma <b>vida nova</b> do zero. Servidor cheio tem <b>fila</b>, e o 👑 VIP passa na frente. Troque em <b>⚙️ → 🌐 Trocar de servidor</b>.',d:(g,t)=>novEmo(g,t,'🌐','1 2 3 4 5')},
- {t:'⚡ Mais leve e menos chuva',x:'A tela de carregamento ficou <b>mais leve</b> e não trava mais em 0%. E a chuva agora cai <b>1 vez a cada 1h30</b>, por 5 minutos.',d:(g,t)=>novEmo(g,t,'⚡','☔ 📱 ✅')}
+ {t:'🚓 Polícia nova',v:'v20261203a/policia',x:'Policial agora <b>bate o ponto</b>: escolha a <b>unidade</b> e a <b>viatura</b>. Viaturas novas: <b>Spin</b> da Radiopatrulha, <b>Força Tática</b>, <b>BAEP</b> e <b>ROTA</b>, com <b>giroflex vermelho e azul</b> de verdade (modo Duplo e Rápido), pneus girando e faróis acesos.'},
+ {t:'📻 Ocorrências pelo rádio',x:'O COPOM chama no rádio: <b>som alto</b>, <b>briga</b>, <b>furto</b>, <b>atitude suspeita</b>, <b>assalto</b> e <b>carro em fuga</b>! Siga a seta, resolva com os <b>mini jogos</b> (abordagem, revista, algemas) e leve o preso na viatura até a <b>delegacia</b>.',d:(g,t)=>novEmo(g,t,'📻','🟢 🟡 🔴')},
+ {t:'🎖️ Patentes e unidades',x:'Cada ocorrência conta para a sua <b>patente</b>: Soldado, Cabo, 3º Sargento, Subtenente, Tenente e <b>Capitão</b>. Libera a <b>Força Tática</b> no Cabo, a <b>BAEP</b> no 3º Sargento e a <b>ROTA</b> no Tenente, cada uma com o seu <b>uniforme</b> e a <b>boina preta</b>.',d:(g,t)=>novEmo(g,t,'🎖️','⭐ 🛡️ ⚡ 🦅')},
+ {t:'💰 Polícia paga melhor',x:'Salário maior, <b>ronda de R$ 150</b> a cada 1 min e meio e as <b>ocorrências pagam bem mais</b> (quanto mais grave, mais paga). Cada patente dá <b>+5%</b>.',d:(g,t)=>novEmo(g,t,'💰','🚓 💵 ✅')}
 ];
 
 /* ===== Agradecimento aos testadores + título Pioneiro (até 31/12/2026). Aparece 1 vez depois das novidades; depois fica o botão 🎉 no canto ===== */
@@ -8284,7 +8283,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
 $('cardSocial').onclick=()=>{if(selected&&selected.isPlayer)verPerfil(selected)};
 
 /* ----- aviso de versão nova do site ----- */
-const VERSAO_JOGO='v20261202r';
+const VERSAO_JOGO='v20261203a';
 setInterval(()=>{if(location.protocol!=='https:')return;fetch('/?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t.includes("VERSAO_JOGO='v")&&!t.includes(VERSAO_JOGO))confirmar('🆕 Atualização!','Saiu uma versão nova da cidade. Recarregue para jogar com as novidades.',()=>location.reload())}).catch(()=>{})},180000);
 
 /* ----- menu lateral, empregos e boas-vindas ----- */

@@ -118,6 +118,12 @@ O dono guarda a chave. **Só peça para ele anexar a chave quando for gerar uma 
 - Ele recusou dar token da API do Cloudflare: o caminho é pelo GitHub (`main`).
 - Nunca pedir/compartilhar a chave do app fora do momento de gerar app.
 
+## Polícia nova (v20261203a, etapa 61) — NO AR
+- Etapa 61 (`sql-celular/servidores/etapa61-policia.sql`) RODADA no banco em 03/12: tabela `policiais`, `ficha_policia`, `ponto_policia`, `ocorrencia_policia`, `ronda_policia`; salário 230, ronda R$ 150/90 s, patentes Soldado→Capitão (0/5/15/30/50/80 ocorrências).
+- Painel "Bater o ponto" (`telaPonto`), 6 ocorrências com mini jogos (`POL_CENAS`, `polMini`), preso levado à delegacia.
+- Viaturas: pasta `viaturas/` (folhas 32 ângulos). Radiopatrulha = Spin (`spin*`), Força Tática = Trailblazer FT (`ft*`), BAEP = SUV (`suv*`), ROTA = Trailblazer repintada (`rota.webp`). Cada uma tem corpo, 4 rodas (`_r0-3`), faróis (`_lf/_lr`) e giroflex (`_gL/_gR/_gB`). Cliente: `VIAT_MOD`, `viatKind`, `GIRO_CFG.viat_*`, `FAROL_POS.viat_*`, `CAR_ESC.viat_*`. Gerador: `ferramentas/viatura/viatm.html` + `viatm.run` (modelos GLB do Meshy do dono, fora do git).
+- Uniforme: boné cinza só na Radiopatrulha; boina preta na FT, BAEP e ROTA (`boina()` / `POL_FARDA`).
+
 ## Servidores (v20261202l, etapa 59) — NO AR
 - 5 servidores (Server 1 = todos os jogadores antigos). Mesmo login; **um personagem por servidor** (vidas separadas). VIP e admin valem em todos.
 - Banco: o jogo manda o cabeçalho `x-servidor: N`; o pre-request `antes_do_pedido` troca `auth.uid()` pelo personagem (`_id_no_servidor(conta,N)` = conta no Server 1, sha256 nos outros). Tabelas do mundo viraram `*_t` + vista com o nome antigo filtrada por `_serv()` (moradores, casas, vagas, cidade, comercios, comercio_itens, hortas, eleicao_*, posts). **Colunas novas: `alter table X_t` e recriar a vista.** `banco.sql` não pode mais ser rodado inteiro.
