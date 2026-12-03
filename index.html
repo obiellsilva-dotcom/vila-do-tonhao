@@ -4644,7 +4644,7 @@ const VM='255,30,30',AZV='40,110,255',BRC='255,255,255';
 GIRO_CFG.viat_spin={pts:[[-4.8,-12,47,VM,'L',40,0],[-4.8,-4,47,BRC,'B',26,0],[-4.8,4,47,BRC,'B',26,0],[-4.8,12,47,VM,'R',40,0]],barra:null,chao:VM};
 GIRO_CFG.viat_suv={pts:[[-10.7,-11.6,53,VM,'L',40,0],[-10.7,-4,53,VM,'L',28,0],[-10.7,4,53,AZV,'R',28,0],[-10.7,11.6,53,AZV,'R',40,0],
  [60.8,10,29.6,AZV,'R',16,1],[60.8,10,23.7,BRC,'B',12,1],[60.8,-10,29.6,VM,'L',16,1],[60.8,-10,23.7,BRC,'B',12,1],[60.8,4.5,20.2,AZV,'R',12,1],[60.8,-4.5,20.2,VM,'L',12,1]],barra:null,chao:VM,chaoR:AZV};
-GIRO_CFG.viat_ft={pts:[[-6.5,-13,50.5,VM,'L',40,0],[-6.5,-5,50.5,VM,'L',28,0],[-6.5,0,50.5,BRC,'B',22,0],[-6.5,5,50.5,AZV,'R',28,0],[-6.5,13,50.5,AZV,'R',40,0]],barra:null,chao:VM,chaoR:AZV};
+GIRO_CFG.viat_ft={pts:[[-6.5,-10.5,49.7,VM,'L',30,0],[-6.5,-4,49.7,VM,'L',20,0],[-6.5,0,49.7,BRC,'B',14,0],[-6.5,4,49.7,AZV,'R',20,0],[-6.5,10.5,49.7,AZV,'R',30,0]],barra:null,chao:VM,chaoR:AZV};
 function giroflexV(c,x0,y0,k,i,md,kind){kind=GIRO_CFG[kind]?kind:'viatura';const G=GIRO_CFG[kind],EL=.663,se=Math.sin(EL),ce=Math.cos(EL),th=-Math.PI+i*Math.PI/16,yaw=Math.atan2(Math.sin(th)/se,Math.cos(th)),cy=Math.cos(yaw),sy=Math.sin(yaw),C=FAROL_POS[kind][6],
   t=md===2?(now%0.6)/0.6:(now%0.9)/0.9,on=(a0,a1)=>t>=a0&&t<a1,F=md===2?{L:on(0,.05)||on(.09,.14)||on(.18,.23),R:on(.5,.55)||on(.59,.64)||on(.68,.73),B:on(.3,.36)||on(.82,.88)}:{L:on(0,.07)||on(.12,.19),R:on(.45,.52)||on(.57,.64),B:on(.3,.34)||on(.8,.84)},P=(X,Z,h)=>[x0+(80+X*cy-Z*sy)*k,y0+((X*sy+Z*cy)*se-h*ce+C)*k];
  c.save();

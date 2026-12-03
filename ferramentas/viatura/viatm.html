@@ -8,7 +8,7 @@ const P=new URLSearchParams(location.search);const MOD=P.get('m')||'spin';
 const CFG={
  spin:{glb:'spin.glb',U:60,rodas:[[-0.561,-0.319],[0.559,-0.319]],rr:0.142},
  suv:{glb:'suv.glb',U:64.7,rodas:[[-0.552,-0.272],[0.54,-0.272]],rr:0.165},
- ft:{glb:'ft.glb',U:64.7,rodas:[[-0.575,-0.27],[0.555,-0.27]],rr:0.165}}[MOD];
+ ft:{glb:'ft.glb',U:64.7,rodas:[[-0.575,-0.27],[0.555,-0.27]],rr:0.165,encolhe:{sel:[-0.01,0.215,0.319,0.27],c:[0.1,0.319,0],s:[0.7,0.62,0.8]}}}[MOD];
 const C=74,EL=.55,ROT=Math.PI,SE0=.616;let U=CFG.U;
 const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});r.setPixelRatio(1);r.setSize(320,320);r.outputColorSpace=THREE.SRGBColorSpace;r.setClearColor(0,0);
 const sc=new THREE.Scene();const cam=new THREE.OrthographicCamera(-80,80,C,C-160,-2000,2000);cam.position.set(0,Math.sin(EL)*500,Math.cos(EL)*500);cam.lookAt(0,0,0);
@@ -61,7 +61,9 @@ const parts={body:[],wheel:[]};let y0=0,cx=0,cz=0,centros=[];
 new GLTFLoader().load(CFG.glb,g=>{const m=g.scene;m.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(m);
  X0=box.min.x-.01;X1=box.max.x+.01;Y0=box.min.y-.01;Y1=box.max.y+.01;Z0=box.min.z-.01;Z1=box.max.z+.01;preparaTelas();
  cx=(box.min.x+box.max.x)/2;cz=(box.min.z+box.max.z)/2;y0=box.min.y;
- const meshes=[];m.traverse(o=>{if(o.isMesh)meshes.push(o)});const v=new THREE.Vector3();
+ const meshes=[];m.traverse(o=>{if(o.isMesh)meshes.push(o)});
+ if(CFG.encolhe){const E=CFG.encolhe,w=new THREE.Vector3();let n=0;for(const o of meshes){const pos=o.geometry.attributes.position,inv=o.matrixWorld.clone().invert();for(let i=0;i<pos.count;i++){w.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);
+   if(w.x>E.sel[0]&&w.x<E.sel[1]&&w.y>E.sel[2]&&Math.abs(w.z)<E.sel[3]){w.set(E.c[0]+(w.x-E.c[0])*E.s[0],E.c[1]+(w.y-E.c[1])*E.s[1],E.c[2]+(w.z-E.c[2])*E.s[2]).applyMatrix4(inv);pos.setXYZ(i,w.x,w.y,w.z);n++}}pos.needsUpdate=true;o.geometry.computeBoundingBox();o.geometry.computeBoundingSphere()}console.log('encolhidos',n)}const v=new THREE.Vector3();
  for(const o of meshes){const geo=o.geometry,pos=geo.attributes.position,idx=geo.index,n=idx.count/3;const lst={body:[]};CFG.rodas.forEach((_,i)=>{lst['w'+i+'p']=[];lst['w'+i+'n']=[]});
   for(let t=0;t<n;t++){let sx=0,sy=0,sz=0;const ii=[];for(let k=0;k<3;k++){const i=idx.getX(t*3+k);ii.push(i);v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);sx+=v.x/3;sy+=v.y/3;sz+=v.z/3}
    let dst='body';CFG.rodas.forEach(([wx,wy],i)=>{if(Math.hypot(sx-wx,sy-wy)<CFG.rr&&Math.abs(sz)>0.18)dst='w'+i+(sz>0?'p':'n')});lst[dst].push(...ii)}
@@ -90,7 +92,7 @@ const LUZ={spin:{
  ft:{
   lf:[[-1,-0.76,-0.01,0.075,0.15,1,1,QF],[-1,-0.76,-0.01,0.075,-1,-0.15,1,QF]],
   lr:[[0.72,1,0.03,0.13,0.18,1,2,VM],[0.72,1,0.03,0.13,-1,-0.18,2,VM]],
-  gL:[[0.0,0.21,0.33,0.38,0.021,0.3,0,VM]],gR:[[0.0,0.21,0.33,0.38,-0.3,-0.021,0,AZ]],gB:[[0.0,0.21,0.33,0.38,-0.021,0.021,0,BR]]}}[MOD];
+  gL:[[0.0,0.21,0.326,0.37,0.015,0.3,0,VM]],gR:[[0.0,0.21,0.326,0.37,-0.3,-0.015,0,AZ]],gB:[[0.0,0.21,0.326,0.37,-0.015,0.015,0,BR]]}}[MOD];
 // leds na grade de impulsao (so a SUV/BAEP): [y,z,grupo]
 const LED_POS={spin:[],ft:[],suv:[[0.03,-0.155,'gR'],[-0.06,-0.155,'gB'],[0.03,0.155,'gL'],[-0.06,0.155,'gB'],[-0.115,-0.07,'gR'],[-0.115,0.07,'gL']]}[MOD];
 const LEDS=[];const LED_COR={gL:VM,gR:AZ,gB:BR};
@@ -130,10 +132,10 @@ const FIX={
    const gr=vert?g.createLinearGradient(0,y,0,y+h):g.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,cs[1]);gr.addColorStop(.45,cs[0]);gr.addColorStop(1,cs[2]);g.fillStyle=gr;g.fillRect(x,y,w,h);
    g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=2;const n=Math.max(1,Math.round((vert?w:h)/40));for(let i=1;i<n;i++){g.beginPath();if(vert){g.moveTo(x+w*i/n,y);g.lineTo(x+w*i/n,y+h)}else{g.moveTo(x,y+h*i/n);g.lineTo(x+w,y+h*i/n)}g.stroke()}
    g.fillStyle='rgba(255,255,255,.35)';if(vert)g.fillRect(x,y+h*.18,w,h*.12);else g.fillRect(x+w*.18,y,w*.12,h)};
-  {const t=tela('T'),bx=[-0.005,-0.262,0.205,0.262];t.ret(bx[0],bx[1],bx[2],bx[3],'#111317');
-   lente(t,0.012,0.022,0.188,0.248,VMc,false);lente(t,0.012,-0.248,0.188,-0.022,AZc,false);lente(t,0.012,-0.02,0.188,0.02,CEc,false);box.push(['T',...bx])}
-  for(const [v,cs] of [['L',VMc],['R',AZc]]){const t=tela(v),bx=[0.0,0.318,0.205,0.378];t.ret(bx[0],bx[1],bx[2],bx[3],'#111317');lente(t,0.012,0.334,0.193,0.372,cs,true);box.push([v,...bx])}
-  for(const v of ['F','B']){const t=tela(v),bx=[-0.262,0.318,0.262,0.378];t.ret(bx[0],bx[1],bx[2],bx[3],'#111317');lente(t,0.022,0.334,0.25,0.372,VMc,true);lente(t,-0.25,0.334,-0.022,0.372,AZc,true);lente(t,-0.02,0.334,0.02,0.372,CEc,true);box.push([v,...bx])}
+  {const t=tela('T'),bx=[0.018,-0.218,0.182,0.218];t.ret(bx[0],bx[1],bx[2],bx[3],'#111317');
+   lente(t,0.03,0.016,0.17,0.205,VMc,false);lente(t,0.03,-0.205,0.17,-0.016,AZc,false);lente(t,0.03,-0.014,0.17,0.014,CEc,false);box.push(['T',...bx])}
+  for(const [v,cs] of [['L',VMc],['R',AZc]]){const t=tela(v),bx=[0.018,0.316,0.182,0.362];t.ret(bx[0],bx[1],bx[2],bx[3],'#111317');lente(t,0.028,0.327,0.172,0.358,cs,true);box.push([v,...bx])}
+  for(const v of ['F','B']){const t=tela(v),bx=[-0.218,0.316,0.218,0.362];t.ret(bx[0],bx[1],bx[2],bx[3],'#111317');lente(t,0.016,0.327,0.207,0.358,VMc,true);lente(t,-0.207,0.327,-0.016,0.358,AZc,true);lente(t,-0.014,0.327,0.014,0.358,CEc,true);box.push([v,...bx])}
   setRem(box)}};
 function corEm(src,v,a,b){const [x,y]=UVp(v,src,a,b);const d=src.getContext('2d').getImageData(Math.round(x)-2,Math.round(y)-2,5,5).data;let r=0,g=0,bb=0,n=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<200)continue;r+=d[i];g+=d[i+1];bb+=d[i+2];n++}n=n||1;return `rgb(${r/n|0},${g/n|0},${bb/n|0})`}
 
