@@ -1,0 +1,135 @@
+<meta charset="utf-8"><body style="margin:0;background:#7a8c7a"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Viaturas novas (modelos gerados pelo dono no Meshy): Spin (convencional) e SUV (BAEP).
+// Mantem a pintura original do modelo e so conserta os defeitos do gerador (texto espelhado, numero errado, letras embaralhadas)
+// com remendos projetados (5 vistas). Gera folhas de 32 angulos: body, wheel 0-3, mesmas da camera do jogo.
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const P=new URLSearchParams(location.search);const MOD=P.get('m')||'spin';
+const CFG={
+ spin:{glb:'spin.glb',U:60,rodas:[[-0.561,-0.319],[0.559,-0.319]],rr:0.142},
+ suv:{glb:'suv.glb',U:64.7,rodas:[[-0.552,-0.272],[0.54,-0.272]],rr:0.165}}[MOD];
+const C=74,EL=.55,ROT=Math.PI,SE0=.616;let U=CFG.U;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});r.setPixelRatio(1);r.setSize(320,320);r.outputColorSpace=THREE.SRGBColorSpace;r.setClearColor(0,0);
+const sc=new THREE.Scene();const cam=new THREE.OrthographicCamera(-80,80,C,C-160,-2000,2000);cam.position.set(0,Math.sin(EL)*500,Math.cos(EL)*500);cam.lookAt(0,0,0);
+const yawG=new THREE.Group(),baseG=new THREE.Group();sc.add(yawG);yawG.add(baseG);
+sc.add(new THREE.HemisphereLight(0xffffff,0x8a8a8a,2.2));const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(-2,6,4);sc.add(dl);const dl2=new THREE.DirectionalLight(0xffffff,.6);dl2.position.set(3,2,-3);sc.add(dl2);
+let X0,X1,Y0,Y1,Z0,Z1;const PX=1100;
+const capSc=new THREE.Scene();
+// ---- telas de remendo ----
+const TEX={};const UV={};
+function preparaTelas(){
+ Object.assign(UV,{L:(x,y)=>[(x-X0)/(X1-X0),(y-Y0)/(Y1-Y0)],R:(x,y)=>[(X1-x)/(X1-X0),(y-Y0)/(Y1-Y0)],T:(x,z)=>[(Z1-z)/(Z1-Z0),(X1-x)/(X1-X0)],F:(z,y)=>[(z-Z0)/(Z1-Z0),(y-Y0)/(Y1-Y0)],B:(z,y)=>[(Z1-z)/(Z1-Z0),(y-Y0)/(Y1-Y0)]});
+ const VW={L:[X1-X0,Y1-Y0],R:[X1-X0,Y1-Y0],T:[Z1-Z0,X1-X0],F:[Z1-Z0,Y1-Y0],B:[Z1-Z0,Y1-Y0]};
+ for(const v in VW){const c=document.createElement('canvas');c.width=Math.round(VW[v][0]*PX);c.height=Math.round(VW[v][1]*PX);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;TEX[v]={c,g:c.getContext('2d'),t}}}
+// foto sem luz de uma vista, alinhada com a tela
+function cru(v){const W=TEX[v].c.width,H=TEX[v].c.height;r.setSize(W,H);let cm;
+ const mk=(l,rr,b,t,pos,up)=>{cm=new THREE.OrthographicCamera(l,rr,t,b,-10,10);cm.position.set(...pos);cm.up.set(...up);cm.lookAt(0,0,0);cm.updateProjectionMatrix()};
+ if(v==='L')mk(X0,X1,Y0,Y1,[0,0,5],[0,1,0]);if(v==='R')mk(-X1,-X0,Y0,Y1,[0,0,-5],[0,1,0]);
+ if(v==='T')mk(-Z1,-Z0,-X1,-X0,[0,5,0],[-1,0,0]);if(v==='F')mk(Z0,Z1,Y0,Y1,[-5,0,0],[0,1,0]);if(v==='B')mk(-Z1,-Z0,Y0,Y1,[5,0,0],[0,1,0]);
+ r.setClearColor(0,0);r.render(capSc,cm);const out=document.createElement('canvas');out.width=W;out.height=H;out.getContext('2d').drawImage(r.domElement,0,0);r.setSize(320,320);return out}
+const FONTE='"Liberation Sans", Arial, sans-serif';
+function tela(v){const T=TEX[v],g=T.g,W=T.c.width,H=T.c.height;const p=(a,b)=>{const [u,w]=UV[v](a,b);return [u*W,(1-w)*H]};
+ return {g,W,H,p,
+  // copia um retangulo (coordenadas do carro) de outra tela/foto para este lugar (pode espelhar)
+  copia(src,sv,a0,b0,a1,b1,da0,db0,flipX,flipY){const q0=UVp(sv,src,a0,b0),q1=UVp(sv,src,a1,b1);const sx=Math.min(q0[0],q1[0]),sy=Math.min(q0[1],q1[1]),sw=Math.abs(q1[0]-q0[0]),sh=Math.abs(q1[1]-q0[1]);
+   const d0=p(da0,db0),d1=p(da0+(a1-a0),db0+(b1-b0));const dx=Math.min(d0[0],d1[0]),dy=Math.min(d0[1],d1[1]);g.save();g.translate(dx+(flipX?sw:0),dy+(flipY?sh:0));g.scale(flipX?-1:1,flipY?-1:1);g.drawImage(src,sx,sy,sw,sh,0,0,sw,sh);g.restore()},
+  ret(a0,b0,a1,b1,cor){const q0=p(a0,b0),q1=p(a1,b1);g.fillStyle=cor;g.fillRect(Math.min(q0[0],q1[0]),Math.min(q0[1],q1[1]),Math.abs(q1[0]-q0[0]),Math.abs(q1[1]-q0[1]))},
+  txt(s,a,b,h,cor,op={}){const [x,y]=p(a,b);const px=h*PX/0.716;g.save();g.translate(x,y);if(op.rot)g.rotate(op.rot);g.font=`${op.it?'italic ':''}bold ${px}px ${FONTE}`;g.textAlign='center';let sx=op.sx||1;const mw=g.measureText(s).width*sx;if(op.max&&mw>op.max*PX)sx*=op.max*PX/mw;g.scale(sx,1);if(op.esp)g.letterSpacing=op.esp*px+'px';const yb=px*.716/2;if(op.grosso){g.lineJoin='round';g.lineWidth=px*op.grosso;g.strokeStyle=cor;g.strokeText(s,0,yb)}g.fillStyle=cor;g.fillText(s,0,yb);g.restore()}}}
+function UVp(v,src,a,b){const [u,w]=UV[v](a,b);return [u*src.width,(1-w)*src.height]}
+// remendos: caixas [vista, a0,b0,a1,b1] onde a tela substitui a textura
+let REM=[];
+const uni={uL:{value:null},uR:{value:null},uT:{value:null},uF:{value:null},uB:{value:null},uN:{value:0},uBox:{value:Array.from({length:16},()=>new THREE.Vector4())},uBv:{value:new Float32Array(16)},uOn:{value:1},uMode:{value:0},uMN:{value:0},uMB:{value:Array.from({length:12},()=>new THREE.Vector4())},uMZ:{value:Array.from({length:12},()=>new THREE.Vector4())},uMC:{value:Array.from({length:12},()=>new THREE.Vector3())}};
+function fazMat(base,mw){const m=base.clone();m.userData.mw={value:mw.clone()};
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,uni);s.uniforms.uCarM=m.userData.mw;
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform mat4 uCarM;varying vec3 vCar;varying vec3 vCarN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvCar=(uCarM*vec4(position,1.)).xyz;vCarN=normalize(mat3(uCarM)*normal);');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+uniform sampler2D uL,uR,uT,uF,uB;uniform int uN;uniform vec4 uBox[16];uniform float uBv[16];uniform float uOn;uniform int uMode,uMN;uniform vec4 uMB[12],uMZ[12];uniform vec3 uMC[12];float gLm=0.;vec3 gLc=vec3(0.);varying vec3 vCar;varying vec3 vCarN;
+vec4 vista(float v,vec3 p){vec2 ss=vec2((p.x-(${X0}))/${X1-X0},(p.y-(${Y0}))/${Y1-Y0});
+ if(v<.5)return texture2D(uL,ss);if(v<1.5)return texture2D(uR,vec2(1.-ss.x,ss.y));if(v<2.5)return texture2D(uT,vec2((${Z1}-p.z)/${Z1-Z0},(${X1}-p.x)/${X1-X0}));
+ vec2 fs=vec2((p.z-(${Z0}))/${Z1-Z0},ss.y);if(v<3.5)return texture2D(uF,fs);return texture2D(uB,vec2(1.-fs.x,fs.y));}`).replace('#include <map_fragment>',`#include <map_fragment>
+ if(uOn>.5){vec3 n=normalize(vCarN);for(int i=0;i<16;i++){if(i>=uN)break;float v=uBv[i];vec4 b=uBox[i];
+  vec2 q;bool ok;if(v<1.5){q=vCar.xy;ok=(v<.5?n.z>.35:n.z<-.35);}else if(v<2.5){q=vCar.xz;ok=n.y>.35;}else{q=vec2(vCar.z,vCar.y);ok=(v<3.5?n.x<-.35:n.x>.35);}
+  if(ok&&q.x>b.x&&q.x<b.z&&q.y>b.y&&q.y<b.w){vec4 a=vista(v,vCar);diffuseColor.rgb=mix(diffuseColor.rgb,a.rgb,a.a);}}}
+ if(uMode>0){vec3 o=diffuseColor.rgb;float lum=(o.r+o.g+o.b)/3.;for(int i=0;i<12;i++){if(i>=uMN)break;vec4 b=uMB[i],z=uMZ[i];
+  if(vCar.x>b.x&&vCar.x<b.y&&vCar.y>b.z&&vCar.y<b.w&&vCar.z>z.x&&vCar.z<z.y){float c=1.;
+   if(z.z>.5&&z.z<1.5)c=smoothstep(.4,.6,lum);if(z.z>1.5&&z.z<2.5)c=step(.3,o.r)*step(o.g*1.5,o.r);if(z.z>2.5)c=smoothstep(.2,.35,max(o.r,max(o.g,o.b)));
+   gLm=max(gLm,c);gLc+=uMC[i]*c;}}}`)
+  .replace('#include <dithering_fragment>','#include <dithering_fragment>\n if(uMode>0){float m=clamp(gLm,0.,1.);gl_FragColor=vec4(clamp(gLc,0.,1.)*m,m);}');
+ };m.customProgramCacheKey=()=>'viatm'+MOD;return m}
+const parts={body:[],wheel:[]};let y0=0,cx=0,cz=0,centros=[];
+new GLTFLoader().load(CFG.glb,g=>{const m=g.scene;m.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(m);
+ X0=box.min.x-.01;X1=box.max.x+.01;Y0=box.min.y-.01;Y1=box.max.y+.01;Z0=box.min.z-.01;Z1=box.max.z+.01;preparaTelas();
+ cx=(box.min.x+box.max.x)/2;cz=(box.min.z+box.max.z)/2;y0=box.min.y;
+ const meshes=[];m.traverse(o=>{if(o.isMesh)meshes.push(o)});const v=new THREE.Vector3();
+ for(const o of meshes){const geo=o.geometry,pos=geo.attributes.position,idx=geo.index,n=idx.count/3;const lst={body:[]};CFG.rodas.forEach((_,i)=>{lst['w'+i+'p']=[];lst['w'+i+'n']=[]});
+  for(let t=0;t<n;t++){let sx=0,sy=0,sz=0;const ii=[];for(let k=0;k<3;k++){const i=idx.getX(t*3+k);ii.push(i);v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);sx+=v.x/3;sy+=v.y/3;sz+=v.z/3}
+   let dst='body';CFG.rodas.forEach(([wx,wy],i)=>{if(Math.hypot(sx-wx,sy-wy)<CFG.rr&&Math.abs(sz)>0.18)dst='w'+i+(sz>0?'p':'n')});lst[dst].push(...ii)}
+  const bm=new THREE.MeshBasicMaterial({map:o.material.map});const cm=new THREE.Mesh(geo,bm);cm.matrixAutoUpdate=false;cm.matrix.copy(o.matrixWorld);capSc.add(cm);
+  for(const k in lst){if(!lst[k].length)continue;const g2=new THREE.BufferGeometry();for(const a in geo.attributes)g2.setAttribute(a,geo.attributes[a]);g2.setIndex(lst[k]);
+   const mat=fazMat(o.material,o.matrixWorld);mat.metalness=0;mat.roughness=Math.min(mat.roughness,.6);
+   const mm=new THREE.Mesh(g2,mat);mm.matrixAutoUpdate=false;mm.matrix.copy(o.matrixWorld);mm.userData.orig=mat;
+   const off=new THREE.Group();off.position.set(-cx,-y0,-cz);
+   if(k==='body'){off.add(mm);parts.body.push(mm)}else{const i=+k[1];const [wx,wy]=CFG.rodas[i];const piv=new THREE.Group();piv.position.set(wx,wy,0);const inner=new THREE.Group();inner.position.set(-wx,-wy,0);inner.add(mm);piv.add(inner);off.add(piv);mm.userData.piv=piv;parts.wheel.push(mm)}
+   baseG.add(off)}}
+ {const tmp=[];capSc.updateMatrixWorld(true);capSc.traverse(o=>{if(o.isMesh)tmp.push(o)});poeLeds(tmp)}
+ uni.uL.value=TEX.L.t;uni.uR.value=TEX.R.t;uni.uT.value=TEX.T.t;uni.uF.value=TEX.F.t;uni.uB.value=TEX.B.t;
+ window.R={box:[box.min.toArray(),box.max.toArray()],parts:{body:parts.body.length,wheel:parts.wheel.length},leds:LEDS.length,ext:[X0,X1,Y0,Y1,Z0,Z1]};
+});
+const VI={L:0,R:1,T:2,F:3,B:4};
+// luzes: [x0,x1,y0,y1,z0,z1,condicao(0 tudo,1 claro,2 vermelho,3 nao escuro),cor]
+const QF=[1,.96,.85],VM=[1,.12,.1],AZ=[.16,.43,1],BR=[1,1,1];
+const LUZ={spin:{
+  lf:[[-1,-0.66,-0.11,0.005,0.13,1,1,QF],[-1,-0.66,-0.11,0.005,-1,-0.13,1,QF]],
+  lr:[[0.68,1,-0.085,0.035,0.17,1,2,VM],[0.68,1,-0.085,0.035,-1,-0.17,2,VM]],
+  gL:[[0.0,0.16,0.29,0.37,0.09,0.3,3,VM]],gR:[[0.0,0.16,0.29,0.37,-0.3,-0.09,3,VM]],gB:[[0.0,0.16,0.29,0.37,-0.09,0.09,3,BR]]},
+ suv:{
+  lf:[[-1,-0.7,-0.02,0.07,0.17,1,1,QF],[-1,-0.7,-0.02,0.07,-1,-0.17,1,QF]],
+  lr:[[0.7,1,-0.03,0.09,0.2,1,2,VM],[0.7,1,-0.03,0.09,-1,-0.2,2,VM]],
+  gL:[[0.07,0.26,0.345,0.43,0.0,0.3,0,VM]],gR:[[0.07,0.26,0.345,0.43,-0.3,0.0,0,AZ]],gB:[]}}[MOD];
+// leds na grade de impulsao (so a SUV/BAEP): [y,z,grupo]
+const LED_POS={spin:[],suv:[[0.03,-0.155,'gR'],[-0.06,-0.155,'gB'],[0.03,0.155,'gL'],[-0.06,0.155,'gB'],[-0.115,-0.07,'gR'],[-0.115,0.07,'gL']]}[MOD];
+const LEDS=[];const LED_COR={gL:VM,gR:AZ,gB:BR};
+function poeLeds(body){const rc=new THREE.Raycaster();for(const [y,z,g] of LED_POS){rc.set(new THREE.Vector3(-3,y,z),new THREE.Vector3(1,0,0));const h=rc.intersectObjects(body,false)[0];if(!h){console.log('led sem alvo',y,z);continue}
+  const geo=new THREE.BoxGeometry(0.012,0.026,0.03);const casa=new THREE.MeshStandardMaterial({color:0x2a2e35,roughness:.3,emissive:new THREE.Color(...LED_COR[g]).multiplyScalar(.25)});const acesa=new THREE.MeshBasicMaterial({color:new THREE.Color(...LED_COR[g])});
+  const mm=new THREE.Mesh(geo,casa);mm.position.set(h.point.x-0.005,y,z);mm.userData={casa,acesa,g};const off=new THREE.Group();off.position.set(-cx,-y0,-cz);off.add(mm);baseG.add(off);LEDS.push(mm)}}
+function setRem(list){REM=list;uni.uN.value=list.length;list.forEach(([v,a0,b0,a1,b1],i)=>{uni.uBox.value[i].set(a0,b0,a1,b1);uni.uBv.value[i]=VI[v]});for(const v in TEX)TEX[v].t.needsUpdate=true}
+// ---------- consertos por modelo ----------
+const FIX={
+ spin(){const L=cru('L'),R=cru('R'),T=cru('T'),B=cru('B');for(const v in TEX)TEX[v].g.clearRect(0,0,TEX[v].c.width,TEX[v].c.height);
+  const box=[];
+  // lado direito: POLICIA MILITAR espelhado -> copia o bloco certo do lado esquerdo
+  {const t=tela('R');const [a0,b0,a1,b1]=[-0.38,-0.285,0.39,-0.195];t.copia(L,'L',a0,b0,a1,b1,a0,b0);box.push(['R',a0,b0,a1,b1])}
+  // numero 100 -> 190 (texto vermelho no branco)
+  for(const [v,bx] of [['L',[-0.566,-0.08,-0.496,-0.03]],['R',[-0.608,-0.08,-0.538,-0.03]]]){const t=tela(v);const src=v==='L'?L:R;const cb=corEm(src,v,bx[0]-0.004,bx[3]+0.012);t.ret(bx[0],bx[1],bx[2],bx[3],cb);t.txt('190',(bx[0]+bx[2])/2,(bx[1]+bx[3])/2,0.03,'#d8262b',{it:1,max:bx[2]-bx[0]});box.push([v,...bx])}
+  // capo: letras embaralhadas -> POLICIA MILITAR limpo
+  {const t=tela('T');const [a0,b0,a1,b1]=[-0.875,-0.24,-0.705,0.22];const cb=corEm(T,'T',-0.69,0.0);t.ret(a0,b0,a1,b1,cb);t.txt('POL\u00CDCIA',-0.827,-0.012,0.048,'#16181b',{it:1,grosso:.07});t.txt('MILITAR',-0.755,-0.012,0.048,'#16181b',{it:1,grosso:.07});box.push(['T',a0,b0,a1,b1])}
+  // traseira embaralhada
+  {const t=tela('B');const [a0,b0,a1,b1]=[-0.25,0.012,0.19,0.05];const cb=corEm(B,'B',0.12,-0.115);t.ret(a0,b0,a1,b1,cb);t.txt('POL\u00CDCIA MILITAR',(a0+a1)/2,0.033,0.022,'#ffffff',{it:1,max:(a1-a0)*.95});box.push(['B',a0,b0,a1,b1])}
+  {const t=tela('B');const [a0,b0,a1,b1]=[-0.245,-0.162,-0.1,-0.118];const cb=corEm(B,'B',-0.06,-0.115);t.ret(a0,b0,a1,b1,cb);t.txt('190',-0.17,-0.14,0.024,'#ffffff',{it:1});box.push(['B',a0,b0,a1,b1])}
+  setRem(box)},
+ suv(){const L=cru('L'),R=cru('R');for(const v in TEX)TEX[v].g.clearRect(0,0,TEX[v].c.width,TEX[v].c.height);const box=[];
+  for(const bx of [[-0.34,-0.205,0.38,-0.13],[-0.48,-0.005,-0.33,0.06]]){const t=tela('R');t.copia(L,'L',bx[0],bx[1],bx[2],bx[3],bx[0],bx[1]);box.push(['R',...bx])}
+  setRem(box)}};
+function corEm(src,v,a,b){const [x,y]=UVp(v,src,a,b);const d=src.getContext('2d').getImageData(Math.round(x)-2,Math.round(y)-2,5,5).data;let r=0,g=0,bb=0,n=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<200)continue;r+=d[i];g+=d[i+1];bb+=d[i+2];n++}n=n||1;return `rgb(${r/n|0},${g/n|0},${bb/n|0})`}
+
+let FIXP={};
+window.conserta=(p)=>{FIXP=p||{};FIX[MOD]();return REM.length};
+window.semConserto=()=>{uni.uOn.value=0};
+window.telas=()=>Object.fromEntries(Object.entries(TEX).map(([k,t])=>[k,t.c.toDataURL()]));
+window.crus=()=>Object.fromEntries(['L','R','T','F','B'].map(v=>[v,cru(v).toDataURL()]));
+const big=document.createElement('canvas');big.width=2560;big.height=1280;const bg=big.getContext('2d');
+const occ=new THREE.MeshBasicMaterial({colorWrite:false});
+const zero=new THREE.ShaderMaterial({vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'void main(){gl_FragColor=vec4(0.);}'});
+window.renderSheet=(mode,k)=>{baseG.scale.setScalar(U);baseG.rotation.y=ROT;const all=parts.body.concat(parts.wheel);for(const mm of all){mm.visible=true;mm.material=mm.userData.orig;mm.renderOrder=0}
+ uni.uMode.value=0;for(const L of LEDS)L.material=L.userData.casa;
+ if(LUZ[mode]){const bx=LUZ[mode];uni.uMode.value=1;uni.uMN.value=bx.length;bx.forEach((q,i)=>{uni.uMB.value[i].set(q[0],q[1],q[2],q[3]);uni.uMZ.value[i].set(q[4],q[5],q[6]||0,0);uni.uMC.value[i].set(...q[7])});
+  for(const L of LEDS)L.material=L.userData.g===mode?L.userData.acesa:zero}
+ if(mode==='body')parts.wheel.forEach(mm=>mm.visible=false);
+ if(mode==='wheel'){parts.body.forEach(mm=>{mm.material=occ;mm.renderOrder=-1});parts.wheel.forEach(mm=>mm.userData.piv.rotation.z=-k*Math.PI/10)}
+ sc.updateMatrixWorld(true);r.setClearColor(0,0);bg.clearRect(0,0,2560,1280);
+ for(let i=0;i<32;i++){const th=-Math.PI+i*Math.PI/16,yaw=Math.atan2(Math.sin(th)/SE0,Math.cos(th));yawG.rotation.y=-yaw;r.render(sc,cam);bg.drawImage(r.domElement,(i%8)*320,Math.floor(i/8)*320)}
+ uni.uMode.value=0;for(const L of LEDS)L.material=L.userData.casa;parts.wheel.forEach(mm=>mm.userData.piv.rotation.z=0);for(const mm of all){mm.material=mm.userData.orig;mm.visible=true}return big.toDataURL('image/png')};
+window.shot=(dir,z,cxp,cyp)=>{baseG.scale.setScalar(1);baseG.rotation.y=0;yawG.rotation.y=0;r.setSize(640,640);const s=1.1/z;const c2=new THREE.OrthographicCamera(-s,s,s,-s,-50,50);const d=new THREE.Vector3(...dir).normalize();
+ const tgt=new THREE.Vector3(cxp||0,(cyp||0)-y0,0);c2.position.copy(tgt).addScaledVector(d,5);if(Math.abs(d.y)>.99)c2.up.set(-1,0,0);c2.lookAt(tgt);r.setClearColor(0x7a8c7a,1);r.render(sc,c2);const out=r.domElement.toDataURL();r.setSize(320,320);r.setClearColor(0,0);return out};
+window.closeup=(th,h,z)=>{baseG.scale.setScalar(U);baseG.rotation.y=ROT;const W=640;r.setSize(W,W);const yaw=Math.atan2(Math.sin(th)/SE0,Math.cos(th));yawG.rotation.y=-yaw;const c2=new THREE.OrthographicCamera(-80/z,80/z,80/z+h,-80/z+h,-2000,2000);c2.position.copy(cam.position);c2.lookAt(0,0,0);c2.position.y+=h;c2.updateProjectionMatrix();r.setClearColor(0x7a8c7a,1);r.render(sc,c2);const d=r.domElement.toDataURL();r.setSize(320,320);r.setClearColor(0,0);return d};
+</script>

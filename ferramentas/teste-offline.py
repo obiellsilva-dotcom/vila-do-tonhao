@@ -14,7 +14,7 @@ const t=window.__t;t.L.me.dinheiro=200000;t.lsave()},800)})();
 </script></body>"""
 i=s.rfind('</body>');s=s[:i]+js+s[i+7:]
 open(os.path.join(out,'index.html'),'w',encoding='utf-8').write(s)
-for d in ('sons','icones','pets','novidades','arvores','carregar','libs'):
+for d in ('sons','icones','pets','novidades','arvores','carregar','libs','viaturas'):
     if not os.path.exists(os.path.join(out,d)):shutil.copytree(os.path.join(raiz,d),os.path.join(out,d))
 print('Teste offline em',os.path.join(out,'index.html'))
 
