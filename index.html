@@ -4660,7 +4660,7 @@ function giroflexV(c,x0,y0,k,i,md,kind){kind=GIRO_CFG[kind]?kind:'viatura';const
  for(const fs of ['L','R']){if(!F[fs])continue;const [px,py]=P(0,fs==='L'?-14:14,0),R=34*k,g=c.createRadialGradient(px,py,0,px,py,R);const ch=fs==='R'&&G.chaoR?G.chaoR:G.chao;g.addColorStop(0,`rgba(${ch},.14)`);g.addColorStop(1,`rgba(${ch},0)`);c.fillStyle=g;c.beginPath();c.ellipse(px,py,R,R*.45,0,0,7);c.fill()}
  c.restore()}
 const CAR_ESC={moto:1.3,fusca:1.08,sedan:1.2,opala:1.18,esportivo:1.439,kombi_tonhao:1.28,viatura:1.39,duster:1.2,sw4:1.233,frontier:1.2,caminhao:1.7,lixo:1.65,caminhonete:1.27,neon:1.338,jipe:1.2,gto:1.338,natal:1.338,fusca_ouro:1.338,kombi:1.338,ambulancia:1.42};
-CAR_ESC.viat_spin=1.36;CAR_ESC.viat_suv=1.39;CAR_ESC.viat_ft=1.39;
+CAR_ESC.viat_spin=1.36;CAR_ESC.viat_suv=1.39;CAR_ESC.viat_ft=1.5;
 // carros mais nítidos: amplia a foto 2x com qualidade, realça as bordas e clareia o preto chapado (vidro e pneu)
 const NITIDO=new WeakMap();
 // md = {roda, vidro, pintura}: rodas (0 original, 1 esportiva vermelha, 2 cromada, 3 dourada, 4 preta fosca), vidro (0 normal, 1 fumê, 2 insulfilm, 3 espelhado), pintura (0 fábrica, 1 fosca, 2 metálica, 3 perolada)
