@@ -7,7 +7,8 @@ import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GL
 const P=new URLSearchParams(location.search);const MOD=P.get('m')||'spin';
 const CFG={
  spin:{glb:'spin.glb',U:60,rodas:[[-0.561,-0.319],[0.559,-0.319]],rr:0.142},
- suv:{glb:'suv.glb',U:64.7,rodas:[[-0.552,-0.272],[0.54,-0.272]],rr:0.165}}[MOD];
+ suv:{glb:'suv.glb',U:64.7,rodas:[[-0.552,-0.272],[0.54,-0.272]],rr:0.165},
+ ft:{glb:'ft.glb',U:64.7,rodas:[[-0.575,-0.27],[0.555,-0.27]],rr:0.165}}[MOD];
 const C=74,EL=.55,ROT=Math.PI,SE0=.616;let U=CFG.U;
 const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});r.setPixelRatio(1);r.setSize(320,320);r.outputColorSpace=THREE.SRGBColorSpace;r.setClearColor(0,0);
 const sc=new THREE.Scene();const cam=new THREE.OrthographicCamera(-80,80,C,C-160,-2000,2000);cam.position.set(0,Math.sin(EL)*500,Math.cos(EL)*500);cam.lookAt(0,0,0);
@@ -85,9 +86,13 @@ const LUZ={spin:{
  suv:{
   lf:[[-1,-0.7,-0.02,0.07,0.17,1,1,QF],[-1,-0.7,-0.02,0.07,-1,-0.17,1,QF]],
   lr:[[0.7,1,-0.03,0.09,0.2,1,2,VM],[0.7,1,-0.03,0.09,-1,-0.2,2,VM]],
-  gL:[[0.07,0.26,0.345,0.43,0.0,0.3,0,VM]],gR:[[0.07,0.26,0.345,0.43,-0.3,0.0,0,AZ]],gB:[]}}[MOD];
+  gL:[[0.07,0.26,0.345,0.43,0.0,0.3,0,VM]],gR:[[0.07,0.26,0.345,0.43,-0.3,0.0,0,AZ]],gB:[]},
+ ft:{
+  lf:[[-1,-0.76,-0.01,0.075,0.15,1,1,QF],[-1,-0.76,-0.01,0.075,-1,-0.15,1,QF]],
+  lr:[[0.72,1,0.03,0.13,0.18,1,2,VM],[0.72,1,0.03,0.13,-1,-0.18,2,VM]],
+  gL:[[0.0,0.21,0.33,0.38,0.021,0.3,0,VM]],gR:[[0.0,0.21,0.33,0.38,-0.3,-0.021,0,AZ]],gB:[[0.0,0.21,0.33,0.38,-0.021,0.021,0,BR]]}}[MOD];
 // leds na grade de impulsao (so a SUV/BAEP): [y,z,grupo]
-const LED_POS={spin:[],suv:[[0.03,-0.155,'gR'],[-0.06,-0.155,'gB'],[0.03,0.155,'gL'],[-0.06,0.155,'gB'],[-0.115,-0.07,'gR'],[-0.115,0.07,'gL']]}[MOD];
+const LED_POS={spin:[],ft:[],suv:[[0.03,-0.155,'gR'],[-0.06,-0.155,'gB'],[0.03,0.155,'gL'],[-0.06,0.155,'gB'],[-0.115,-0.07,'gR'],[-0.115,0.07,'gL']]}[MOD];
 const LEDS=[];const LED_COR={gL:VM,gR:AZ,gB:BR};
 function poeLeds(body){const rc=new THREE.Raycaster();for(const [y,z,g] of LED_POS){rc.set(new THREE.Vector3(-3,y,z),new THREE.Vector3(1,0,0));const h=rc.intersectObjects(body,false)[0];if(!h){console.log('led sem alvo',y,z);continue}
   const geo=new THREE.BoxGeometry(0.012,0.026,0.03);const casa=new THREE.MeshStandardMaterial({color:0x2a2e35,roughness:.3,emissive:new THREE.Color(...LED_COR[g]).multiplyScalar(.25)});const acesa=new THREE.MeshBasicMaterial({color:new THREE.Color(...LED_COR[g])});
@@ -109,6 +114,26 @@ const FIX={
   setRem(box)},
  suv(){const L=cru('L'),R=cru('R');for(const v in TEX)TEX[v].g.clearRect(0,0,TEX[v].c.width,TEX[v].c.height);const box=[];
   for(const bx of [[-0.34,-0.205,0.38,-0.13],[-0.48,-0.005,-0.33,0.06]]){const t=tela('R');t.copia(L,'L',bx[0],bx[1],bx[2],bx[3],bx[0],bx[1]);box.push(['R',...bx])}
+  setRem(box)},
+ ft(){const L=cru('L'),R=cru('R'),T=cru('T');for(const v in TEX)TEX[v].g.clearRect(0,0,TEX[v].c.width,TEX[v].c.height);const box=[];
+  // lado direito: textos espelhados -> copia os blocos certos do lado esquerdo
+  for(const bx of [[-0.35,-0.185,0.34,-0.10],[0.48,-0.03,0.72,0.11]]){const t=tela('R');t.copia(L,'L',bx[0],bx[1],bx[2],bx[3],bx[0],bx[1]);box.push(['R',...bx])}
+  {const bx=[-0.64,-0.004,-0.42,0.048],t=tela('R');t.copia(L,'L',bx[0],bx[1],bx[2],bx[3],bx[0],bx[1]);box.push(['R',...bx])}
+  // capo: letras embaralhadas -> POLICIA MILITAR
+  {const t=tela('T'),bx=[-0.80,-0.16,-0.67,0.16],cb=corEm(T,'T',-0.62,0.0);t.ret(bx[0],bx[1],bx[2],bx[3],cb);t.txt('POLÍCIA',-0.765,0,0.042,'#16181b',{it:1,grosso:.07});t.txt('MILITAR',-0.708,0,0.042,'#16181b',{it:1,grosso:.07});box.push(['T',...bx])}
+  // teto: borrão vermelho/azul -> branco liso com o prefixo em preto (furo na antena)
+  {const t=tela('T'),bx=[-0.18,-0.212,0.735,0.212],cb=corEm(T,'T',-0.1,0.15);t.ret(bx[0],bx[1],bx[2],bx[3],cb);t.txt('M-48071',0.43,0,0.075,'#16181b',{grosso:.06});
+   t.ret(0.735,-0.212,0.80,0.212,'#3a3d42');t.ret(0.6,-0.02,0.69,0.02,'#141518');box.push(['T',...bx],['T',0.735,-0.212,0.80,0.212])}
+  // giroflex: lentes limpas (vermelho em +z, azul em -z, centro fumê) com base preta
+  const VMc=['#ff5a4a','#d01510','#7a0806'],AZc=['#6aa8ff','#1d4fd8','#0a1f6e'],CEc=['#5b6068','#2a2d33','#15171a'];
+  const lente=(t,a0,b0,a1,b1,cs,vert)=>{const q0=t.p(a0,b0),q1=t.p(a1,b1),x=Math.min(q0[0],q1[0]),y=Math.min(q0[1],q1[1]),w=Math.abs(q1[0]-q0[0]),h=Math.abs(q1[1]-q0[1]);const g=t.g;
+   const gr=vert?g.createLinearGradient(0,y,0,y+h):g.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,cs[1]);gr.addColorStop(.45,cs[0]);gr.addColorStop(1,cs[2]);g.fillStyle=gr;g.fillRect(x,y,w,h);
+   g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=2;const n=Math.max(1,Math.round((vert?w:h)/40));for(let i=1;i<n;i++){g.beginPath();if(vert){g.moveTo(x+w*i/n,y);g.lineTo(x+w*i/n,y+h)}else{g.moveTo(x,y+h*i/n);g.lineTo(x+w,y+h*i/n)}g.stroke()}
+   g.fillStyle='rgba(255,255,255,.35)';if(vert)g.fillRect(x,y+h*.18,w,h*.12);else g.fillRect(x+w*.18,y,w*.12,h)};
+  {const t=tela('T'),bx=[-0.005,-0.262,0.205,0.262];t.ret(bx[0],bx[1],bx[2],bx[3],'#111317');
+   lente(t,0.012,0.022,0.188,0.248,VMc,false);lente(t,0.012,-0.248,0.188,-0.022,AZc,false);lente(t,0.012,-0.02,0.188,0.02,CEc,false);box.push(['T',...bx])}
+  for(const [v,cs] of [['L',VMc],['R',AZc]]){const t=tela(v),bx=[0.0,0.318,0.205,0.378];t.ret(bx[0],bx[1],bx[2],bx[3],'#111317');lente(t,0.012,0.334,0.193,0.372,cs,true);box.push([v,...bx])}
+  for(const v of ['F','B']){const t=tela(v),bx=[-0.262,0.318,0.262,0.378];t.ret(bx[0],bx[1],bx[2],bx[3],'#111317');lente(t,0.022,0.334,0.25,0.372,VMc,true);lente(t,-0.25,0.334,-0.022,0.372,AZc,true);lente(t,-0.02,0.334,0.02,0.372,CEc,true);box.push([v,...bx])}
   setRem(box)}};
 function corEm(src,v,a,b){const [x,y]=UVp(v,src,a,b);const d=src.getContext('2d').getImageData(Math.round(x)-2,Math.round(y)-2,5,5).data;let r=0,g=0,bb=0,n=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<200)continue;r+=d[i];g+=d[i+1];bb+=d[i+2];n++}n=n||1;return `rgb(${r/n|0},${g/n|0},${bb/n|0})`}
 
