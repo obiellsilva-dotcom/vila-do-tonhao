@@ -10,6 +10,8 @@ cd "$(git rev-parse --show-toplevel)/app-android"
 sed -i -E "s/versionCode [0-9]+/versionCode $CODE/; s/versionName \"[^\"]+\"/versionName \"$NAME\"/" app/build.gradle
 echo "sdk.dir=/opt/android-sdk" > local.properties
 echo "Rodando os testes de abertura (Android 7 a 15)..."
+# o Maven Central às vezes recusa (erro 429) o download do Android dos testes; o espelho oficial do Google resolve
+export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2"
 ./gradlew --no-daemon -q testReleaseUnitTest
 for f in app/build/test-results/testReleaseUnitTest/*.xml; do grep -q 'failures="0" errors="0"' "$f" || { echo "TESTE FALHOU: $f"; exit 1; }; done
 echo "Testes OK. Gerando o .aab..."
