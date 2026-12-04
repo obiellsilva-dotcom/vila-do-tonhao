@@ -13,6 +13,8 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
+import android.content.pm.PackageManager;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -53,6 +55,9 @@ public class MainActivity extends Activity implements PurchasesUpdatedListener {
     private final Map<String, ProductDetails> produtos = new HashMap<>();
     private ValueCallback<Uri[]> escolhaArquivo;
     private static final int PEDIR_ARQUIVO = 42;
+    // rádio de voz do jogo: o site pede o microfone, o app pergunta ao Android ("Permitir que o app grave áudio?") e repassa a resposta
+    private static final int PEDIR_MIC = 43;
+    private PermissionRequest pedidoMic;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -99,6 +104,30 @@ public class MainActivity extends Activity implements PurchasesUpdatedListener {
                 escolhaArquivo = cb;
                 try { startActivityForResult(p.createIntent(), PEDIR_ARQUIVO); } catch (Exception e) { escolhaArquivo = null; return false; }
                 return true;
+            }
+
+            @Override
+            public void onPermissionRequest(final PermissionRequest req) {
+                runOnUiThread(() -> {
+                    try {
+                        Uri o = req.getOrigin();
+                        boolean soAudio = true;
+                        for (String r : req.getResources()) if (!PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) soAudio = false;
+                        if (o == null || !HOST.equals(o.getHost()) || !soAudio) { req.deny(); return; }
+                        if (Build.VERSION.SDK_INT < 23 || checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                            req.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                            return;
+                        }
+                        if (pedidoMic != null) pedidoMic.deny();
+                        pedidoMic = req;
+                        requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, PEDIR_MIC);
+                    } catch (Throwable e) { try { req.deny(); } catch (Throwable e2) { } }
+                });
+            }
+
+            @Override
+            public void onPermissionRequestCanceled(PermissionRequest req) {
+                if (pedidoMic == req) pedidoMic = null;
             }
         });
         web.addJavascriptInterface(new Ponte(), "AndroidPlay");
@@ -166,6 +195,18 @@ public class MainActivity extends Activity implements PurchasesUpdatedListener {
             escolhaArquivo.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
             escolhaArquivo = null;
         }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(req, perms, res);
+        if (req != PEDIR_MIC || pedidoMic == null) return;
+        PermissionRequest p = pedidoMic;
+        pedidoMic = null;
+        try {
+            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) p.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+            else p.deny();
+        } catch (Throwable e) { }
     }
 
     // ---------- Google Play Billing ----------

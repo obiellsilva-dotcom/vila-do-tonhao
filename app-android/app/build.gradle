@@ -59,8 +59,8 @@ android {
         applicationId "br.com.viladotonhao.app"
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 22
-        versionName "2.0.4"
+        versionCode 23
+        versionName "2.0.5"
 
         // The name for the application
         resValue "string", "appName", twaManifest.name
