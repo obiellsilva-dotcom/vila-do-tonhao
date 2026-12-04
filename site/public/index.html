@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<!-- VERSAO_JOGO='v20261204b' -->
+<!-- VERSAO_JOGO='v20261204c' -->
 <meta charset="utf-8">
 <script>window.__erroCarga=0;try{addEventListener("error",function(e){var t=e&&e.target;if(t&&t.tagName==="SCRIPT"||e&&e.message)window.__erroCarga=1},true)}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -293,20 +293,30 @@ body:has(#portaBtn:not(.hidden)) #work #workVeic{display:none!important}
 #radTab{display:none;align-items:center;gap:2px;background:var(--panel);border:1px solid rgba(255,201,74,.45);border-left:0;border-radius:0 12px 12px 0;color:var(--gold);font:700 20px Fredoka,sans-serif;padding:5px 8px 5px 6px;cursor:pointer;margin-left:calc(-1 * max(8px,env(safe-area-inset-left,0px)))}
 #radTab svg{width:20px;height:24px}#radio.min #radTab{display:flex}#radio.min .rcorpo{display:none}
 #radio.rx #radTab{box-shadow:0 0 0 2px #7dff9a;animation:radPisca .6s infinite alternate}@keyframes radPisca{to{box-shadow:0 0 0 2px rgba(125,255,154,.2)}}
-#radio .rcorpo{width:min(232px,62vw);background:linear-gradient(#45494f,#24272b 60%,#1b1d20);border:2px solid #0d0e10;border-radius:16px;padding:8px 8px 9px;box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);color:#e9e9e9;font-family:Fredoka,sans-serif;position:relative}
-#radio .rtopo{display:flex;align-items:center;justify-content:space-between;font-size:10px;letter-spacing:1px;color:#aab;margin:0 2px 5px}
-#radio .rtopo b{color:#ffc94a;font-size:10px}#radio .rfecha{background:none;border:0;color:#ffc94a;font:700 18px Fredoka,sans-serif;line-height:1;padding:0 4px;cursor:pointer}
-#radio .rlcd{background:linear-gradient(#b4d39a,#93b97c);color:#12230d;border-radius:7px;padding:4px 8px;font:700 12px ui-monospace,Menlo,monospace;box-shadow:inset 0 2px 4px rgba(0,0,0,.35);min-height:34px}
-#radio .rlcd div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#radio .rlcd .l2{font-size:11px;opacity:.85}
-#radio .rbts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:7px}
-#radio .rbts button{background:linear-gradient(#3b3f45,#2a2d31);border:1px solid #0c0d0f;border-radius:9px;color:#ddd;font:700 10.5px Fredoka,sans-serif;padding:5px 2px 4px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
-#radio .rbts button i{display:block;width:8px;height:8px;border-radius:50%;background:#333;margin:0 auto 3px;box-shadow:inset 0 1px 2px #000}
-#radio .rbts button small{display:block;font-size:9.5px;color:#ffc94a;font-weight:600}
-#radio .rbts button.luz i{background:#ff3b3b;box-shadow:0 0 6px #ff3b3b,0 0 10px #3b7bff}#radio .rbts button.sir i{background:#ffc94a;box-shadow:0 0 7px #ffc94a}
-#radio.semveic .rbts .rv{opacity:.35;pointer-events:none}
-#radio .rptt{display:block;width:100%;margin-top:7px;border-radius:12px;border:2px solid #0b0b0c;background:linear-gradient(#2f3236,#1a1c1f);color:#ffc94a;font:700 13px Fredoka,sans-serif;padding:9px 4px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
-#radio .rptt.tx{background:linear-gradient(#d63434,#9e1f1f);color:#fff;box-shadow:0 0 12px rgba(255,60,60,.7)}
-#radio .rmudo{position:absolute;right:12px;top:30px;background:none;border:0;font-size:14px;cursor:pointer;padding:2px}
+#radio .rcorpo{position:fixed;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));bottom:calc(64px + env(safe-area-inset-bottom,0px));max-width:460px;margin:0 auto;display:flex;gap:7px;background:linear-gradient(#2c2e33,#17181b);border:2px solid #050506;border-radius:14px;padding:7px;box-shadow:0 6px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);font-family:Fredoka,sans-serif;z-index:8}
+#radio .rsec{min-width:0;background:#0f1012;border-radius:9px;padding:5px;box-shadow:inset 0 1px 3px #000}#radio .rsir{flex:1.35}#radio .rcom{flex:1;display:flex;flex-direction:column;gap:4px}
+#radio .rtit{font-size:8.5px;letter-spacing:1.4px;color:#8c9097;margin:0 2px 3px;font-weight:700}#radio .rtit b{color:#d33}
+#radio .rrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}#radio .rrow2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#radio .rk{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;position:relative;background:linear-gradient(#e9ebee,#b9bdc3);border:1px solid #000;border-radius:6px;color:#25272b;font:800 10px Fredoka,sans-serif;padding:4px 1px 7px;cursor:pointer;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25),0 1px 0 rgba(255,255,255,.08);line-height:1.05}
+#radio .rk u{display:block;text-decoration:none;font-size:12px;line-height:1;margin-bottom:1px}#radio .rk small{display:block;font-size:9px;font-weight:700}
+#radio .rk i{position:absolute;left:22%;right:22%;bottom:2px;height:3px;border-radius:2px;background:#5c6066}
+#radio .rk.on{background:linear-gradient(#fff,#d8dce1);box-shadow:0 0 8px rgba(255,255,255,.35)}#radio .rk.on i{background:#ff3030;box-shadow:0 0 6px #ff3030}#radio .rk.amb.on i{background:#ffb300;box-shadow:0 0 6px #ffb300}
+#radio .rk:active{transform:translateY(1px)}
+#radio .rslide{margin-top:5px;display:flex;align-items:center;gap:5px}#radio .rslide>span{font-size:8.5px;letter-spacing:1px;color:#8c9097;font-weight:700;writing-mode:vertical-rl;transform:rotate(180deg)}
+#radio .rtrilho{position:relative;flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,1fr);background:#050506;border-radius:8px;height:30px;border:1px solid #2b2d31}
+#radio .rtrilho b{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;font-size:9px;color:#9ba0a7;cursor:pointer}
+#radio .rtrilho b::before{content:'';position:absolute;top:4px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#30333a}
+#radio .rtrilho b.on{color:#fff}#radio .rtrilho b.on::before{background:#ff3030;box-shadow:0 0 6px #ff3030,0 0 10px #2f6bff}
+#radio .rtrilho em{position:absolute;z-index:1;top:2px;bottom:2px;width:calc(33.33% - 4px);left:2px;border-radius:6px;background:linear-gradient(#55595f,#2f3237);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);transition:left .15s}
+#radio .rrow2 .rk{flex-direction:row;gap:4px;padding:5px 1px 7px}#radio .rrow2 .rk small{font-size:10px}
+#radio.semveic .rsir{opacity:.35;pointer-events:none}
+#radio .rlcd{background:linear-gradient(#b4d39a,#93b97c);color:#12230d;border-radius:5px;padding:2px 6px;font:700 10.5px ui-monospace,Menlo,monospace;box-shadow:inset 0 2px 4px rgba(0,0,0,.4);min-height:28px}
+#radio .rlcd div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#radio .rlcd .l2{font-size:9.5px;opacity:.85}
+#radio .rptt{flex:1;border-radius:8px;border:1px solid #000;background:linear-gradient(#3a3d42,#222428);color:#ffc94a;font:800 12px Fredoka,sans-serif;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;padding:4px 2px;min-height:30px}
+#radio .rptt.tx{background:linear-gradient(#e03a3a,#a51f1f);color:#fff;box-shadow:0 0 10px rgba(255,60,60,.7)}
+body:has(#radio:not(.min):not(.hidden)) #joy{bottom:calc(212px + env(safe-area-inset-bottom,0px))}
+body:has(#radio:not(.min):not(.hidden)) #portaBtn{bottom:calc(208px + env(safe-area-inset-bottom,0px))}
+body:has(#radio:not(.min):not(.hidden)) #zoom{bottom:calc(298px + env(safe-area-inset-bottom,0px))}
 body.joyEsq #portaBtn{left:auto;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 body:has(#tarefa:not(.hidden)) #portaBtn,body:has(.modal:not(.hidden)) #portaBtn,body:has(#card:not(.hidden)) #portaBtn,body.emTour #portaBtn,body:has(#chatPainel.on) #portaBtn{display:none!important}
 
@@ -385,20 +395,20 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
 </style>
 <script>
 (function(){var el=document.getElementById('carga'),enche=document.getElementById('cgEnche'),pctEl=document.getElementById('cgPct'),txt=document.getElementById('cgTxt'),dica=document.getElementById('cgDica');
- var N=+'132'||0,vistos={},nv=0,alvo=0,mostrado=0,t0=Date.now(),fim=false,ultQuadro=0,ultRaf=0;
+ var N=+'132'||0,vistos={},nv=0,ultNv=Date.now(),alvo=0,mostrado=0,t0=Date.now(),fim=false,ultQuadro=0,ultRaf=0;
  var leve=false;try{leve=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}catch(e){}if(leve)el.className+=' leve';
  var velho=false;try{var ua=navigator.userAgent,cvv=+((ua.match(/Chrome\/(\d+)/)||[])[1]||0),smv=+((ua.match(/SamsungBrowser\/(\d+)/)||[])[1]||0);velho=smv?smv<14:(cvv>0&&cvv<85)}catch(e){}
  if(velho){setTimeout(function(){try{dica.style.opacity=1;dica.innerHTML='⚠️ O navegador deste celular está desatualizado e o jogo não consegue abrir.<br><b>Atualize o Google Chrome</b> na Play Store e abra de novo.';var b=document.getElementById('cgDeNovo');b.textContent='⬇️ Atualizar o Google Chrome';b.style.display='inline-block';b.onclick=function(){location.href='https://play.google.com/store/apps/details?id=com.android.chrome'}}catch(e){}},2500)}
  var deNovo=document.getElementById('cgDeNovo');if(deNovo)deNovo.onclick=function(){try{var u=location.pathname+'?'+(location.search.indexOf('app=1')>=0?'app=1&':'')+'r='+Date.now();location.replace(u)}catch(e){location.reload()}};
  var DICAS=['🎄 Boas festas da Vila do Tonhão!','🍺 O Tonhão tá gelando a cerveja…','🎁 Pegue o presente diário no botão 🎁','🐉 Pets VIP: dragão, raposa e cachorro','🎆 Feliz Ano Novo, vizinho!','🚗 Passe na concessionária do Zé'];var di=0;
  setInterval(function(){if(fim||velho)return;dica.style.opacity=0;setTimeout(function(){di=(di+1)%DICAS.length;dica.textContent=DICAS[di];dica.style.opacity=.9},400)},3800);
- try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(/\/a\/[0-9a-f]{16}\./.test(e.name)&&!vistos[e.name]){vistos[e.name]=1;nv++;window.__cargaN=nv}})}).observe({type:'resource',buffered:true})}catch(e){}
+ try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(/\/a\/[0-9a-f]{16}\./.test(e.name)&&!vistos[e.name]){vistos[e.name]=1;nv++;window.__cargaN=nv;ultNv=Date.now()}})}).observe({type:'resource',buffered:true})}catch(e){}
  function temSessao(){try{for(var i=0;i<localStorage.length;i++)if(/^sb-.*-auth-token$/.test(localStorage.key(i)))return true}catch(e){}return false}
  function passo(){if(fim)return;var s=(Date.now()-t0)/1000,mainOk=!!window.__mainOk,ent=window.__entrou||(window.__euOk&&window.__euOk());
   var p;if(!mainOk){p=42*(1-Math.exp(-s/9));txt.textContent='Baixando a cidade…'}
-  else{if(!window.__tMain)window.__tMain=s;var pa=N?Math.min(1,Math.max(nv/N,(s-window.__tMain)/10)):1;p=45+40*pa;txt.textContent=pa<1?'Carregando carros, casas e bichos…':'Entrando na cidade…';
+  else{if(!window.__tMain)window.__tMain=s;var calmoNv=(Date.now()-ultNv)>1200&&s-window.__tMain>1.5,pa=N?Math.min(1,Math.max(nv/N,calmoNv&&nv>=N*.85?1:0,(s-window.__tMain)/10)):1;p=45+40*pa;txt.textContent=pa<1?'Carregando carros, casas e bichos…':'Entrando na cidade…';
    if(pa>=1){if(ent||!temSessao()||window.__semConta){p=100}else p=Math.max(p,88+Math.min(10,(s%60)/3))}}
-  var MIN=8,lim=Math.min(100,100*Math.pow(Math.min(1,s/MIN),.85));if(p>lim)p=lim;
+  var MIN=3,lim=Math.min(100,100*Math.pow(Math.min(1,s/MIN),.85));if(p>lim)p=lim;
   alvo=Math.max(alvo,p);window.__cargaPct=alvo;
   if(Date.now()-ultQuadro>600){mostrado=alvo;try{enche.style.width=mostrado.toFixed(1)+'%';pctEl.textContent=Math.floor(mostrado)+'%'}catch(e){}}
   if(deNovo&&!velho&&!mainOk&&s>30&&deNovo.style.display!=='inline-block'){deNovo.style.display='inline-block';try{var cv2=(navigator.userAgent.match(/Chrome\/(\d+)/)||[])[1]||'?',sm=(navigator.userAgent.match(/SamsungBrowser\/(\d+)/)||[])[1],dg=document.getElementById('cgDiag');dg.textContent='info: js '+(window.__erroCarga?'erro':'0')+' · arquivos '+nv+'/'+N+' · chrome '+cv2+(sm?' · samsung '+sm:'')+' · '+(navigator.hardwareConcurrency||'?')+' núcleos'+(leve?' · leve':'');dg.style.display='block'}catch(e){}}if(alvo>=100){fim=true;window.__cargaFim=Date.now();paraMus();setTimeout(function(){el.classList.add('some');setTimeout(function(){el.remove()},700)},650)}}
@@ -602,10 +612,12 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
 </div>
 
 <div id="radio" class="hidden min"><button id="radTab" aria-label="abrir o rádio"><svg viewBox="0 0 20 24" aria-hidden="true"><rect x="12" y="0" width="2.6" height="9" rx="1.2" fill="#ffc94a"/><rect x="3" y="6" width="14" height="18" rx="3" fill="#ffc94a"/><rect x="5.5" y="8.5" width="9" height="5" rx="1" fill="#2b1a20"/><path d="M6 16.5h8M6 19h8M6 21.5h8" stroke="#2b1a20" stroke-width="1.3"/></svg>›</button>
-<div class="rcorpo"><div class="rtopo"><span>RÁDIO <b id="radOrg">PM-SP</b></span><button class="rfecha" id="radFecha" aria-label="fechar o rádio">‹</button></div>
-<div class="rlcd"><div id="radL1">CH1 · COPOM</div><div class="l2" id="radL2">Canal livre</div></div><button class="rmudo" id="radMudo" aria-label="som do rádio">🔊</button>
-<div class="rbts"><button class="rv" id="radLuz"><i></i>LUZ<small>Desl.</small></button><button class="rv" id="radSir"><i></i>SIRENE<small>Desl.</small></button><button id="radCh"><i></i>CANAL<small>CH1</small></button></div>
-<button class="rptt" id="radPtt">🎙️ Segure para falar</button></div></div>
+<div class="rcorpo"><div class="rsec rsir"><div class="rtit"><b>●</b> SINALIZAÇÃO</div>
+<div class="rrow"><button class="rk amb" data-sm="0"><u>⏻</u>STBY<i></i></button><button class="rk" data-sm="2"><u>∿</u>WAIL<i></i></button><button class="rk" data-sm="3"><u>⋀⋀</u>YELP<i></i></button><button class="rk amb" id="radHorn"><u>📯</u>HORN<i></i></button></div>
+<div class="rslide"><span>LUZ</span><div class="rtrilho" id="radSlide"><b data-g="0">DESL</b><b data-g="1">DUPLA</b><b data-g="2">RÁPIDA</b><em id="radKnob"></em></div></div></div>
+<div class="rsec rcom"><div class="rtit">RÁDIO <span id="radOrg">PM-SP</span></div><div class="rlcd"><div id="radL1">CH1 · COPOM</div><div class="l2" id="radL2">Canal livre</div></div>
+<div class="rrow2"><button class="rk" id="radCh">CH<small>1</small></button><button class="rk" id="radMudo">🔊</button><button class="rk" id="radFecha" aria-label="fechar o rádio">▾</button></div>
+<button class="rptt" id="radPtt">🎙️ FALAR</button></div></div></div>
 <button id="portaBtn" class="hidden" aria-label="entrar ou sair do veículo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 4.5h13.5c.9 0 1.7.4 2.3 1.1l7.4 8.2c.5.5.8 1.2.8 1.9V26c0 1.7-1.3 3-3 3H5.5C4.1 29 3 27.9 3 26.5z" fill="#ffc94a"/><path d="M6 7.5h9.8c.5 0 1 .2 1.3.6l5.4 6.2H6z" fill="#2b1a20"/><path d="M8 9.2h4l-3 3.6H8z" fill="#fff" opacity=".35"/><path d="M3 17.2h24" stroke="#b5832a" stroke-width="1.2"/><rect x="6" y="19.3" width="6.5" height="2.4" rx="1.2" fill="#2b1a20"/><path d="M26 12.5l4-1.6v4.6l-3.4.2z" fill="#ffc94a"/></svg><small>Sair</small></button>
 
 <div id="mSocial" class="modal hidden">
@@ -785,6 +797,6 @@ window.CIDADE_CONFIG = {
 };
 </script>
 
-<script>(function(){var f=0;function vai(){if(f)return;f=1;["libs/supabase-2.118.0.js","a/ea89b2ecb23b2dd1.js"].forEach(function(u){var e=document.createElement("script");e.src=u;e.async=false;e.onerror=function(){window.__erroCarga=1};document.body.appendChild(e)})}try{requestAnimationFrame(function(){setTimeout(vai,30)})}catch(e){}setTimeout(vai,400)})()</script>
+<script>(function(){var f=0;function vai(){if(f)return;f=1;["libs/supabase-2.118.0.js","a/00b0ac6f8c4e29f1.js"].forEach(function(u){var e=document.createElement("script");e.src=u;e.async=false;e.onerror=function(){window.__erroCarga=1};document.body.appendChild(e)})}try{requestAnimationFrame(function(){setTimeout(vai,30)})}catch(e){}setTimeout(vai,400)})()</script>
 </body>
 </html>
