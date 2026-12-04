@@ -1922,6 +1922,11 @@ const fab=addB({kind:'fabrica',x:15,y:66,w:12,h:9});
 const pref=addB({kind:'prefeitura',x:39,y:67,w:10,h:8});
 const deleg=addB({kind:'delegacia',x:60,y:65,w:10,h:6});
 const hosp=addB({kind:'hospital',x:86,y:65,w:10,h:6});
+// pátios de verdade na frente da delegacia e do hospital: a viatura/ambulância entra pela rampa e entrega o preso/ferido sozinha
+const PATIOS={deleg:{x0:60,y0:72,x1:69,y1:74,ent:[64,65],nome:'PÁTIO DA DELEGACIA',cor:'#2f6fd6'},hosp:{x0:86,y0:72,x1:95,y1:74,ent:[90,91],nome:'PÁTIO DO HOSPITAL',cor:'#e23b3b'}};
+for(const P of Object.values(PATIOS)){for(let y=P.y0;y<=P.y1;y++)for(let x=P.x0;x<=P.x1;x++)setTile(x,y,G.ROAD);for(const x of P.ent)setTile(x,P.y1+1,G.ROAD)}
+const noPatio=(P,o)=>{if(!o)return false;const tx=o.x/TILE,ty=o.y/TILE;return tx>=P.x0-.3&&tx<=P.x1+1.3&&ty>=P.y0-.3&&ty<=P.y1+1.6};
+const patioC=P=>({x:T((P.x0+P.x1+1)/2),y:T((P.y0+P.y1+1)/2)+8});
 // comércios dos jogadores (etapa 45): no quarteirão entre a praça e a avenida
 // comércios dos jogadores: no quarteirão do lado esquerdo do bar (é só atravessar a rua)
 for(let y=15;y<=19;y++)for(let x=0;x<=10;x++){noTree.add(x+','+y)}
@@ -2040,6 +2045,16 @@ function baseColor(x,y){
  switch(t){case G.FOREST:return'forest';case G.TRAIL:return'trail';case G.HILL:return'hill';case G.ROCK:return'rock';case G.HORTA:return'horta';case G.BRIDGE:return'bridge';case G.ROAD:return'road';case G.WALK:return'walk';case G.PLAZA:case G.PBLK:return'plaza';case G.TERR:return'terr';case G.SAND:return'sand';case G.WATER:return'water';case G.FIELD:return'field';case G.PATH:return'path';case G.FLOOR:return'wood'}
  return'grass';
 }
+function paintPatios(c){for(const P of Object.values(PATIOS)){const X=T(P.x0),Y=T(P.y0),Wd=T(P.x1+1)-X,Hd=T(P.y1+1)-Y;c.save();
+ c.fillStyle='#a7a9ad';c.fillRect(X,Y,Wd,Hd);for(const x of P.ent)c.fillRect(T(x),T(P.y1+1),TILE,TILE);
+ c.strokeStyle='rgba(0,0,0,.13)';c.lineWidth=1;c.beginPath();for(let x=P.x0+1;x<=P.x1;x++){c.moveTo(T(x),Y);c.lineTo(T(x),Y+Hd)}for(let y=P.y0+1;y<=P.y1;y++){c.moveTo(X,T(y));c.lineTo(X+Wd,T(y))}c.stroke();
+ c.strokeStyle='#7d7f84';c.lineWidth=4;c.strokeRect(X+2,Y+2,Wd-4,Hd-4);
+ c.strokeStyle='#ffd23f';c.lineWidth=3;c.strokeRect(X+8,Y+8,Wd-16,Hd-16);
+ c.lineWidth=2.5;c.beginPath();for(const k of [2,8]){c.moveTo(T(P.x0+k),Y+8);c.lineTo(T(P.x0+k),Y+Hd*.42)}c.stroke();
+ c.fillStyle=P.cor;c.globalAlpha=.85;c.fillRect(X+T(2.6),Y+T(.55),T(4.8),T(1));c.globalAlpha=1;
+ c.font='700 15px Fredoka,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(P.nome,X+Wd/2,Y+T(1.05));
+ c.font='700 11px Fredoka,sans-serif';c.fillStyle='#ffd23f';c.fillText(P===PATIOS.hosp?'EMBARQUE / DESEMBARQUE DE FERIDOS':'ENTREGA DE PRESOS',X+Wd/2,Y+T(2.2));
+ c.textBaseline='alphabetic';c.textAlign='left';c.restore()}}
 function paintCondo(c){c.save();c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1.5;
  for(let x=11;x<=29;x++){c.beginPath();c.moveTo(T(x),T(-13));c.lineTo(T(x),T(-12.2));c.moveTo(T(x),T(-8));c.lineTo(T(x),T(-8.8));c.stroke()}
  c.fillStyle='rgba(255,255,255,.55)';c.font='700 16px Fredoka,sans-serif';c.textAlign='center';c.fillText('ESTACIONAMENTO',T(20),T(-10.2));
@@ -2241,7 +2256,7 @@ function paintStatic(c,x0,y0,w,h){
  c.fillStyle='#6d4426';c.fillRect(40*TILE,53*TILE+14,4,12);c.fillRect(46*TILE+26,53*TILE+14,4,12);
  // boat
  c.fillStyle='#c0392b';c.beginPath();c.moveTo(T(60),T(54.3));c.lineTo(T(62.5),T(54.3));c.lineTo(T(62),T(54.8));c.lineTo(T(60.4),T(54.8));c.closePath();c.fill();
- {const ve=(ax,ay,bx,by)=>!(T(bx)<x0||T(ax)>x0+w||T(by)<y0||T(ay)>y0+h);if(ve(14,32,34,49)||ve(37,14,52,16))paintPlaza(c);if(ve(58,14,81,29))paintCampo(c);if(ve(8,-14,32,-3))paintCondo(c)}
+ {const ve=(ax,ay,bx,by)=>!(T(bx)<x0||T(ax)>x0+w||T(by)<y0||T(ay)>y0+h);if(ve(14,32,34,49)||ve(37,14,52,16))paintPlaza(c);if(ve(58,14,81,29))paintCampo(c);if(ve(8,-14,32,-3))paintCondo(c);if(ve(58,70,98,77))paintPatios(c)}
  const M=120;
  sombrasChao(c,x0,y0,w,h);
  paintFeatures(c,x0,y0,w,h);
@@ -5151,7 +5166,7 @@ function drawCena(){
  if(vis(T(NATAL.x),T(NATAL.y)))list.push({x:T(NATAL.x),y:T(NATAL.y),f:()=>drawNatal(ctx)});if(vis(T(NATAL.x+2.4),T(NATAL.y+.7)))list.push({x:T(NATAL.x+2.4),y:T(NATAL.y+.7),f:()=>drawNoel(ctx)});if(vis(T(27),T(35.4)))list.push({x:T(27),y:T(35.4),f:()=>drawTreno(ctx)});if(vis(T(24),T(40)))pombosItens(list);
  if(trabalho&&trabalho.entrega){const e=trabalho.entrega;list.push({x:e.x,y:e.y,k:1e9,f:()=>drawEntrega(ctx)});if(eu)list.push({x:eu.x,y:eu.y,k:1e9+1,f:()=>drawSetaPe(ctx,e)})}
  if(SOC&&SOC.fase!=='levando'&&eu&&!eu.rm)socLista(list,SOC,true);
- if(eu&&!eu.rm&&vis(polPatio().x,polPatio().y))list.push({x:polPatio().x,y:polPatio().y,k:-1e8,g:1,f:()=>drawPatio(ctx)});if(POL&&POL.fase!=='levando'&&POL.fase!=='embarcando'&&eu&&!eu.rm)polLista(list,POL,true);if(POL&&POL.fase==='levando'&&eu&&!eu.rm)list.push({x:eu.x,y:eu.y,k:1e9+3,f:()=>drawPresoTag(ctx)});
+ if(eu&&!eu.rm&&POL&&POL.fase==='levando')list.push({x:polPatio().x,y:polPatio().y,k:-1e8,g:1,f:()=>drawPatio(ctx,PATIOS.deleg)});if(eu&&!eu.rm&&SOC&&SOC.fase==='levando')list.push({x:patioC(PATIOS.hosp).x,y:patioC(PATIOS.hosp).y,k:-1e8,g:1,f:()=>drawPatio(ctx,PATIOS.hosp)});if(POL&&POL.fase!=='levando'&&POL.fase!=='embarcando'&&eu&&!eu.rm)polLista(list,POL,true);if(POL&&POL.fase==='levando'&&eu&&!eu.rm)list.push({x:eu.x,y:eu.y,k:1e9+3,f:()=>drawPresoTag(ctx)});
  if(eu&&!eu.rm&&POLS.size){const vis3=[...POLS.entries()].filter(([id,S])=>{if(Date.now()-S.t0>8*60000||!others.has(id)){POLS.delete(id);return false}return Math.hypot(S.x-eu.x,S.y-eu.y)<T(25)}).sort((A,B)=>Math.hypot(A[1].x-eu.x,A[1].y-eu.y)-Math.hypot(B[1].x-eu.x,B[1].y-eu.y)).slice(0,2);for(const [,S] of vis3)polLista(list,S,false)}
  {const al=polAlvo();if(al&&eu&&!eu.rm){if(POL.fase==='levando')list.push({x:al.x,y:al.y,k:1e9,f:()=>drawEntrega(ctx,al)});list.push({x:eu.x,y:eu.y,k:1e9+2,f:()=>drawSetaPe(ctx,al)})}}
  if(eu&&!eu.rm&&SOCS.size){const vis2=[...SOCS.entries()].filter(([id,S])=>{if(Date.now()-S.t0>8*60000||!others.has(id)){SOCS.delete(id);return false}return Math.hypot(S.cx-eu.x,S.cy-eu.y)<T(25)}).sort((A,B)=>Math.hypot(A[1].cx-eu.x,A[1].cy-eu.y)-Math.hypot(B[1].cx-eu.x,B[1].cy-eu.y)).slice(0,2);for(const [,S] of vis2)socLista(list,S,false)}
@@ -6630,7 +6645,7 @@ function socNovo(){if(!eu)return;let best=null;for(let k=0;k<200;k++){const tx=8
  Som.play('sirene');toast('🚑 Chamado do SAMU ('+SOC_ROT[SOC.tipo]+'): '+SOC.txt+'. Siga a seta amarela e ligue a sirene!',5000)}
 function socFim(){if(SOC&&SOC.tipo==='grave'&&SOC.fase!=='levando')emitEv('soc',{s:0});SOC=null;socMini(null)}
 function socTraseira(){const vp=trabalho&&trabalho.vp;if(!vp)return null;return{x:vp.x-Math.cos(vp.ang)*66,y:vp.y-Math.sin(vp.ang)*66}}
-function socAlvo(){if(!SOC)return null;if(SOC.fase==='maca'){const r=socTraseira();return r?{x:r.x,y:r.y,rotulo:'🚑 Traseira'}:null}if(SOC.fase==='levando'){const f=hosp.front;return{x:(f[0]+.5)*TILE,y:(f[1]+.5)*TILE,rotulo:'🏥 Hospital'}}return SOC.fase==='indo'||SOC.fase==='cena'?{x:SOC.vx,y:SOC.vy,rotulo:'🆘 Vítima'}:null}
+function socAlvo(){if(!SOC)return null;if(SOC.fase==='maca'){const r=socTraseira();return r?{x:r.x,y:r.y,rotulo:'🚑 Traseira'}:null}if(SOC.fase==='levando'){const c=patioC(PATIOS.hosp);return{x:c.x,y:c.y,rotulo:'🏥 Pátio do Hospital'}}return SOC.fase==='indo'||SOC.fase==='cena'?{x:SOC.vx,y:SOC.vy,rotulo:'🆘 Vítima'}:null}
 setInterval(()=>{if(!SOC||SOC.fase!=='maca'||!eu)return;const dx=eu.x-SOC.mx,dy=eu.y-SOC.my,d=Math.hypot(dx,dy),L=30;if(d>L){SOC.mx+=dx/d*(d-L);SOC.my+=dy/d*(d-L);SOC.ma=Math.atan2(dy,dx)}
  const r=socTraseira();if(!r||Math.hypot(SOC.mx-r.x,SOC.my-r.y)<T(1.4)||Math.hypot(eu.x-r.x,eu.y-r.y)<T(1.1)){SOC.fase='embarcando';SOC.emb=performance.now();SOC.ex=r?r.x:SOC.mx;SOC.ey=r?r.y:SOC.my;Som.play('porta');
   setTimeout(()=>{if(!SOC)return;SOC.fase='levando';const pv=parados.get('v'+eu.id);if(pv)pv.aberta=false;Som.play('porta');toast('🚑 Vítima embarcada! Toque em "Voltar à ambulância" e leve ao Hospital com a sirene ligada.',5000)},1000)}},100);
@@ -6640,7 +6655,10 @@ setInterval(()=>{if(!eu||!trabalho||!SOC_JOB(trabalho.job)){if(SOC)socFim();retu
  if(Date.now()-SOC.t0>7*60000){toast('⏱️ O chamado expirou. Outro SAMU atendeu.',3500);socFim();SOC_PROX=Date.now()+20000;return}
  const d=Math.hypot(eu.x-SOC.vx,eu.y-SOC.vy)/TILE;
  if(SOC.fase==='indo'&&d<7){SOC.fase='cena';if(naAmb){eu.path=[];eu.tx=eu.x;eu.ty=eu.y}toast('🩺 Chegou, socorrista! Toque em Prestar socorro.',3500);socBotao()}
- if(SOC.fase==='levando'&&naAmb){const f=hosp.front,dh=Math.hypot(eu.x-(f[0]+.5)*TILE,eu.y-(f[1]+.5)*TILE)/TILE;if(dh<6&&!SOC.pagando)socPagar()}
+ if(SOC.fase==='levando'&&!SOC.pagando){const f=hosp.front,px=(f[0]+.5)*TILE,py=(f[1]+.5)*TILE,vp=trabalho.vp,amb=naAmb?{x:eu.x,y:eu.y}:vp,
+  naPorta=!naAmb&&vp&&Math.hypot(eu.x-px,eu.y-py)/TILE<3.5&&Math.hypot(vp.x-px,vp.y-py)/TILE<12;
+  if(noPatio(PATIOS.hosp,amb)||naPorta){toast('🏥 A equipe do hospital levou '+SOC.nome+' para dentro. Paciente entregue!',4000);socPagar()}
+  else if(!naAmb&&!SOC.avisoPe){SOC.avisoPe=1;toast('🚑 O ferido continua na ambulância. Volte e entre no PÁTIO do hospital (área amarela).',5000)}}
  if(SOC.fase==='cena'&&d>10){SOC.fase='indo';socBotao()}},400);
 function socBotao(){let b=document.getElementById('socBtn');if(!SOC||SOC.fase!=='cena'){if(b)b.remove();return}
  if(!b){b=document.createElement('button');b.id='socBtn';b.className='btn';b.textContent='🩺 Prestar socorro';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:40;font-size:17px;padding:12px 22px;box-shadow:0 0 0 3px #fff,0 6px 20px rgba(0,0,0,.4)';
@@ -6832,11 +6850,9 @@ function polNovo(){if(!eu)return;const cena=polSorteia(),L=polLugar(cena[1]==='f
  Som.play('sirene');toast('📻 COPOM: ocorrência '+POL_ROT[POL.tipo]+' · '+POL.txt+'. Siga a seta amarela'+(cena[1]==='fuga'?', ligue a sirene e encoste no carro!':'!'),5500)}
 function polFim(){if(POL&&POL.cena==='assalto'&&POL.fase!=='levando'&&POL.fase!=='entregando')emitEv('pol',{s:0});POL=null;polMini(null);polBotao()}
 // pátio da delegacia: vaga pintada na rua em frente à porta; a viatura encosta ali e o preso é levado para dentro sozinho
-let _POL_PATIO=null;function polPatio(){if(_POL_PATIO)return _POL_PATIO;const f=deleg.front,t=nearestCarTile((f[0]+.5)*TILE,(f[1]+.5)*TILE,8)||[f[0],f[1]+2];return _POL_PATIO={x:(t[0]+.5)*TILE,y:(t[1]+.5)*TILE,tx:t[0],ty:t[1]}}
-function drawPatio(c){const P=polPatio(),x0=(P.tx-1)*TILE+3,y0=P.ty*TILE+3,W=3*TILE-6,H=TILE-6,ativo=POL&&POL.fase==='levando',pl=ativo?.7+Math.sin(now*5)*.3:.9;
- c.save();c.globalAlpha=pl;c.fillStyle=ativo?'rgba(255,210,63,.28)':'rgba(255,210,63,.14)';c.fillRect(x0,y0,W,H);c.strokeStyle='#ffd23f';c.lineWidth=2.4;c.strokeRect(x0,y0,W,H);
- c.save();c.beginPath();c.rect(x0,y0,W,H);c.clip();c.lineWidth=1.5;c.beginPath();for(let k=-H;k<W;k+=9){c.moveTo(x0+k,y0+H);c.lineTo(x0+k+H,y0)}c.globalAlpha=pl*.45;c.stroke();c.restore();
- c.font='bold 10px Fredoka,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.65)';c.strokeText('PÁTIO DA DELEGACIA',x0+W/2,y0+H/2);c.fillStyle='#ffd23f';c.fillText('PÁTIO DA DELEGACIA',x0+W/2,y0+H/2);c.textBaseline='alphabetic';c.textAlign='left';c.restore()}
+function polPatio(){const P=PATIOS.deleg,c=patioC(P);return{x:c.x,y:c.y,tx:Math.floor(c.x/TILE),ty:Math.floor(c.y/TILE)}}
+function drawPatio(c,P){const X=T(P.x0)+8,Y=T(P.y0)+8,Wd=T(P.x1+1-P.x0)-16,Hd=T(P.y1+1-P.y0)-16,pl=.55+Math.sin(now*5)*.35;
+ c.save();c.globalAlpha=pl;c.fillStyle='rgba(255,210,63,.22)';c.fillRect(X,Y,Wd,Hd);c.strokeStyle='#ffd23f';c.lineWidth=4;c.strokeRect(X,Y,Wd,Hd);c.restore()}
 function polViat(){const vp=trabalho&&trabalho.vp;return vp?{x:vp.x,y:vp.y}:null}
 function polAlvo(){if(!POL)return null;const f=POL.fase;
  if(f==='fuga')return{x:POL.car.x,y:POL.car.y,rotulo:'🚗 Fugitivo'};
@@ -6860,7 +6876,7 @@ setInterval(()=>{if(!POL||!eu)return;const dt=.05;
   return}
  if(POL.fase==='conduzir'){const dx=eu.x-POL.x,dy=eu.y-POL.y,d=Math.hypot(dx,dy),L=24;if(d>L){const k=Math.min(d-L,90*dt*2);POL.x+=dx/d*k;POL.y+=dy/d*k;POL.mv=1}else POL.mv=0;POL.dir=dx<0?-1:1;
   const v=polViat();if(v&&Math.hypot(POL.x-v.x,POL.y-v.y)<T(1.5)){POL.fase='embarcando';POL.emb=performance.now();POL.ex=v.x;POL.ey=v.y;Som.play('porta');
-   setTimeout(()=>{if(!POL)return;POL.fase='levando';Som.play('porta');toast('🔒 Preso no banco de trás! Toque em "Voltar à viatura" e encoste no PÁTIO da Delegacia.',5000)},900)}}},50);
+   setTimeout(()=>{if(!POL)return;POL.fase='levando';Som.play('porta');toast('🔒 Preso no banco de trás! Toque em "Voltar à viatura" e entre no PÁTIO da Delegacia.',5000)},900)}}},50);
 setInterval(()=>{if(!eu||!trabalho||trabalho.job!=='policia'){if(POL)polFim();return}
  const naV=!!trabalho.veic,comV=naV||!!trabalho.vp;
  if(!POL){if(comV&&Date.now()>POL_PROX)polNovo();return}
@@ -6870,9 +6886,9 @@ setInterval(()=>{if(!eu||!trabalho||trabalho.job!=='policia'){if(POL)polFim();re
  if(POL.fase==='indo'&&d<7){POL.fase='cena';if(naV){eu.path=[];eu.tx=eu.x;eu.ty=eu.y}toast('👮 No local! Toque em Atender ocorrência.',3500);polBotao()}
  if(POL.fase==='cena'&&d>10){POL.fase='indo';polBotao()}
  if(POL.fase==='levando'&&!POL.pagando){const f=deleg.front,px=(f[0]+.5)*TILE,py=(f[1]+.5)*TILE,P=polPatio(),vp=trabalho.vp,car=naV?{x:eu.x,y:eu.y}:vp,
-  noPatio=car&&Math.hypot(car.x-P.x,car.y-P.y)/TILE<2.6,naPorta=naV?Math.hypot(eu.x-px,eu.y-py)/TILE<6:(vp&&Math.hypot(eu.x-px,eu.y-py)/TILE<3.5&&Math.hypot(vp.x-px,vp.y-py)/TILE<12);
-  if(noPatio||naPorta){POL.fase='entregando';POL.ent=performance.now();POL.x=car.x;POL.y=car.y;POL.ex=px;POL.ey=py;if(naV){eu.path=[];eu.tx=eu.x;eu.ty=eu.y}Som.play('porta');toast('🚔 '+POL.nome+' foi levado para dentro da delegacia. Prisão efetuada!',4000);polPagar(true)}
-  else if(!naV&&!POL.avisoPe){POL.avisoPe=1;toast('🔒 O preso continua no banco de trás. Volte à viatura e encoste no PÁTIO da delegacia (vaga amarela).',5000)}}},400);
+  noPatio_=noPatio(PATIOS.deleg,car),naPorta=!naV&&(vp&&Math.hypot(eu.x-px,eu.y-py)/TILE<3.5&&Math.hypot(vp.x-px,vp.y-py)/TILE<12);
+  if(noPatio_||naPorta){POL.fase='entregando';POL.ent=performance.now();POL.x=car.x;POL.y=car.y;POL.ex=px;POL.ey=py;if(naV){eu.path=[];eu.tx=eu.x;eu.ty=eu.y}Som.play('porta');toast('🚔 '+POL.nome+' foi levado para dentro da delegacia. Prisão efetuada!',4000);polPagar(true)}
+  else if(!naV&&!POL.avisoPe){POL.avisoPe=1;toast('🔒 O preso continua no banco de trás. Volte à viatura e entre no PÁTIO da delegacia (área amarela).',5000)}}},400);
 function polBotao(){let b=document.getElementById('polBtn');if(!POL||POL.fase!=='cena'){if(b)b.remove();return}
  if(!b){b=document.createElement('button');b.id='polBtn';b.className='btn';b.textContent='👮 Atender ocorrência';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:40;font-size:17px;padding:12px 22px;box-shadow:0 0 0 3px #fff,0 6px 20px rgba(0,0,0,.4)';
   b.onclick=()=>{if(!POL)return;if(trabalho&&trabalho.veic)$('workVeic').onclick();b.remove();POL.fase='jogo';irPara(POL.x-22,POL.y+4,()=>{});polMini()};document.body.appendChild(b)}}
