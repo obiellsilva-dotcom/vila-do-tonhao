@@ -25,6 +25,8 @@ cp "$TMP/assetlinks.json" site/public/.well-known/assetlinks.json; cp "$TMP/icon
 [ -d "$TMP/carregar" ] && mkdir -p site/public/carregar && cp -r "$TMP/carregar/"* site/public/carregar/
 [ -d "$TMP/viaturas" ] && mkdir -p site/public/viaturas && cp -r "$TMP/viaturas/"* site/public/viaturas/
 mkdir -p site/public/libs && cp -r "$TMP/libs/"* site/public/libs/
+# arquivos de a/ têm o nome = conteúdo (hash): o celular pode guardar para sempre e não precisa perguntar de novo ao abrir o jogo
+printf '/a/*\n  Cache-Control: public, max-age=31536000, immutable\n' > site/public/_headers
 git add site
 if git diff --cached --quiet; then echo "Nada mudou no site."; else git commit -qm "Site $V"; git push -q origin main; echo "Enviado ao main."; fi
 git checkout -q "$RAMO"
