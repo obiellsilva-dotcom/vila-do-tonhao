@@ -821,7 +821,8 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const money=n=>'R$ '+Math.round(n).toLocaleString('pt-BR');
 function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function circ(c,x,y,r){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
-function shade(hex,amt){amt=Math.round(amt);const n=parseInt(hex.slice(1),16);let r=clamp((n>>16)+amt,0,255),g=clamp((n>>8&255)+amt,0,255),b=clamp((n&255)+amt,0,255);return'#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+const SHADE_M=new Map();function shade(hex,amt){const kM=hex+'|'+amt;let rM=SHADE_M.get(kM);if(rM!==undefined)return rM;if(SHADE_M.size>4000)SHADE_M.clear();rM=shade0(hex,amt);SHADE_M.set(kM,rM);return rM}
+function shade0(hex,amt){amt=Math.round(amt);const n=parseInt(hex.slice(1),16);let r=clamp((n>>16)+amt,0,255),g=clamp((n>>8&255)+amt,0,255),b=clamp((n&255)+amt,0,255);return'#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
 const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/^@/,'').trim();
 const T=v=>v*TILE;
 
@@ -1897,7 +1898,7 @@ function loteChao(L){const X=v=>T(v),c=ctx,{x,y,w,fy,gx,dx}=L;c.fillStyle='#86c4
  c.fillStyle='#c9c2b4';c.fillRect(X(gx)+2,X(L.hy),T(2)-4,T(fy-L.hy+1)+T(1));c.fillStyle='rgba(0,0,0,.12)';for(let yy=L.hy;yy<=fy+1;yy++)c.fillRect(X(gx)+2,X(yy),T(2)-4,1);
  c.fillStyle='#d9cbb0';c.fillRect(X(dx)+6,X(L.hy+L.hh),TILE-12,T(fy-L.hy-L.hh+1)+8);c.fillStyle='rgba(120,90,50,.25)';for(let yy=L.hy+L.hh;yy<=fy;yy++)for(let k=0;k<2;k++)c.fillRect(X(dx)+8+k*9,X(yy)+4+k*10,7,6);
  if(L.pool){const [px,py]=L.pool;c.fillStyle='#e9e3d6';c.fillRect(X(px)+2,X(py)+2,T(2)-4,T(2)-4);c.fillStyle='#3aa0d8';c.fillRect(X(px)+6,X(py)+6,T(2)-12,T(2)-12);c.fillStyle='rgba(255,255,255,.35)';for(let k=0;k<4;k++){const ox=Math.sin(now*1.3+k)*6;c.fillRect(X(px)+12+ox,X(py)+10+k*11,18,1.4)}}}
-function loteGrade(x0,y0,x1,y1,alto,cor){const h=alto?24:10;isoBox(ctx,x0,y0,x1,y1,0,h,cor);isoBox(ctx,x0-.5,y0-.5,x1+.5,y1+.5,h,h+1.6,shade(cor,-22));if(!alto){const A=isoP(x0,y1),Bq=isoP(x1,y1),n=Math.max(1,Math.round(Math.hypot(Bq[0]-A[0],Bq[1]-A[1])/3.2));ctx.strokeStyle='#2f343b';ctx.lineWidth=.8;for(let i=0;i<=n;i++){const u=i/n,px=A[0]+(Bq[0]-A[0])*u,py=A[1]+(Bq[1]-A[1])*u;ctx.beginPath();ctx.moveTo(px,py-h-1.6);ctx.lineTo(px,py-h-11);ctx.stroke()}ctx.beginPath();ctx.moveTo(A[0],A[1]-h-11);ctx.lineTo(Bq[0],Bq[1]-h-11);ctx.stroke()}}
+function loteGrade(x0,y0,x1,y1,alto,cor){const h=alto?24:10;isoBox(ctx,x0,y0,x1,y1,0,h,cor);isoBox(ctx,x0-.5,y0-.5,x1+.5,y1+.5,h,h+1.6,shade(cor,-22));if(!alto){const A=isoP(x0,y1),Bq=isoP(x1,y1),n=Math.max(1,Math.round(Math.hypot(Bq[0]-A[0],Bq[1]-A[1])/3.2));ctx.strokeStyle='#2f343b';ctx.lineWidth=.8;ctx.beginPath();for(let i=0;i<=n;i++){const u=i/n,px=A[0]+(Bq[0]-A[0])*u,py=A[1]+(Bq[1]-A[1])*u;ctx.moveTo(px,py-h-1.6);ctx.lineTo(px,py-h-11)}ctx.moveTo(A[0],A[1]-h-11);ctx.lineTo(Bq[0],Bq[1]-h-11);ctx.stroke()}}
 function lotePortao(x0,x1,y,aberto,alto){const h=alto?24:20,s=aberto*(x1-x0)*.92;isoBox(ctx,x0-2,y-2,x0+1,y+2,0,h+4,'#9aa1a8');isoBox(ctx,x1-1,y-2,x1+2,y+2,0,h+4,'#9aa1a8');
  const A=isoP(x0+s+1,y+1),Bq=isoP(x1+s-1,y+1),n=Math.max(2,Math.round((x1-x0)/4));ctx.strokeStyle='#2f343b';ctx.lineWidth=1.1;for(let i=0;i<=n;i++){const u=i/n,px=A[0]+(Bq[0]-A[0])*u,py=A[1]+(Bq[1]-A[1])*u;ctx.beginPath();ctx.moveTo(px,py-1);ctx.lineTo(px,py-h);ctx.stroke()}
  ctx.lineWidth=1.6;for(const z of [2,h*.5,h]){ctx.beginPath();ctx.moveTo(A[0],A[1]-z);ctx.lineTo(Bq[0],Bq[1]-z);ctx.stroke()}}
@@ -2958,8 +2959,13 @@ function paredeDeco(c,ax,ay,bx,by,H){const P=isoP(ax,ay),Q=isoP(bx,by),L=(u,z)=>
  quad(0,1,AZ,AZ+3,'#f3ead8');quad(0,1,AZ+3,H,'#b5654a');c.strokeStyle='rgba(70,30,20,.45)';c.lineWidth=.7;
  for(let z=AZ+3+5,row=0;z<H-1;z+=5,row++){const a=L(0,z),b=L(1,z);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();for(let u=(row%2)*.125;u<1;u+=.25){const m=L(u,z),n=L(u,z+5);c.beginPath();c.moveTo(m[0],m[1]);c.lineTo(n[0],n[1]);c.stroke()}}
  quad(0,1,H-3,H,'#5a3418')}
-function drawBanca(c,bc,fade){const x0=T(bc.x0)+3,x1=T(bc.x1)-3,y0=T(bc.y)+3,y1=T(bc.y+1)-3,cores=[['#e74c3c','#fff'],['#2e86c1','#fff'],['#27ae60','#fff7d6'],['#f39c12','#fff'],['#8e44ad','#fff']],[ca,cb]=cores[bc.i%5],fr=['#e74c3c','#f1c40f','#27ae60','#e67e22','#8e44ad','#f5b041','#7fb83a'];
- c.save();if(fade)c.globalAlpha=.35;sombraChao(c,x0,y0,x1,y1);
+// barraca da feira pronta numa imagem (antes: ~30 caixinhas desenhadas do zero em todo quadro)
+const BANCA_C=new Map();function drawBanca(c,bc,fade){let a=BANCA_C.get(bc.i);
+ if(!a){const x0=T(bc.x0),x1=T(bc.x1),y0=T(bc.y),y1=T(bc.y+1),m=24,S=2,L=isoP(x0,y1)[0]-m,R=isoP(x1,y0)[0]+m,Tp=isoP(x0,y0)[1]-70,Bt=isoP(x1,y1)[1]+m,cv=document.createElement('canvas');
+  cv.width=Math.ceil((R-L)*S);cv.height=Math.ceil((Bt-Tp)*S);const g=cv.getContext('2d');g.setTransform(S,0,0,S,-L*S,-Tp*S);try{drawBanca0(g,bc,false,true)}catch(e){}a={cv,L,Tp,w:R-L,h:Bt-Tp};BANCA_C.set(bc.i,a)}
+ c.save();if(fade)c.globalAlpha=.35;sombraChao(c,T(bc.x0)+3,T(bc.y)+3,T(bc.x1)-3,T(bc.y+1)-3);c.drawImage(a.cv,a.L,a.Tp,a.w,a.h);c.restore()}
+function drawBanca0(c,bc,fade,semSombra){const x0=T(bc.x0)+3,x1=T(bc.x1)-3,y0=T(bc.y)+3,y1=T(bc.y+1)-3,cores=[['#e74c3c','#fff'],['#2e86c1','#fff'],['#27ae60','#fff7d6'],['#f39c12','#fff'],['#8e44ad','#fff']],[ca,cb]=cores[bc.i%5],fr=['#e74c3c','#f1c40f','#27ae60','#e67e22','#8e44ad','#f5b041','#7fb83a'];
+ c.save();if(fade)c.globalAlpha=.35;if(!semSombra)sombraChao(c,x0,y0,x1,y1);
  for(const [px,py] of [[x0,y0],[x1-3,y0],[x0,y1-3],[x1-3,y1-3]])isoBox(c,px,py,px+3,py+3,0,36,'#7a4a2a');
  const fy0=bc.fundo?y1-11:y0,fy1=bc.fundo?y1:y0+11; // balcão do lado do corredor
  isoBox(c,x0+2,fy0,x1-2,fy1,0,14,'#a0703f');
@@ -8449,7 +8455,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
 $('cardSocial').onclick=()=>{if(selected&&selected.isPlayer)verPerfil(selected)};
 
 /* ----- aviso de versão nova do site ----- */
-const VERSAO_JOGO='v20261204e';
+const VERSAO_JOGO='v20261204f';
 setInterval(()=>{if(location.protocol!=='https:')return;fetch('/?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t.includes("VERSAO_JOGO='v")&&!t.includes(VERSAO_JOGO))confirmar('🆕 Atualização!','Saiu uma versão nova da cidade. Recarregue para jogar com as novidades.',()=>location.reload())}).catch(()=>{})},180000);
 
 /* ----- menu lateral, empregos e boas-vindas ----- */
