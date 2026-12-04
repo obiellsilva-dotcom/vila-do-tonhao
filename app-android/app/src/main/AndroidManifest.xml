@@ -8,6 +8,8 @@
     <!-- rádio de voz (polícia/SAMU): só grava enquanto a pessoa segura o botão FALAR no jogo -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- microfone é opcional: sem isto o Google tira da loja aparelhos sem microfone (TVs, alguns tablets) -->
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <application
         android:allowBackup="true"
