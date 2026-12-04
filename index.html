@@ -313,6 +313,18 @@ body:has(#portaBtn:not(.hidden)) #work #workVeic{display:none!important}
 #radio .rlcd div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#radio .rlcd .l2{font-size:9.5px;opacity:.85}
 #radio .rptt{flex:1;border-radius:8px;border:1px solid #000;background:linear-gradient(#3a3d42,#222428);color:#ffc94a;font:800 12px Fredoka,sans-serif;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;padding:4px 2px;min-height:30px}
 #radio .rptt.tx{background:linear-gradient(#e03a3a,#a51f1f);color:#fff;box-shadow:0 0 10px rgba(255,60,60,.7)}
+/* rádio compacto (v20261204e): 2 linhas baixas + aba amarela "Esconder" bem visível */
+#radio .rcorpo{flex-direction:column;gap:5px;padding:5px 6px 6px;max-width:430px}
+#radio .rlinha{display:flex;gap:5px;min-width:0;align-items:stretch}
+#radio .rsec{padding:3px}#radio .rteclas{flex:1.25}#radio .rluz{flex:1}
+#radio .rrow .rk{height:34px;padding:0 0 4px;font-size:10.5px}#radio .rrow .rk u{display:none}
+body:has(#radio:not(.min):not(.hidden)) #polBtn,body:has(#radio:not(.min):not(.hidden)) #socBtn{bottom:calc(206px + env(safe-area-inset-bottom,0px))!important}
+#radio .rslide{margin-top:0;height:100%}#radio .rtrilho{height:34px}
+#radio .rlcd{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;font-size:10px}
+#radio .rpeq{width:40px;flex:none;flex-direction:row;gap:2px;height:38px;font-size:12px}#radio .rpeq small{font-size:11px}
+#radio .rptt{flex:1.1;min-height:38px;font-size:13px}
+#radio .rfecha{position:absolute;top:-29px;right:10px;height:29px;padding:0 13px;border-radius:10px 10px 0 0;background:#ffc94a;color:#2b1a20;font:800 13.5px Fredoka,sans-serif;border:2px solid #050506;border-bottom:0;cursor:pointer;box-shadow:0 -3px 8px rgba(0,0,0,.3)}
+#radio .rfecha:active{filter:brightness(.9)}
 body:has(#radio:not(.min):not(.hidden)) #joy{bottom:calc(212px + env(safe-area-inset-bottom,0px))}
 body:has(#radio:not(.min):not(.hidden)) #portaBtn{bottom:calc(208px + env(safe-area-inset-bottom,0px))}
 body:has(#radio:not(.min):not(.hidden)) #zoom{bottom:calc(298px + env(safe-area-inset-bottom,0px))}
@@ -611,12 +623,10 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
 </div>
 
 <div id="radio" class="hidden min"><button id="radTab" aria-label="abrir o rádio"><svg viewBox="0 0 20 24" aria-hidden="true"><rect x="12" y="0" width="2.6" height="9" rx="1.2" fill="#ffc94a"/><rect x="3" y="6" width="14" height="18" rx="3" fill="#ffc94a"/><rect x="5.5" y="8.5" width="9" height="5" rx="1" fill="#2b1a20"/><path d="M6 16.5h8M6 19h8M6 21.5h8" stroke="#2b1a20" stroke-width="1.3"/></svg>›</button>
-<div class="rcorpo"><div class="rsec rsir"><div class="rtit"><b>●</b> SINALIZAÇÃO</div>
-<div class="rrow"><button class="rk amb" data-sm="0"><u>⏻</u>STBY<i></i></button><button class="rk" data-sm="2"><u>∿</u>WAIL<i></i></button><button class="rk" data-sm="3"><u>⋀⋀</u>YELP<i></i></button><button class="rk amb" id="radHorn"><u>📯</u>HORN<i></i></button></div>
-<div class="rslide"><span>LUZ</span><div class="rtrilho" id="radSlide"><b data-g="0">DESL</b><b data-g="1">DUPLA</b><b data-g="2">RÁPIDA</b><em id="radKnob"></em></div></div></div>
-<div class="rsec rcom"><div class="rtit">RÁDIO <span id="radOrg">PM-SP</span></div><div class="rlcd"><div id="radL1">CH1 · COPOM</div><div class="l2" id="radL2">Canal livre</div></div>
-<div class="rrow2"><button class="rk" id="radCh">CH<small>1</small></button><button class="rk" id="radMudo">🔊</button><button class="rk" id="radFecha" aria-label="fechar o rádio">▾</button></div>
-<button class="rptt" id="radPtt">🎙️ FALAR</button></div></div></div>
+<div class="rcorpo"><button id="radFecha" class="rfecha" aria-label="esconder o rádio">▼ Esconder</button>
+<div class="rlinha"><div class="rsec rsir rteclas"><div class="rrow"><button class="rk amb" data-sm="0"><u>⏻</u>STBY<i></i></button><button class="rk" data-sm="2"><u>∿</u>WAIL<i></i></button><button class="rk" data-sm="3"><u>⋀⋀</u>YELP<i></i></button><button class="rk amb" id="radHorn"><u>📯</u>HORN<i></i></button></div></div>
+<div class="rsec rsir rluz"><div class="rslide"><span>LUZ</span><div class="rtrilho" id="radSlide"><b data-g="0">DESL</b><b data-g="1">DUPLA</b><b data-g="2">RÁPIDA</b><em id="radKnob"></em></div></div></div></div>
+<div class="rlinha"><div class="rlcd"><div><span id="radOrg">PM-SP</span> · <span id="radL1">CH1 · COPOM</span></div><div class="l2" id="radL2">Canal livre</div></div><button class="rk rpeq" id="radCh">CH<small>1</small></button><button class="rk rpeq" id="radMudo">🔊</button><button class="rptt" id="radPtt">🎙️ FALAR</button></div></div></div>
 <button id="portaBtn" class="hidden" aria-label="entrar ou sair do veículo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 4.5h13.5c.9 0 1.7.4 2.3 1.1l7.4 8.2c.5.5.8 1.2.8 1.9V26c0 1.7-1.3 3-3 3H5.5C4.1 29 3 27.9 3 26.5z" fill="#ffc94a"/><path d="M6 7.5h9.8c.5 0 1 .2 1.3.6l5.4 6.2H6z" fill="#2b1a20"/><path d="M8 9.2h4l-3 3.6H8z" fill="#fff" opacity=".35"/><path d="M3 17.2h24" stroke="#b5832a" stroke-width="1.2"/><rect x="6" y="19.3" width="6.5" height="2.4" rx="1.2" fill="#2b1a20"/><path d="M26 12.5l4-1.6v4.6l-3.4.2z" fill="#ffc94a"/></svg><small>Sair</small></button>
 
 <div id="mSocial" class="modal hidden">
@@ -6972,6 +6982,8 @@ function polFim(){if(POL&&POL.cena==='assalto'&&POL.fase!=='levando'&&POL.fase!=
 function polPatio(){const P=PATIOS.deleg,c=patioC(P);return{x:c.x,y:c.y,tx:Math.floor(c.x/TILE),ty:Math.floor(c.y/TILE)}}
 function drawPatio(c,P){const X=T(P.x0)+8,Y=T(P.y0)+8,Wd=T(P.x1+1-P.x0)-16,Hd=T(P.y1+1-P.y0)-16,pl=.55+Math.sin(now*5)*.35;
  c.save();c.globalAlpha=pl;c.fillStyle='rgba(255,210,63,.22)';c.fillRect(X,Y,Wd,Hd);c.strokeStyle='#ffd23f';c.lineWidth=4;c.strokeRect(X,Y,Wd,Hd);c.restore()}
+// policial dentro da viatura: o turno da polícia usa trabalho.ape (a pé), não trabalho.veic
+function polNaV(){return !!(trabalho&&trabalho.job==='policia'&&!trabalho.ape)}
 function polViat(){const vp=trabalho&&trabalho.vp;return vp?{x:vp.x,y:vp.y}:null}
 function polAlvo(){if(!POL)return null;const f=POL.fase;
  if(f==='fuga')return{x:POL.car.x,y:POL.car.y,rotulo:'🚗 Fugitivo'};
@@ -6984,11 +6996,18 @@ function polRota(){const C=POL&&POL.car;if(!C)return;for(let k=0;k<30;k++){const
 function polFugaPasso(dt){const C=POL.car;if(!C.path.length||C.i>=C.path.length){polRota();return}
  const [px,py]=C.path[C.i],dx=px-C.x,dy=py-C.y,d=Math.hypot(dx,dy);if(d<8){C.i++;return}
  const alvo=Math.atan2(dy,dx),da=Math.atan2(Math.sin(alvo-C.ang),Math.cos(alvo-C.ang));C.ang+=da*Math.min(1,dt*7);
- const curva=Math.abs(da)>.6,vmax=(curva?95:150)*(POL.parando?0:1);C.v+=(vmax-C.v)*Math.min(1,dt*(POL.parando?3:1.6));
+ const curva=Math.abs(da)>.6,vmax=(curva?95:150)*(POL.parando||C.trava?0:1);C.v+=(vmax-C.v)*Math.min(1,dt*(POL.parando?3:1.6));
  C.x+=Math.cos(C.ang)*C.v*dt;C.y+=Math.sin(C.ang)*C.v*dt;C.odo=(C.odo||0)+C.v*dt}
-setInterval(()=>{if(!POL||!eu)return;const dt=.05;
- if(POL.fase==='fuga'){polFugaPasso(dt);const C=POL.car,d=Math.hypot(eu.x-C.x,eu.y-C.y);
-  if(trabalho&&trabalho.veic&&d<T(1.6)){C.colado+=dt;if(!POL.avisou){POL.avisou=1;toast('🚨 Encoste! Fique colado no carro para ele parar.',2500)}}else C.colado=Math.max(0,C.colado-dt*.5);
+// a viatura não passa por dentro do carro do fugitivo (andando ou parado)
+function polBate(C,naV){if(!naV)return false;const dx=eu.x-C.x,dy=eu.y-C.y,dd=Math.hypot(dx,dy)||1,R=T(1.05);if(dd>=R)return false;
+ const k=R-dd,nx=eu.x+dx/dd*k,ny=eu.y+dy/dd*k;if(carOk(Math.floor(nx/TILE),Math.floor(ny/TILE))){eu.x=nx;eu.y=ny;eu.tx=nx;eu.ty=ny}
+ if(!C.bateu||now-C.bateu>.8){C.bateu=now;Som.play('porta')}return true}
+setInterval(()=>{if(!POL||!eu)return;const dt=.05;if(POL.fase!=='fuga'&&POL.car)polBate(POL.car,polNaV());
+ if(POL.fase==='fuga'){const C=POL.car,naV=polNaV();
+  // batida: a viatura não atravessa o carro; se ela fica na frente dele, ele freia (fechou o caminho)
+  {const dx=eu.x-C.x,dy=eu.y-C.y,dd=Math.hypot(dx,dy)||1,fr=(dx*Math.cos(C.ang)+dy*Math.sin(C.ang))/dd;C.trava=naV&&dd<T(1.7)&&fr>.55;if(polBate(C,naV))C.v*=.6}
+  polFugaPasso(dt);const d=Math.hypot(eu.x-C.x,eu.y-C.y);
+  if(naV&&d<T(C.trava?2:1.6)){C.colado+=dt*(C.trava?2:1);if(!POL.avisou){POL.avisou=1;toast('🚨 Encoste! Fique colado no carro para ele parar.',2500)}}else C.colado=Math.max(0,C.colado-dt*.5);
   if(C.colado>1.4&&!POL.parando){POL.parando=true;Som.play('buzina');toast('🛑 O fugitivo parou! Desça e faça a abordagem.',3500);
    setTimeout(()=>{if(!POL||POL.fase!=='fuga')return;POL.x=C.x+Math.sin(C.ang)*T(.9);POL.y=C.y-Math.cos(C.ang)*T(.9);POL.cx=C.x;POL.cy=C.y;POL.a=C.ang;POL.fase='cena';polBotao()},1300)}
   if(!POL.parando&&!(eu.gM>0)&&d<T(10)&&Math.random()<dt*.2)toast('🚨 Ligue as luzes e a sirene na perseguição!',2000);
@@ -6997,7 +7016,7 @@ setInterval(()=>{if(!POL||!eu)return;const dt=.05;
   const v=polViat();if(v&&Math.hypot(POL.x-v.x,POL.y-v.y)<T(1.5)){POL.fase='embarcando';POL.emb=performance.now();POL.ex=v.x;POL.ey=v.y;Som.play('porta');
    setTimeout(()=>{if(!POL)return;POL.fase='levando';Som.play('porta');toast('🔒 Preso no banco de trás! Toque na porta 🚪 e entre no PÁTIO da Delegacia.',5000)},900)}}},50);
 setInterval(()=>{if(!eu||!trabalho||trabalho.job!=='policia'){if(POL)polFim();return}
- const naV=!!trabalho.veic,comV=naV||!!trabalho.vp;
+ const naV=polNaV(),comV=naV||!!trabalho.vp;
  if(!POL){if(comV&&Date.now()>POL_PROX)polNovo();return}
  if(Date.now()-POL.t0>(POL.fase==='levando'?12:7)*60000){toast('⏱️ A ocorrência foi encerrada por outra equipe.',3500);polFim();POL_PROX=Date.now()+20000;return}
  if(POL.fase==='fuga'){if(Date.now()-POL.t0>3*60000){toast('💨 O fugitivo escapou. Fica para a próxima!',3500);polFim();POL_PROX=Date.now()+30000}return}
@@ -7010,7 +7029,7 @@ setInterval(()=>{if(!eu||!trabalho||trabalho.job!=='policia'){if(POL)polFim();re
   else if(!naV&&!POL.avisoPe){POL.avisoPe=1;toast('🔒 O preso continua no banco de trás. Volte à viatura e entre no PÁTIO da delegacia (área amarela).',5000)}}},400);
 function polBotao(){let b=document.getElementById('polBtn');if(!POL||POL.fase!=='cena'){if(b)b.remove();return}
  if(!b){b=document.createElement('button');b.id='polBtn';b.className='btn';b.textContent='👮 Atender ocorrência';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:40;font-size:17px;padding:12px 22px;box-shadow:0 0 0 3px #fff,0 6px 20px rgba(0,0,0,.4)';
-  b.onclick=()=>{if(!POL)return;if(trabalho&&trabalho.veic)$('workVeic').onclick();b.remove();POL.fase='jogo';irPara(POL.x-22,POL.y+4,()=>{});polMini()};document.body.appendChild(b)}}
+  b.onclick=()=>{if(!POL)return;if(polNaV())$('workVeic').onclick();b.remove();POL.fase='jogo';irPara(POL.x-22,POL.y+4,()=>{});polMini()};document.body.appendChild(b)}}
 async function polPagar(preso){if(!POL)return;POL.pagando=true;const P0=POL;try{const r=tratar(await api.ocorrenciaPolicia(P0.tipo,P0.tipo==='grave'&&P0.erros<=1,!!preso));if(P0.tipo==='grave')POL_GRAVE_EM=Date.now();
   const antes=polPat(FICHA);if(r.ficha)FICHA=r.ficha;const tot=(r.pago||0)+(r.bonus||0);floatText(eu.x,eu.y-40,'+'+money(tot)+' · +'+(r.xp_ganho||0)+' XP','#7dff9a');Som.play('nivel');
   toast((preso?'🏢 Preso apresentado na delegacia! ':'✅ Ocorrência encerrada! ')+'+'+money(r.pago||0)+(r.bonus?' + bônus '+money(r.bonus):'')+' e +'+(r.xp_ganho||0)+' XP',5500);
@@ -8428,7 +8447,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
 $('cardSocial').onclick=()=>{if(selected&&selected.isPlayer)verPerfil(selected)};
 
 /* ----- aviso de versão nova do site ----- */
-const VERSAO_JOGO='v20261204d';
+const VERSAO_JOGO='v20261204e';
 setInterval(()=>{if(location.protocol!=='https:')return;fetch('/?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t.includes("VERSAO_JOGO='v")&&!t.includes(VERSAO_JOGO))confirmar('🆕 Atualização!','Saiu uma versão nova da cidade. Recarregue para jogar com as novidades.',()=>location.reload())}).catch(()=>{})},180000);
 
 /* ----- menu lateral, empregos e boas-vindas ----- */
