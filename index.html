@@ -6737,7 +6737,7 @@ async function radProx(){if(RAD.tocando||!RAD.fila.length)return;const r=RAD.fil
  $('radCh').onclick=e=>{e.stopPropagation();if(RAD.tx)return;RAD.ch=RAD.ch%3+1;radBip('ini');radPinta()};
  $('radMudo').onclick=e=>{e.stopPropagation();RAD.mudo=!RAD.mudo;if(RAD.mudo)RAD.fila.length=0;radPinta()};
  const pt=$('radPtt');pt.addEventListener('pointerdown',e=>{e.stopPropagation();if(RAD.perm!=='granted')return;e.preventDefault();try{pt.setPointerCapture(e.pointerId)}catch(_){}radFala()});
- pt.addEventListener('click',e=>{e.stopPropagation();if(RAD.perm!=='granted'&&!RAD.tx){radAC();if(RAD.perm==='denied')radMicNegado({name:'NotAllowedError'});else radPedirMic()}});
+ pt.addEventListener('click',e=>{e.stopPropagation();if(RAD.perm!=='granted'&&!RAD.tx){radAC();if(RAD.perm==='denied')radPedirMic();else confirmar('🎙️ Rádio com voz','Para falar no rádio, o jogo precisa usar o microfone <b>só enquanto você segura o botão FALAR</b>.<br><br>Vai aparecer uma janela do celular: toque em <b>Permitir</b>.',null,[['Continuar',radPedirMic]])}});
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])pt.addEventListener(ev,e=>{e.stopPropagation();if(RAD.tx)radPara()});pt.addEventListener('contextmenu',e=>e.preventDefault());
  setInterval(radSync,400)}
 $('viatPainel').onclick=e=>{const t=e.target;if(t.dataset.g!=null)viatSet(+t.dataset.g,null);else if(t.dataset.s!=null)viatSet(null,+t.dataset.s)};
