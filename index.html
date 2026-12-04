@@ -277,11 +277,17 @@ input,select,textarea{font-size:16px!important}button{touch-action:manipulation}
 #viatPainel{margin-top:4px;background:rgba(0,0,0,.25);border-radius:10px;padding:4px 6px}#viatPainel .vl{display:flex;align-items:center;gap:4px;margin:3px 0}#viatPainel span{flex:0 0 64px;text-align:left;font-size:11.5px}#viatPainel i{flex:1;font-style:normal;font-size:11.5px;padding:4px 0;border-radius:8px;background:rgba(255,255,255,.08);cursor:pointer}#viatPainel i.on{background:#ffc94a;color:#2a1a10;font-weight:700}
 #workMin,#msMin{position:absolute;top:2px;right:2px;background:none;border:0;color:var(--gold);font-size:16px;padding:3px 6px;cursor:pointer;line-height:1}
 #missao #msX{right:22px}
-#work.min,#missao.min{width:auto;padding:5px 26px 5px 10px}
+#missao.min{width:auto;padding:5px 26px 5px 10px}
+#work.min{width:auto;padding:0;border-radius:0 12px 12px 0;margin-left:calc(-1 * max(8px,env(safe-area-inset-left,0px)))}#work.min>*:not(#workMin){display:none!important}#work.min #workMin{position:static;display:block;font-size:22px;padding:6px 9px 8px;font-weight:700}
 #work.min #workTxt,#work.min .btn,#missao.min #msTxt,#missao.min #msIr,#missao.min #msX{display:none}
-#work.min::before{content:'💼 Tarefas';font-weight:700;color:var(--gold)}
-#work.min .bar{margin:4px 0 0;width:110px;height:6px}
 #missao.min #msTit{font-size:12px}
+/* botão da porta: entrar e sair do veículo do trabalho, sempre à mão perto do controle */
+#work #workVeic{display:none!important}
+#portaBtn{position:fixed;right:calc(max(16px,env(safe-area-inset-right,0px)) + 96px);bottom:calc(96px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;border:2px solid rgba(255,201,74,.7);background:var(--panel);color:var(--gold);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);font-family:inherit}
+#portaBtn span{font-size:25px;line-height:1}#portaBtn small{font-size:10px;font-weight:700;margin-top:1px}
+#portaBtn.hidden{display:none}
+body.joyEsq #portaBtn{right:auto;left:calc(max(16px,env(safe-area-inset-left,0px)) + 96px)}
+body:has(#tarefa:not(.hidden)) #portaBtn,body:has(.modal:not(.hidden)) #portaBtn,body:has(#card:not(.hidden)) #portaBtn,body.emTour #portaBtn,body:has(#chatPainel.on) #portaBtn{display:none!important}
 
 /* layout novo: topo numa linha, menu embaixo abrindo para cima */
 body.jogando #top{right:131px}body.jogando #top .row:first-child{flex-wrap:nowrap}
@@ -568,11 +574,13 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
 
 <div id="tarefa" class="hidden"><div class="tcena" id="tCena"><div class="tdeco" id="tDeco"></div><div class="ttit" id="tTit"></div><div id="tBox"></div><div class="tfb" id="tFb"></div></div></div>
 <div id="work" class="hidden">
-  <button id="workMin" aria-label="minimizar tarefas">▾</button>
+  <button id="workMin" aria-label="minimizar tarefas">‹</button>
   <div id="workTxt"></div>
   <div class="bar"><i id="workBar"></i></div>
   <button class="btn hidden" id="workGiro">🚨 Luzes e sirene ▾</button><div id="viatPainel" class="hidden"><div class="vl"><span>🚨 Luz</span><i data-g="0">Desl.</i><i data-g="1">Dupla</i><i data-g="2">Rápida</i></div><div class="vl"><span>📢 Sirene</span><i data-s="0">Desl.</i><i data-s="2">Longa</i><i data-s="3">Rápida</i></div></div><button class="btn hidden" id="workVeic">🚚 Usar veículo do trabalho</button><button class="btn ghost" id="workStop">Largar</button>
 </div>
+
+<button id="portaBtn" class="hidden" aria-label="entrar ou sair do veículo"><span>🚪</span><small>Sair</small></button>
 
 <div id="mSocial" class="modal hidden">
   <div class="box" style="max-width:460px;width:100%;max-height:90vh;overflow:auto">
@@ -6614,8 +6622,10 @@ let giroT=null;
 
 // minimizar painel de tarefas e missão (fica guardado no aparelho)
 {const pe=document.createElement('div');pe.id='painelEsq';document.body.appendChild(pe);pe.appendChild($('work'));pe.appendChild($('missao'))}
+{const pb=$('portaBtn'),wv=$('workVeic'),wk=$('work'),sync=()=>{const on=!wk.classList.contains('hidden')&&!wv.classList.contains('hidden'),t=wv.textContent;pb.classList.toggle('hidden',!on);if(on){pb.querySelector('small').textContent=/Descer/.test(t)?'Sair':'Entrar';pb.title=t.replace(/^\S+\s/,'')}};
+ const mo=new MutationObserver(sync);mo.observe(wv,{attributes:true,childList:true,characterData:true,subtree:true});mo.observe(wk,{attributes:true,attributeFilter:['class']});pb.onclick=ev=>{ev.stopPropagation();wv.onclick()};sync()}
 for(const [b,pn,k] of [['workMin','work','cidadeTonhao.workMin'],['msMin','missao','cidadeTonhao.msMin']]){const el=$(pn),bt=$(b);
- const set=v=>{el.classList.toggle('min',v);bt.textContent=v?'▸':'▾';try{localStorage.setItem(k,v?'1':'')}catch(e){}};
+ const set=v=>{el.classList.toggle('min',v);bt.textContent=pn==='work'?(v?'›':'‹'):(v?'▸':'▾');try{localStorage.setItem(k,v?'1':'')}catch(e){}};
  try{if(localStorage.getItem(k))set(true)}catch(e){}
  bt.onclick=ev=>{ev.stopPropagation();set(!el.classList.contains('min'))}}
 function viatPinta(){const p=$('viatPainel');p.querySelectorAll('[data-g]').forEach(e=>e.classList.toggle('on',+e.dataset.g===(eu.gM|0)));p.querySelectorAll('[data-s]').forEach(e=>e.classList.toggle('on',+e.dataset.s===(eu.sirM|0)));$('workGiro').textContent=(eu.gM||eu.sirM?'🚨 Luz '+['desl.','dupla','rápida'][eu.gM|0]+' · sirene '+(['desl.','','longa','rápida'][eu.sirM|0]):'🚨 Luzes e sirene')+(p.classList.contains('hidden')?' ▾':' ▴')}
@@ -6648,7 +6658,7 @@ function socTraseira(){const vp=trabalho&&trabalho.vp;if(!vp)return null;return{
 function socAlvo(){if(!SOC)return null;if(SOC.fase==='maca'){const r=socTraseira();return r?{x:r.x,y:r.y,rotulo:'🚑 Traseira'}:null}if(SOC.fase==='levando'){const c=patioC(PATIOS.hosp);return{x:c.x,y:c.y,rotulo:'🏥 Pátio do Hospital'}}return SOC.fase==='indo'||SOC.fase==='cena'?{x:SOC.vx,y:SOC.vy,rotulo:'🆘 Vítima'}:null}
 setInterval(()=>{if(!SOC||SOC.fase!=='maca'||!eu)return;const dx=eu.x-SOC.mx,dy=eu.y-SOC.my,d=Math.hypot(dx,dy),L=30;if(d>L){SOC.mx+=dx/d*(d-L);SOC.my+=dy/d*(d-L);SOC.ma=Math.atan2(dy,dx)}
  const r=socTraseira();if(!r||Math.hypot(SOC.mx-r.x,SOC.my-r.y)<T(1.4)||Math.hypot(eu.x-r.x,eu.y-r.y)<T(1.1)){SOC.fase='embarcando';SOC.emb=performance.now();SOC.ex=r?r.x:SOC.mx;SOC.ey=r?r.y:SOC.my;Som.play('porta');
-  setTimeout(()=>{if(!SOC)return;SOC.fase='levando';const pv=parados.get('v'+eu.id);if(pv)pv.aberta=false;Som.play('porta');toast('🚑 Vítima embarcada! Toque em "Voltar à ambulância" e leve ao Hospital com a sirene ligada.',5000)},1000)}},100);
+  setTimeout(()=>{if(!SOC)return;SOC.fase='levando';const pv=parados.get('v'+eu.id);if(pv)pv.aberta=false;Som.play('porta');toast('🚑 Vítima embarcada! Toque na porta 🚪 e leve ao Hospital com a sirene ligada.',5000)},1000)}},100);
 setInterval(()=>{if(!eu||!trabalho||!SOC_JOB(trabalho.job)){if(SOC)socFim();return}
  const naAmb=!!trabalho.veic,comAmb=naAmb||!!trabalho.vp;
  if(!SOC){if(comAmb&&Date.now()>SOC_PROX)socNovo();return}
@@ -6876,7 +6886,7 @@ setInterval(()=>{if(!POL||!eu)return;const dt=.05;
   return}
  if(POL.fase==='conduzir'){const dx=eu.x-POL.x,dy=eu.y-POL.y,d=Math.hypot(dx,dy),L=24;if(d>L){const k=Math.min(d-L,90*dt*2);POL.x+=dx/d*k;POL.y+=dy/d*k;POL.mv=1}else POL.mv=0;POL.dir=dx<0?-1:1;
   const v=polViat();if(v&&Math.hypot(POL.x-v.x,POL.y-v.y)<T(1.5)){POL.fase='embarcando';POL.emb=performance.now();POL.ex=v.x;POL.ey=v.y;Som.play('porta');
-   setTimeout(()=>{if(!POL)return;POL.fase='levando';Som.play('porta');toast('🔒 Preso no banco de trás! Toque em "Voltar à viatura" e entre no PÁTIO da Delegacia.',5000)},900)}}},50);
+   setTimeout(()=>{if(!POL)return;POL.fase='levando';Som.play('porta');toast('🔒 Preso no banco de trás! Toque na porta 🚪 e entre no PÁTIO da Delegacia.',5000)},900)}}},50);
 setInterval(()=>{if(!eu||!trabalho||trabalho.job!=='policia'){if(POL)polFim();return}
  const naV=!!trabalho.veic,comV=naV||!!trabalho.vp;
  if(!POL){if(comV&&Date.now()>POL_PROX)polNovo();return}
