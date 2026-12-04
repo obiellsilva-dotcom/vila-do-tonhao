@@ -282,11 +282,11 @@ input,select,textarea{font-size:16px!important}button{touch-action:manipulation}
 #work.min #workTxt,#work.min .btn,#missao.min #msTxt,#missao.min #msIr,#missao.min #msX{display:none}
 #missao.min #msTit{font-size:12px}
 /* botão da porta: entrar e sair do veículo do trabalho, sempre à mão perto do controle */
-#work #workVeic{display:none!important}
-#portaBtn{position:fixed;right:calc(max(16px,env(safe-area-inset-right,0px)) + 96px);bottom:calc(96px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;border:2px solid rgba(255,201,74,.7);background:var(--panel);color:var(--gold);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);font-family:inherit}
-#portaBtn span{font-size:25px;line-height:1}#portaBtn small{font-size:10px;font-weight:700;margin-top:1px}
+body:has(#portaBtn:not(.hidden)) #work #workVeic{display:none!important}
+#portaBtn{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(150px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;border:2px solid rgba(255,201,74,.7);background:var(--panel);color:var(--gold);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);font-family:inherit}
+#portaBtn svg{width:30px;height:30px;display:block}#portaBtn small{font-size:10px;font-weight:700;margin-top:1px}
 #portaBtn.hidden{display:none}
-body.joyEsq #portaBtn{right:auto;left:calc(max(16px,env(safe-area-inset-left,0px)) + 96px)}
+body.joyEsq #portaBtn{left:auto;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 body:has(#tarefa:not(.hidden)) #portaBtn,body:has(.modal:not(.hidden)) #portaBtn,body:has(#card:not(.hidden)) #portaBtn,body.emTour #portaBtn,body:has(#chatPainel.on) #portaBtn{display:none!important}
 
 /* layout novo: topo numa linha, menu embaixo abrindo para cima */
@@ -580,7 +580,7 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
   <button class="btn hidden" id="workGiro">🚨 Luzes e sirene ▾</button><div id="viatPainel" class="hidden"><div class="vl"><span>🚨 Luz</span><i data-g="0">Desl.</i><i data-g="1">Dupla</i><i data-g="2">Rápida</i></div><div class="vl"><span>📢 Sirene</span><i data-s="0">Desl.</i><i data-s="2">Longa</i><i data-s="3">Rápida</i></div></div><button class="btn hidden" id="workVeic">🚚 Usar veículo do trabalho</button><button class="btn ghost" id="workStop">Largar</button>
 </div>
 
-<button id="portaBtn" class="hidden" aria-label="entrar ou sair do veículo"><span>🚪</span><small>Sair</small></button>
+<button id="portaBtn" class="hidden" aria-label="entrar ou sair do veículo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 4.5h13.5c.9 0 1.7.4 2.3 1.1l7.4 8.2c.5.5.8 1.2.8 1.9V26c0 1.7-1.3 3-3 3H5.5C4.1 29 3 27.9 3 26.5z" fill="#ffc94a"/><path d="M6 7.5h9.8c.5 0 1 .2 1.3.6l5.4 6.2H6z" fill="#2b1a20"/><path d="M8 9.2h4l-3 3.6H8z" fill="#fff" opacity=".35"/><path d="M3 17.2h24" stroke="#b5832a" stroke-width="1.2"/><rect x="6" y="19.3" width="6.5" height="2.4" rx="1.2" fill="#2b1a20"/><path d="M26 12.5l4-1.6v4.6l-3.4.2z" fill="#ffc94a"/></svg><small>Sair</small></button>
 
 <div id="mSocial" class="modal hidden">
   <div class="box" style="max-width:460px;width:100%;max-height:90vh;overflow:auto">
@@ -6622,8 +6622,11 @@ let giroT=null;
 
 // minimizar painel de tarefas e missão (fica guardado no aparelho)
 {const pe=document.createElement('div');pe.id='painelEsq';document.body.appendChild(pe);pe.appendChild($('work'));pe.appendChild($('missao'))}
-{const pb=$('portaBtn'),wv=$('workVeic'),wk=$('work'),sync=()=>{const on=!wk.classList.contains('hidden')&&!wv.classList.contains('hidden'),t=wv.textContent;pb.classList.toggle('hidden',!on);if(on){pb.querySelector('small').textContent=/Descer/.test(t)?'Sair':'Entrar';pb.title=t.replace(/^\S+\s/,'')}};
- const mo=new MutationObserver(sync);mo.observe(wv,{attributes:true,childList:true,characterData:true,subtree:true});mo.observe(wk,{attributes:true,attributeFilter:['class']});pb.onclick=ev=>{ev.stopPropagation();wv.onclick()};sync()}
+{const pb=$('portaBtn'),wv=$('workVeic'),wk=$('work'),sync=()=>{const t=wv.textContent,dentro=/Descer/.test(t),vp=trabalho&&trabalho.vp;
+  // só aparece dentro do veículo ou a pé perto dele (como nos jogos: botão de contexto)
+  const perto=dentro||!vp||(eu&&Math.hypot(eu.x-vp.x,eu.y-vp.y)<T(3.2)),on=!!trabalho&&!wk.classList.contains('hidden')&&!wv.classList.contains('hidden')&&perto;
+  pb.classList.toggle('hidden',!on);if(on){pb.querySelector('small').textContent=dentro?'Sair':'Entrar';pb.title=t.replace(/^\S+\s/,'')}};
+ const mo=new MutationObserver(sync);mo.observe(wv,{attributes:true,childList:true,characterData:true,subtree:true});mo.observe(wk,{attributes:true,attributeFilter:['class']});setInterval(sync,300);pb.onclick=ev=>{ev.stopPropagation();wv.onclick()};sync()}
 for(const [b,pn,k] of [['workMin','work','cidadeTonhao.workMin'],['msMin','missao','cidadeTonhao.msMin']]){const el=$(pn),bt=$(b);
  const set=v=>{el.classList.toggle('min',v);bt.textContent=pn==='work'?(v?'›':'‹'):(v?'▸':'▾');try{localStorage.setItem(k,v?'1':'')}catch(e){}};
  try{if(localStorage.getItem(k))set(true)}catch(e){}
