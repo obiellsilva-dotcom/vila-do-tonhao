@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<!-- VERSAO_JOGO='v20261204d' -->
+<!-- VERSAO_JOGO='v20261204e' -->
 <meta charset="utf-8">
 <script>window.__erroCarga=0;try{addEventListener("error",function(e){var t=e&&e.target;if(t&&t.tagName==="SCRIPT"||e&&e.message)window.__erroCarga=1},true)}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -314,6 +314,18 @@ body:has(#portaBtn:not(.hidden)) #work #workVeic{display:none!important}
 #radio .rlcd div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#radio .rlcd .l2{font-size:9.5px;opacity:.85}
 #radio .rptt{flex:1;border-radius:8px;border:1px solid #000;background:linear-gradient(#3a3d42,#222428);color:#ffc94a;font:800 12px Fredoka,sans-serif;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;padding:4px 2px;min-height:30px}
 #radio .rptt.tx{background:linear-gradient(#e03a3a,#a51f1f);color:#fff;box-shadow:0 0 10px rgba(255,60,60,.7)}
+/* rádio compacto (v20261204e): 2 linhas baixas + aba amarela "Esconder" bem visível */
+#radio .rcorpo{flex-direction:column;gap:5px;padding:5px 6px 6px;max-width:430px}
+#radio .rlinha{display:flex;gap:5px;min-width:0;align-items:stretch}
+#radio .rsec{padding:3px}#radio .rteclas{flex:1.25}#radio .rluz{flex:1}
+#radio .rrow .rk{height:34px;padding:0 0 4px;font-size:10.5px}#radio .rrow .rk u{display:none}
+body:has(#radio:not(.min):not(.hidden)) #polBtn,body:has(#radio:not(.min):not(.hidden)) #socBtn{bottom:calc(206px + env(safe-area-inset-bottom,0px))!important}
+#radio .rslide{margin-top:0;height:100%}#radio .rtrilho{height:34px}
+#radio .rlcd{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;font-size:10px}
+#radio .rpeq{width:40px;flex:none;flex-direction:row;gap:2px;height:38px;font-size:12px}#radio .rpeq small{font-size:11px}
+#radio .rptt{flex:1.1;min-height:38px;font-size:13px}
+#radio .rfecha{position:absolute;top:-29px;right:10px;height:29px;padding:0 13px;border-radius:10px 10px 0 0;background:#ffc94a;color:#2b1a20;font:800 13.5px Fredoka,sans-serif;border:2px solid #050506;border-bottom:0;cursor:pointer;box-shadow:0 -3px 8px rgba(0,0,0,.3)}
+#radio .rfecha:active{filter:brightness(.9)}
 body:has(#radio:not(.min):not(.hidden)) #joy{bottom:calc(212px + env(safe-area-inset-bottom,0px))}
 body:has(#radio:not(.min):not(.hidden)) #portaBtn{bottom:calc(208px + env(safe-area-inset-bottom,0px))}
 body:has(#radio:not(.min):not(.hidden)) #zoom{bottom:calc(298px + env(safe-area-inset-bottom,0px))}
@@ -612,12 +624,10 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
 </div>
 
 <div id="radio" class="hidden min"><button id="radTab" aria-label="abrir o rádio"><svg viewBox="0 0 20 24" aria-hidden="true"><rect x="12" y="0" width="2.6" height="9" rx="1.2" fill="#ffc94a"/><rect x="3" y="6" width="14" height="18" rx="3" fill="#ffc94a"/><rect x="5.5" y="8.5" width="9" height="5" rx="1" fill="#2b1a20"/><path d="M6 16.5h8M6 19h8M6 21.5h8" stroke="#2b1a20" stroke-width="1.3"/></svg>›</button>
-<div class="rcorpo"><div class="rsec rsir"><div class="rtit"><b>●</b> SINALIZAÇÃO</div>
-<div class="rrow"><button class="rk amb" data-sm="0"><u>⏻</u>STBY<i></i></button><button class="rk" data-sm="2"><u>∿</u>WAIL<i></i></button><button class="rk" data-sm="3"><u>⋀⋀</u>YELP<i></i></button><button class="rk amb" id="radHorn"><u>📯</u>HORN<i></i></button></div>
-<div class="rslide"><span>LUZ</span><div class="rtrilho" id="radSlide"><b data-g="0">DESL</b><b data-g="1">DUPLA</b><b data-g="2">RÁPIDA</b><em id="radKnob"></em></div></div></div>
-<div class="rsec rcom"><div class="rtit">RÁDIO <span id="radOrg">PM-SP</span></div><div class="rlcd"><div id="radL1">CH1 · COPOM</div><div class="l2" id="radL2">Canal livre</div></div>
-<div class="rrow2"><button class="rk" id="radCh">CH<small>1</small></button><button class="rk" id="radMudo">🔊</button><button class="rk" id="radFecha" aria-label="fechar o rádio">▾</button></div>
-<button class="rptt" id="radPtt">🎙️ FALAR</button></div></div></div>
+<div class="rcorpo"><button id="radFecha" class="rfecha" aria-label="esconder o rádio">▼ Esconder</button>
+<div class="rlinha"><div class="rsec rsir rteclas"><div class="rrow"><button class="rk amb" data-sm="0"><u>⏻</u>STBY<i></i></button><button class="rk" data-sm="2"><u>∿</u>WAIL<i></i></button><button class="rk" data-sm="3"><u>⋀⋀</u>YELP<i></i></button><button class="rk amb" id="radHorn"><u>📯</u>HORN<i></i></button></div></div>
+<div class="rsec rsir rluz"><div class="rslide"><span>LUZ</span><div class="rtrilho" id="radSlide"><b data-g="0">DESL</b><b data-g="1">DUPLA</b><b data-g="2">RÁPIDA</b><em id="radKnob"></em></div></div></div></div>
+<div class="rlinha"><div class="rlcd"><div><span id="radOrg">PM-SP</span> · <span id="radL1">CH1 · COPOM</span></div><div class="l2" id="radL2">Canal livre</div></div><button class="rk rpeq" id="radCh">CH<small>1</small></button><button class="rk rpeq" id="radMudo">🔊</button><button class="rptt" id="radPtt">🎙️ FALAR</button></div></div></div>
 <button id="portaBtn" class="hidden" aria-label="entrar ou sair do veículo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 4.5h13.5c.9 0 1.7.4 2.3 1.1l7.4 8.2c.5.5.8 1.2.8 1.9V26c0 1.7-1.3 3-3 3H5.5C4.1 29 3 27.9 3 26.5z" fill="#ffc94a"/><path d="M6 7.5h9.8c.5 0 1 .2 1.3.6l5.4 6.2H6z" fill="#2b1a20"/><path d="M8 9.2h4l-3 3.6H8z" fill="#fff" opacity=".35"/><path d="M3 17.2h24" stroke="#b5832a" stroke-width="1.2"/><rect x="6" y="19.3" width="6.5" height="2.4" rx="1.2" fill="#2b1a20"/><path d="M26 12.5l4-1.6v4.6l-3.4.2z" fill="#ffc94a"/></svg><small>Sair</small></button>
 
 <div id="mSocial" class="modal hidden">
@@ -797,6 +807,6 @@ window.CIDADE_CONFIG = {
 };
 </script>
 
-<script>(function(){var f=0;function vai(){if(f)return;f=1;["libs/supabase-2.118.0.js","a/b5a35f26a0a56ff6.js"].forEach(function(u){var e=document.createElement("script");e.src=u;e.async=false;e.onerror=function(){window.__erroCarga=1};document.body.appendChild(e)})}try{requestAnimationFrame(function(){setTimeout(vai,30)})}catch(e){}setTimeout(vai,400)})()</script>
+<script>(function(){var f=0;function vai(){if(f)return;f=1;["libs/supabase-2.118.0.js","a/e6bf715193a3b144.js"].forEach(function(u){var e=document.createElement("script");e.src=u;e.async=false;e.onerror=function(){window.__erroCarga=1};document.body.appendChild(e)})}try{requestAnimationFrame(function(){setTimeout(vai,30)})}catch(e){}setTimeout(vai,400)})()</script>
 </body>
 </html>
