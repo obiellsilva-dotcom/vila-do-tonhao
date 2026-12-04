@@ -6672,7 +6672,7 @@ function viatPinta(){const p=$('viatPainel');p.querySelectorAll('[data-g]').forE
 function viatSet(g,sm){if(g!=null)eu.gM=g;if(sm!=null)eu.sirM=sm;eu.giro=(eu.gM|0)>0;viatPinta();sendPos(true)}
 $('workGiro').onclick=()=>{$('viatPainel').classList.toggle('hidden');viatPinta()};
 // ===== rádio de comunicação (polícia e SAMU): luz, sirene e voz de apertar-e-segurar, só quem está de serviço escuta =====
-const RAD={ch:1,ch0:0,mudo:false,tx:null,rx:new Map(),fila:[],tocando:false,ac:null,stream:null,falando:null,sol:0};
+const RAD={perm:null,ch:1,ch0:0,mudo:false,tx:null,rx:new Map(),fila:[],tocando:false,ac:null,stream:null,falando:null,sol:0};
 const RAD_CH=['','COPOM · PM','REGULAÇÃO · SAMU','INTEGRADO'];
 const radJob=()=>!!trabalho&&(trabalho.job==='policia'||trabalho.job==='enfermeiro'||trabalho.job==='medico');
 const radOuve=c=>radJob()&&!RAD.mudo&&+c===RAD.ch;
@@ -6687,13 +6687,24 @@ function radPinta(){const r=$('radio');if(!r||r.classList.contains('hidden'))ret
  $('radL2').textContent=RAD.tx?'▶ TX no ar…':f?'◀ RX '+f.nome:RAD.mudo?'🔇 sem som':'canal livre';r.classList.toggle('rx',!!f&&!RAD.tx);
  r.querySelectorAll('[data-sm]').forEach(b=>b.classList.toggle('on',+b.dataset.sm===(eu.sirM|0)));const g=eu.gM|0;r.querySelectorAll('#radSlide b').forEach(b=>b.classList.toggle('on',+b.dataset.g===g&&g>0));
  $('radKnob').style.left='calc('+(g*33.33)+'% + 2px)';$('radCh').querySelector('small').textContent=RAD.ch;$('radMudo').textContent=RAD.mudo?'🔇':'🔊';
- const p=$('radPtt');p.classList.toggle('tx',!!RAD.tx);p.textContent=RAD.tx?'● NO AR · solte':'🎙️ FALAR'}
+ const p=$('radPtt');p.classList.toggle('tx',!!RAD.tx);p.textContent=RAD.tx?'● NO AR · solte':RAD.perm==='granted'?'🎙️ FALAR':'🎙️ LIBERAR MICROFONE'}
 function radSync(){const r=$('radio');if(!r)return;const on=radJob()&&!!eu;r.classList.toggle('hidden',!on);if(!on){if(RAD.tx)radPara(true);RAD.ch0=0;RAD.fila.length=0;return}
  if(!RAD.ch0){RAD.ch0=1;RAD.ch=trabalho.job==='policia'?1:2}r.classList.toggle('semveic',$('workGiro').classList.contains('hidden'));radPinta()}
+const RAD_AUD={echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1};
+(async()=>{try{const st=await navigator.permissions.query({name:'microphone'});RAD.perm=st.state;st.onchange=()=>{RAD.perm=st.state;radPinta()}}catch(e){}})();
+// pedido do microfone sempre num TOQUE (clique): segurar o dedo não conta como gesto e o celular pode nem mostrar a janela
+function radPedirMic(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){confirmar('🎙️ Microfone','Este navegador não deixa o jogo usar o microfone. Atualize o <b>Google Chrome</b> na Play Store e abra o jogo de novo.',null,[]);return}
+ toast('🎙️ Toque em PERMITIR na janela do celular.',3000);
+ navigator.mediaDevices.getUserMedia({audio:RAD_AUD}).then(st=>{RAD.stream=st;RAD.perm='granted';radSoltaMic();radBip('ini');radPinta();toast('🎙️ Microfone liberado! Agora SEGURE o botão FALAR enquanto fala e solte para enviar.',4500)}).catch(radMicNegado)}
+function radMicNegado(e){const nm=e&&e.name||'',bloq=nm==='NotAllowedError'||nm==='SecurityError'||nm==='PermissionDeniedError',sem=!bloq;if(bloq)RAD.perm='denied';radBip('erro');radPinta();
+ if(sem){confirmar('🎙️ Microfone','Não deu para usar o microfone deste aparelho'+(nm==='NotReadableError'?' (outro app está usando agora). Feche o outro app e tente de novo.':nm==='NotFoundError'?': nenhum microfone encontrado.':' agora ('+nm+'). Tente de novo.'),null,[['Tentar de novo',radPedirMic]]);return}
+ const app=/app=1/.test(location.search)||(window.matchMedia&&(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches));
+ confirmar('🎙️ Microfone bloqueado',app?'O celular bloqueou o microfone para o jogo. Para liberar:<br><br><b>1.</b> Abra as <b>Configurações</b> do celular → <b>Apps</b> → <b>Chrome</b> → <b>Permissões</b> → <b>Microfone</b> → <b>Permitir</b>.<br><b>2.</b> Abra o <b>Chrome</b> → ⋮ → <b>Configurações</b> → <b>Configurações do site</b> → <b>Microfone</b> → toque em <b>viladotonhao.com.br</b> → <b>Permitir</b>.<br><br>Depois volte aqui e toque em Tentar de novo.'
+  :'O navegador bloqueou o microfone para o jogo. Toque no <b>cadeado</b> ao lado do endereço → <b>Permissões</b> → <b>Microfone</b> → <b>Permitir</b>, e depois toque em Tentar de novo.',null,[['Tentar de novo',radPedirMic]])}
 async function radFala(){if(RAD.tx||!radJob())return;if(!navigator.mediaDevices||!window.MediaRecorder){toast('🎙️ Este aparelho não deixa gravar a voz no navegador.',3500);return}
  const tx={c:RAD.ch,parts:[],t0:Date.now(),solto:false};RAD.tx=tx;radPinta();radAC();
- try{if(!RAD.stream||!RAD.stream.active)RAD.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}
- catch(e){if(RAD.tx===tx)RAD.tx=null;radBip('erro');radPinta();toast('🎙️ Libere o microfone para falar no rádio (toque no cadeado do navegador).',4500);return}
+ try{if(!RAD.stream||!RAD.stream.active)RAD.stream=await navigator.mediaDevices.getUserMedia({audio:RAD_AUD});RAD.perm='granted'}
+ catch(e){if(RAD.tx===tx)RAD.tx=null;radMicNegado(e);return}
  clearTimeout(RAD.sol);if(tx.solto||RAD.tx!==tx){radSoltaMic();return}
  const mt=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4'].find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})||'';
  let mr;try{mr=new MediaRecorder(RAD.stream,mt?{mimeType:mt,audioBitsPerSecond:12000}:{audioBitsPerSecond:12000})}catch(e){RAD.tx=null;radPinta();return}
@@ -6725,7 +6736,8 @@ async function radProx(){if(RAD.tocando||!RAD.fila.length)return;const r=RAD.fil
  $('radHorn').onclick=e=>{e.stopPropagation();const b=$('radHorn');b.classList.add('on');setTimeout(()=>b.classList.remove('on'),450);try{Som.play('buzina')}catch(_){}};
  $('radCh').onclick=e=>{e.stopPropagation();if(RAD.tx)return;RAD.ch=RAD.ch%3+1;radBip('ini');radPinta()};
  $('radMudo').onclick=e=>{e.stopPropagation();RAD.mudo=!RAD.mudo;if(RAD.mudo)RAD.fila.length=0;radPinta()};
- const pt=$('radPtt');pt.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{pt.setPointerCapture(e.pointerId)}catch(_){}radFala()});
+ const pt=$('radPtt');pt.addEventListener('pointerdown',e=>{e.stopPropagation();if(RAD.perm!=='granted')return;e.preventDefault();try{pt.setPointerCapture(e.pointerId)}catch(_){}radFala()});
+ pt.addEventListener('click',e=>{e.stopPropagation();if(RAD.perm!=='granted'&&!RAD.tx){radAC();if(RAD.perm==='denied')radMicNegado({name:'NotAllowedError'});else radPedirMic()}});
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])pt.addEventListener(ev,e=>{e.stopPropagation();if(RAD.tx)radPara()});pt.addEventListener('contextmenu',e=>e.preventDefault());
  setInterval(radSync,400)}
 $('viatPainel').onclick=e=>{const t=e.target;if(t.dataset.g!=null)viatSet(+t.dataset.g,null);else if(t.dataset.s!=null)viatSet(null,+t.dataset.s)};
