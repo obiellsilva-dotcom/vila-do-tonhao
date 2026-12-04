@@ -2839,6 +2839,8 @@ let follow=null,selected=null;
 const CFG={mus:60,sfx:50,graf:'medio'};try{Object.assign(CFG,JSON.parse(localStorage.getItem('cidadeTonhao.cfg')||'{}'))}catch(e){}
 if(CFG.graf==='auto')CFG.graf='medio';
 function salvaCfg(){try{localStorage.setItem('cidadeTonhao.cfg',JSON.stringify(CFG))}catch(e){}}
+// carimbo de luz (degradê redondo pronto): desenhar uma imagem é bem mais leve que criar um degradê novo para cada luz em todo quadro
+const LUZ_C={};function luzCarimbo(k='p'){if(LUZ_C[k])return LUZ_C[k];const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64),cor=k==='q'?'255,170,70':'0,0,0';gr.addColorStop(0,`rgba(${cor},1)`);gr.addColorStop(1,`rgba(${cor},0)`);g.fillStyle=gr;g.fillRect(0,0,128,128);return LUZ_C[k]=c}
 function resize(){dpr=Math.min(window.devicePixelRatio||1,CFG.graf==='baixo'?.8:CFG.graf==='medio'?1.1:1.4);cw=innerWidth;ch=innerHeight;cv.width=cw*dpr;cv.height=ch*dpr;lc.width=Math.ceil(cw*dpr*.5);lc.height=Math.ceil(ch*dpr*.5)}
 addEventListener('resize',resize);resize();
 cam.z=clamp(cw/470,.75,2.2);
@@ -3632,7 +3634,7 @@ Object.assign(N3D,{
    g.fillStyle=K.noite?'#fff1c2':'#f4f1ea';g.beginPath();g.arc(q[0],q[1],4,0,7);g.fill();g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=.6;g.stroke();g.fillStyle=PR;g.fillRect(q[0]-1.5,q[1]+3,3,2)}
  }}
 });
-function n3Desenha(list,b){const d=N3D[b.kind],noite=darkness()>.3,key=b.kind+(noite?'n':'d')+(d.chave?d.chave(b):''),kk=b.nk||(b.n!=null?'h'+b.n:b.kind);
+function n3Desenha(list,b){const d=N3D[b.kind],noite=darkness()>.3,key=b.kind+(noite?'n':'d')+(d.chave?d.chave(b):''),kk=b.nk||(b.n!=null?'h'+b.n:b.kind+'@'+b.x+','+b.y); // etiqueta POR OBJETO: antes postes/quiosques/brinquedos do mesmo tipo dividiam a etiqueta e um apagava o outro (redesenho a cada quadro)
  let a=N3.get(key);if(a){N3.delete(key);N3.set(key,a)}
  if(!a){const X0=T(b.x),X1=T(b.x+b.w),Y0=T(b.y),Y1=T(b.y+b.h),m=30,S=d.S||2,L=isoP(X0,Y1)[0]-m,R=isoP(X1,Y0)[0]+m,Tp=isoP(X0,Y0)[1]-d.H-m,Bt=isoP(X1,Y1)[1]+m;
   const cv=document.createElement('canvas');cv.width=Math.ceil((R-L)*S);cv.height=Math.ceil((Bt-Tp)*S);const g=cv.getContext('2d');
@@ -5255,12 +5257,12 @@ function drawCena(){
   if(SOC&&SOC.fase!=='levando')L.push([SOC.cx,SOC.cy,70,.6,0,-10]);
   for(const pl of [eu,...others.values()]){if(!pl||pl.hidden||!carOf(pl)||!pl._mov)continue;const a2=pl._mov.ang,cs=Math.cos(a2),sn=Math.sin(a2);
    for(const k of [1,2,3])L.push([pl.x+cs*(30+k*26)*CK,pl.y+sn*(30+k*26)*SY*CK-6,26+k*14,.75-k*.12]);L.push([pl.x-cs*34*CK,pl.y-sn*34*SY*CK-6,18,.35])}
-  for(const [x,y,rad,i,ox,oy,wb] of L){let [sx,sy]=wb!=null?wallScr(x,y,wb):toScreen(x,y);sx+=(ox||0)*cam.z;sy+=(oy||0)*cam.z;const R=rad*cam.z;if(sx<-R||sy<-R||sx>cw+R||sy>ch+R)continue;const ld=dpr*.5,g=lctx.createRadialGradient(sx*ld,sy*ld,0,sx*ld,sy*ld,R*ld);g.addColorStop(0,`rgba(0,0,0,${i})`);g.addColorStop(1,'rgba(0,0,0,0)');lctx.fillStyle=g;lctx.fillRect((sx-R)*ld,(sy-R)*ld,R*2*ld,R*2*ld)}
+  for(const [x,y,rad,i,ox,oy,wb] of L){let [sx,sy]=wb!=null?wallScr(x,y,wb):toScreen(x,y);sx+=(ox||0)*cam.z;sy+=(oy||0)*cam.z;const R=rad*cam.z;if(sx<-R||sy<-R||sx>cw+R||sy>ch+R)continue;const ld=dpr*.5;lctx.globalAlpha=Math.min(1,i);lctx.drawImage(luzCarimbo(),(sx-R)*ld,(sy-R)*ld,R*2*ld,R*2*ld)}lctx.globalAlpha=1;
   ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(lc,0,0,cv.width,cv.height);
   setWorld(ctx);
   ctx.globalCompositeOperation='lighter';
   for(const [q,x0,y0,T,m] of LUZES_FRAME){ctx.save();ctx.setTransform(m);ctx.globalAlpha=Math.min(1,d*1.3);ctx.drawImage(q,0,0,q.width,q.height,x0,y0,T,T);ctx.restore()}
-  for(const [x,y,rad] of [...barLights.map(([x,y])=>[T(x),T(y),70]),...lamps.map(l=>[l.x+5,l.y-30,50])]){if(!vis(x,y-150))continue;const g=ctx.createRadialGradient(x,y,0,x,y,rad);g.addColorStop(0,`rgba(255,170,70,${.2*d})`);g.addColorStop(1,'rgba(255,170,70,0)');ctx.fillStyle=g;ctx.fillRect(x-rad,y-rad,rad*2,rad*2)}
+  for(const [x,y,rad] of [...barLights.map(([x,y])=>[T(x),T(y),70]),...lamps.map(l=>[l.x+5,l.y-30,50])]){if(!vis(x,y-150))continue;ctx.globalAlpha=.2*d;ctx.drawImage(luzCarimbo('q'),x-rad,y-rad,rad*2,rad*2)}ctx.globalAlpha=1;
   if(LMOV.length)setCam(ctx);for(const [x,y,rad,,z] of LMOV){const q=isoP(x,y),R2=rad*.8,g=ctx.createRadialGradient(q[0],q[1]-z*.5,0,q[0],q[1]-z*.5,R2);g.addColorStop(0,`rgba(255,190,100,${.22*d})`);g.addColorStop(1,'rgba(255,190,100,0)');ctx.fillStyle=g;ctx.fillRect(q[0]-R2,q[1]-z*.5-R2,R2*2,R2*2)}if(LMOV.length)setWorld(ctx);
   for(const [x0,y0,k,i,m,md,gk] of GIRO_FRAME){ctx.save();ctx.setTransform(m);giroflexV(ctx,x0,y0,k,i,md,gk);ctx.restore()}
   ctx.globalCompositeOperation='source-over';
@@ -7993,7 +7995,7 @@ $('zsom').onclick=()=>{Som.toggle();pintaSom();Som.play('clique');toast(Som.on?'
   if(!c||c.anon)abrirConta(null,!!eu);else if(confirm('Conectado como '+c.email+'. Quer sair da conta?')){await api.sair();location.reload()}};
  $('cfgMus').oninput=e=>{CFG.mus=+e.target.value;salvaCfg();pinta()};
  $('cfgSfx').oninput=e=>{CFG.sfx=+e.target.value;Som.volSfx();salvaCfg();pinta()};
- document.querySelectorAll('.cfgg button[data-g]').forEach(b=>b.onclick=()=>{CFG.graf=b.dataset.g;salvaCfg();resize();pinta()});
+ document.querySelectorAll('.cfgg button[data-g]').forEach(b=>b.onclick=()=>{CFG.graf=b.dataset.g;CFG.grafMao=1;salvaCfg();resize();pinta()});
  const joyLado=()=>document.body.classList.toggle('joyEsq',CFG.joy==='esq');joyLado();
  document.querySelectorAll('.cfgj button').forEach(b=>b.onclick=()=>{CFG.joy=b.dataset.j;salvaCfg();joyLado();pinta()});
  $('cfgExcluir').onclick=()=>{if(!eu){toast('Você ainda não tem conta.');return}$('cfg').classList.add('hidden');
@@ -9026,7 +9028,11 @@ log('🍺 O Tonhão abriu o bar. A geladeira de 1987 ainda tá funcionando.');
 let last=performance.now();
 let mediaQ=16,contaQ=0;
 let ERRO_TELA=null;function erroTela(e,onde){const m=onde+': '+((e&&e.message)||e);if(ERRO_TELA!==m){ERRO_TELA=m;console.error(m,e);try{toast('⚠️ Erro na tela ('+m.slice(0,90)+'). Tire um print e mande ao admin.',6000)}catch(_){}}}
-function frame(t){requestAnimationFrame(frame);perfTick(t);if(CFG.graf==='baixo'&&t-last<30)return;const dt=Math.min(.1,(t-last)/1000);last=t;if(eu&&!(isFinite(eu.x)&&isFinite(eu.y))){eu.rm=null;eu.path=[];eu.x=T(25);eu.y=T(29.5)}if(!(isFinite(cam.x)&&isFinite(cam.y)&&isFinite(cam.z)&&cam.z>0)){cam.x=eu?eu.x:T(25);cam.y=eu?eu.y:T(29.5);cam.z=1.5}for(const o of others.values())if(!(isFinite(o.x)&&isFinite(o.y))){o.x=T(25);o.y=T(29.5);o.hidden=true}if(eu&&eu.rm){const R=eu.rm.R;if(!R||eu.x<T(R.x0-3)||eu.x>T(R.x1+4)||eu.y<T(R.y0-3)||eu.y>T(R.y1+4)){eu.rm=null;eu.placing=null;try{levantarCasa()}catch(_){}}}try{update(dt)}catch(e){erroTela(e,'update')}
+// gráfico automático: se o celular fica abaixo de 25 quadros/s por ~8 s seguidos, baixa um nível (Alto→Médio→Leve) e avisa. Só se a pessoa nunca escolheu na mão.
+const AUTO_G={t0:0,n:0,lentos:0,ult:0};function autoGraf(t){if(CFG.grafMao||CFG.graf==='baixo'||document.hidden||!window.__cargaFim||!eu){AUTO_G.t0=t;AUTO_G.n=0;return}
+ AUTO_G.n++;if(t-AUTO_G.t0<1000)return;const fps=AUTO_G.n*1000/(t-AUTO_G.t0);AUTO_G.t0=t;AUTO_G.n=0;if(fps>200)return;AUTO_G.lentos=fps<25?AUTO_G.lentos+1:Math.max(0,AUTO_G.lentos-2);
+ if(AUTO_G.lentos>=8&&t-AUTO_G.ult>20000){AUTO_G.lentos=0;AUTO_G.ult=t;CFG.graf=CFG.graf==='alto'?'medio':'baixo';salvaCfg();resize();toast('⚙️ Gráfico ajustado para '+(CFG.graf==='baixo'?'Leve':'Médio')+' para o jogo rodar mais liso no seu celular. Dá para mudar em ⚙️ Configurações.',5000)}}
+function frame(t){requestAnimationFrame(frame);perfTick(t);autoGraf(t);if(CFG.graf==='baixo'&&t-last<30)return;const dt=Math.min(.1,(t-last)/1000);last=t;if(eu&&!(isFinite(eu.x)&&isFinite(eu.y))){eu.rm=null;eu.path=[];eu.x=T(25);eu.y=T(29.5)}if(!(isFinite(cam.x)&&isFinite(cam.y)&&isFinite(cam.z)&&cam.z>0)){cam.x=eu?eu.x:T(25);cam.y=eu?eu.y:T(29.5);cam.z=1.5}for(const o of others.values())if(!(isFinite(o.x)&&isFinite(o.y))){o.x=T(25);o.y=T(29.5);o.hidden=true}if(eu&&eu.rm){const R=eu.rm.R;if(!R||eu.x<T(R.x0-3)||eu.x>T(R.x1+4)||eu.y<T(R.y0-3)||eu.y>T(R.y1+4)){eu.rm=null;eu.placing=null;try{levantarCasa()}catch(_){}}}try{update(dt)}catch(e){erroTela(e,'update')}
  // enquanto a tela de carregamento cobre tudo, a cidade quase não é desenhada (1 vez a cada 2 s): o celular fica livre para carregar e a barra anda
  if(!window.__cargaFim&&document.getElementById('carga')){if(t-(frame.ultCena||0)<2000)return;frame.ultCena=t}
  try{draw()}catch(e){erroTela(e,'draw')}}
