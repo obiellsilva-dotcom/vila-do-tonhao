@@ -286,6 +286,26 @@ body:has(#portaBtn:not(.hidden)) #work #workVeic{display:none!important}
 #portaBtn{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(150px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;border:2px solid rgba(255,201,74,.7);background:var(--panel);color:var(--gold);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);font-family:inherit}
 #portaBtn svg{width:30px;height:30px;display:block}#portaBtn small{font-size:10px;font-weight:700;margin-top:1px}
 #portaBtn.hidden{display:none}
+/* rádio da viatura/ambulância: luzes, sirene e voz (aperte e segure) */
+#work #workGiro,#work #viatPainel{display:none!important}
+#radio{position:relative;pointer-events:auto}#radio.hidden{display:none}
+#radTab{display:none;align-items:center;gap:2px;background:var(--panel);border:1px solid rgba(255,201,74,.45);border-left:0;border-radius:0 12px 12px 0;color:var(--gold);font:700 20px Fredoka,sans-serif;padding:5px 8px 5px 6px;cursor:pointer;margin-left:calc(-1 * max(8px,env(safe-area-inset-left,0px)))}
+#radTab svg{width:20px;height:24px}#radio.min #radTab{display:flex}#radio.min .rcorpo{display:none}
+#radio.rx #radTab{box-shadow:0 0 0 2px #7dff9a;animation:radPisca .6s infinite alternate}@keyframes radPisca{to{box-shadow:0 0 0 2px rgba(125,255,154,.2)}}
+#radio .rcorpo{width:min(232px,62vw);background:linear-gradient(#45494f,#24272b 60%,#1b1d20);border:2px solid #0d0e10;border-radius:16px;padding:8px 8px 9px;box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);color:#e9e9e9;font-family:Fredoka,sans-serif;position:relative}
+#radio .rtopo{display:flex;align-items:center;justify-content:space-between;font-size:10px;letter-spacing:1px;color:#aab;margin:0 2px 5px}
+#radio .rtopo b{color:#ffc94a;font-size:10px}#radio .rfecha{background:none;border:0;color:#ffc94a;font:700 18px Fredoka,sans-serif;line-height:1;padding:0 4px;cursor:pointer}
+#radio .rlcd{background:linear-gradient(#b4d39a,#93b97c);color:#12230d;border-radius:7px;padding:4px 8px;font:700 12px ui-monospace,Menlo,monospace;box-shadow:inset 0 2px 4px rgba(0,0,0,.35);min-height:34px}
+#radio .rlcd div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#radio .rlcd .l2{font-size:11px;opacity:.85}
+#radio .rbts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:7px}
+#radio .rbts button{background:linear-gradient(#3b3f45,#2a2d31);border:1px solid #0c0d0f;border-radius:9px;color:#ddd;font:700 10.5px Fredoka,sans-serif;padding:5px 2px 4px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+#radio .rbts button i{display:block;width:8px;height:8px;border-radius:50%;background:#333;margin:0 auto 3px;box-shadow:inset 0 1px 2px #000}
+#radio .rbts button small{display:block;font-size:9.5px;color:#ffc94a;font-weight:600}
+#radio .rbts button.luz i{background:#ff3b3b;box-shadow:0 0 6px #ff3b3b,0 0 10px #3b7bff}#radio .rbts button.sir i{background:#ffc94a;box-shadow:0 0 7px #ffc94a}
+#radio.semveic .rbts .rv{opacity:.35;pointer-events:none}
+#radio .rptt{display:block;width:100%;margin-top:7px;border-radius:12px;border:2px solid #0b0b0c;background:linear-gradient(#2f3236,#1a1c1f);color:#ffc94a;font:700 13px Fredoka,sans-serif;padding:9px 4px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+#radio .rptt.tx{background:linear-gradient(#d63434,#9e1f1f);color:#fff;box-shadow:0 0 12px rgba(255,60,60,.7)}
+#radio .rmudo{position:absolute;right:12px;top:30px;background:none;border:0;font-size:14px;cursor:pointer;padding:2px}
 body.joyEsq #portaBtn{left:auto;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 body:has(#tarefa:not(.hidden)) #portaBtn,body:has(.modal:not(.hidden)) #portaBtn,body:has(#card:not(.hidden)) #portaBtn,body.emTour #portaBtn,body:has(#chatPainel.on) #portaBtn{display:none!important}
 
@@ -580,6 +600,11 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
   <button class="btn hidden" id="workGiro">🚨 Luzes e sirene ▾</button><div id="viatPainel" class="hidden"><div class="vl"><span>🚨 Luz</span><i data-g="0">Desl.</i><i data-g="1">Dupla</i><i data-g="2">Rápida</i></div><div class="vl"><span>📢 Sirene</span><i data-s="0">Desl.</i><i data-s="2">Longa</i><i data-s="3">Rápida</i></div></div><button class="btn hidden" id="workVeic">🚚 Usar veículo do trabalho</button><button class="btn ghost" id="workStop">Largar</button>
 </div>
 
+<div id="radio" class="hidden min"><button id="radTab" aria-label="abrir o rádio"><svg viewBox="0 0 20 24" aria-hidden="true"><rect x="12" y="0" width="2.6" height="9" rx="1.2" fill="#ffc94a"/><rect x="3" y="6" width="14" height="18" rx="3" fill="#ffc94a"/><rect x="5.5" y="8.5" width="9" height="5" rx="1" fill="#2b1a20"/><path d="M6 16.5h8M6 19h8M6 21.5h8" stroke="#2b1a20" stroke-width="1.3"/></svg>›</button>
+<div class="rcorpo"><div class="rtopo"><span>RÁDIO <b id="radOrg">PM-SP</b></span><button class="rfecha" id="radFecha" aria-label="fechar o rádio">‹</button></div>
+<div class="rlcd"><div id="radL1">CH1 · COPOM</div><div class="l2" id="radL2">Canal livre</div></div><button class="rmudo" id="radMudo" aria-label="som do rádio">🔊</button>
+<div class="rbts"><button class="rv" id="radLuz"><i></i>LUZ<small>Desl.</small></button><button class="rv" id="radSir"><i></i>SIRENE<small>Desl.</small></button><button id="radCh"><i></i>CANAL<small>CH1</small></button></div>
+<button class="rptt" id="radPtt">🎙️ Segure para falar</button></div></div>
 <button id="portaBtn" class="hidden" aria-label="entrar ou sair do veículo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 4.5h13.5c.9 0 1.7.4 2.3 1.1l7.4 8.2c.5.5.8 1.2.8 1.9V26c0 1.7-1.3 3-3 3H5.5C4.1 29 3 27.9 3 26.5z" fill="#ffc94a"/><path d="M6 7.5h9.8c.5 0 1 .2 1.3.6l5.4 6.2H6z" fill="#2b1a20"/><path d="M8 9.2h4l-3 3.6H8z" fill="#fff" opacity=".35"/><path d="M3 17.2h24" stroke="#b5832a" stroke-width="1.2"/><rect x="6" y="19.3" width="6.5" height="2.4" rx="1.2" fill="#2b1a20"/><path d="M26 12.5l4-1.6v4.6l-3.4.2z" fill="#ffc94a"/></svg><small>Sair</small></button>
 
 <div id="mSocial" class="modal hidden">
@@ -6551,13 +6576,13 @@ $('workVeic').onclick=()=>{if(!trabalho)return;
   trabalho.veic=!trabalho.veic;
   if(trabalho.veic&&!trabalho.socorrista){trabalho.socorrista=true;trabalho.entrega=null;trabalho.legs=null;cancelAnimationFrame(tarAnim);$('tarefa').classList.add('hidden');toast('🚑 Modo socorrista: agora você atende só os chamados do SAMU neste turno.',3500)}
   if(trabalho.veic){if(vp){eu.x=vp.x;eu.y=vp.y;eu._mov={x:vp.x,y:vp.y,vx:0,vy:0,v:0,ac:0,t:now,fu:0,ang:vp.ang,w:0,st:0,rl:0,pt:0};parados.delete('v'+eu.id);trabalho.vp=null;emitEv('vtrOff',{})}else{const t=nearestCarTile(eu.x,eu.y,8);if(t){eu.x=(t[0]+.5)*TILE;eu.y=(t[1]+.5)*TILE+9}eu._mov=null}
-   Som.play('porta');toast(vp?'🚑 De volta à ambulância!':'🚑 Ambulância do SAMU! Toque na rua para dirigir. Use 🚨 para ligar as luzes e a sirene.',vp?2000:3200);$('workGiro').classList.remove('hidden')}
+   Som.play('porta');toast(vp?'🚑 De volta à ambulância!':'🚑 Ambulância do SAMU! Toque na rua para dirigir. Abra o rádio 📻 para ligar as luzes e a sirene.',vp?2000:3200);$('workGiro').classList.remove('hidden')}
   else{const ang=eu._mov?eu._mov.ang:0,g=eu.gM|0;trabalho.vp={x:eu.x,y:eu.y,c:'ambulancia',ang};parados.set('v'+eu.id,{x:eu.x,y:eu.y,c:'ambulancia',ang,giro:g,cor:null,nome:eu.nome});emitEv('vtr',{x:Math.round(eu.x),y:Math.round(eu.y),c:'ambulancia',a:+ang.toFixed(2),g});
    const [px,py]=calcadaPerto(eu.x,eu.y);eu.x=px;eu.y=py;Som.play('porta');if(eu.sirM)viatSet(null,0);toast('🚶 A pé! A ambulância fica aqui'+(g?' com as luzes ligadas':'')+'. Toque no botão para voltar a ela.',2800)}
   $('workVeic').textContent=trabalho.veic?'🚶 Descer da ambulância':(trabalho.vp?'🚑 Voltar à ambulância':'🚑 Usar a ambulância');sendPos(true);return}
  trabalho.veic=!trabalho.veic;eu.path=[];
  const amb=false;
- if(trabalho.veic){const t=nearestCarTile(eu.x,eu.y,8);if(t){eu.x=(t[0]+.5)*TILE;eu.y=(t[1]+.5)*TILE+9}eu._mov=null;Som.play('buzina');toast(amb?'🚑 Ambulância do SAMU! Toque na rua para dirigir. Use 🚨 para ligar as luzes e a sirene.':'🚚 Veículo do trabalho! Toque na rua para dirigir.',3200);if(amb)$('workGiro').classList.remove('hidden')}
+ if(trabalho.veic){const t=nearestCarTile(eu.x,eu.y,8);if(t){eu.x=(t[0]+.5)*TILE;eu.y=(t[1]+.5)*TILE+9}eu._mov=null;Som.play('buzina');toast(amb?'🚑 Ambulância do SAMU! Toque na rua para dirigir. Abra o rádio 📻 para ligar as luzes e a sirene.':'🚚 Veículo do trabalho! Toque na rua para dirigir.',3200);if(amb)$('workGiro').classList.remove('hidden')}
  else{const [px,py]=calcadaPerto(eu.x,eu.y);eu.x=px;eu.y=py;Som.play('porta');if(amb){viatSet(0,0);$('viatPainel').classList.add('hidden');$('workGiro').classList.add('hidden')}}
  $('workVeic').textContent=trabalho.veic?(amb?'🚶 Descer da ambulância':'🚶 Descer do veículo'):(amb?'🚑 Usar a ambulância':'🚚 Usar veículo do trabalho');sendPos(true)};
 function proxRua(){if(!trabalho||!RUA[trabalho.job]||trabalho.socorrista)return;fecharTarefa();trabalho.legs=RUA[trabalho.job]().map(l=>l.p?{x:l.p[0],y:l.p[1],r:l.r,f:l.f}:l);ruaLeg()}
@@ -6621,7 +6646,7 @@ async function receber(tent){
 let giroT=null;
 
 // minimizar painel de tarefas e missão (fica guardado no aparelho)
-{const pe=document.createElement('div');pe.id='painelEsq';document.body.appendChild(pe);pe.appendChild($('work'));pe.appendChild($('missao'))}
+{const pe=document.createElement('div');pe.id='painelEsq';document.body.appendChild(pe);pe.appendChild($('work'));pe.appendChild($('radio'));pe.appendChild($('missao'))}
 {const pb=$('portaBtn'),wv=$('workVeic'),wk=$('work'),sync=()=>{const t=wv.textContent,dentro=/Descer/.test(t),vp=trabalho&&trabalho.vp;
   // só aparece dentro do veículo ou a pé perto dele (como nos jogos: botão de contexto)
   const perto=dentro||!vp||(eu&&Math.hypot(eu.x-vp.x,eu.y-vp.y)<T(3.2)),on=!!trabalho&&!wk.classList.contains('hidden')&&!wv.classList.contains('hidden')&&perto;
@@ -6634,6 +6659,62 @@ for(const [b,pn,k] of [['workMin','work','cidadeTonhao.workMin'],['msMin','missa
 function viatPinta(){const p=$('viatPainel');p.querySelectorAll('[data-g]').forEach(e=>e.classList.toggle('on',+e.dataset.g===(eu.gM|0)));p.querySelectorAll('[data-s]').forEach(e=>e.classList.toggle('on',+e.dataset.s===(eu.sirM|0)));$('workGiro').textContent=(eu.gM||eu.sirM?'🚨 Luz '+['desl.','dupla','rápida'][eu.gM|0]+' · sirene '+(['desl.','','longa','rápida'][eu.sirM|0]):'🚨 Luzes e sirene')+(p.classList.contains('hidden')?' ▾':' ▴')}
 function viatSet(g,sm){if(g!=null)eu.gM=g;if(sm!=null)eu.sirM=sm;eu.giro=(eu.gM|0)>0;viatPinta();sendPos(true)}
 $('workGiro').onclick=()=>{$('viatPainel').classList.toggle('hidden');viatPinta()};
+// ===== rádio de comunicação (polícia e SAMU): luz, sirene e voz de apertar-e-segurar, só quem está de serviço escuta =====
+const RAD={ch:1,ch0:0,mudo:false,tx:null,rx:new Map(),fila:[],tocando:false,ac:null,stream:null,falando:null,sol:0};
+const RAD_CH=['','COPOM · PM','REGULAÇÃO · SAMU','INTEGRADO'];
+const radJob=()=>!!trabalho&&(trabalho.job==='policia'||trabalho.job==='enfermeiro'||trabalho.job==='medico');
+const radOuve=c=>radJob()&&!RAD.mudo&&+c===RAD.ch;
+function radAC(){if(!RAD.ac){const A=window.AudioContext||window.webkitAudioContext;RAD.ac=new A()}if(RAD.ac.state==='suspended')RAD.ac.resume().catch(()=>{});return RAD.ac}
+const radVol=()=>Math.max(.15,(typeof CFG!=='undefined'&&CFG.sfx!=null?CFG.sfx:80)/100);
+function radBip(tipo){try{const ac=radAC(),t=ac.currentTime,g=ac.createGain();g.connect(ac.destination);const tons=tipo==='fim'?[[1250,0,.07],[950,.08,.09]]:tipo==='erro'?[[400,0,.18]]:[[1100,0,.06]];
+ for(const [f,a,d] of tons){const o=ac.createOscillator();o.type='square';o.frequency.value=f;const gg=ac.createGain();gg.gain.setValueAtTime(.05*radVol(),t+a);gg.gain.setValueAtTime(0,t+a+d);o.connect(gg);gg.connect(g);o.start(t+a);o.stop(t+a+d+.02)}}catch(e){}}
+function radChiado(d){try{const ac=radAC(),n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);
+ const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1800;f.Q.value=.7;const g=ac.createGain();g.gain.value=.09*radVol();s.connect(f);f.connect(g);g.connect(ac.destination);s.start()}catch(e){}}
+function radPinta(){const r=$('radio');if(!r||r.classList.contains('hidden'))return;const pol=trabalho&&trabalho.job==='policia';$('radOrg').textContent=pol?'PM-SP':'SAMU 192';
+ $('radL1').textContent='CH'+RAD.ch+' · '+RAD_CH[RAD.ch];const f=RAD.falando&&Date.now()<RAD.falando.ate?RAD.falando:null;
+ $('radL2').textContent=RAD.tx?'▶ TX · transmitindo…':f?'◀ RX · '+f.nome:RAD.mudo?'🔇 Som desligado':'Canal livre';r.classList.toggle('rx',!!f&&!RAD.tx);
+ const lz=$('radLuz'),sr=$('radSir');lz.classList.toggle('luz',(eu.gM|0)>0);lz.querySelector('small').textContent=['Desl.','Dupla','Rápida'][eu.gM|0];
+ sr.classList.toggle('sir',(eu.sirM|0)>0);sr.querySelector('small').textContent=['Desl.','','Longa','Rápida'][eu.sirM|0];$('radCh').querySelector('small').textContent='CH'+RAD.ch;
+ $('radMudo').textContent=RAD.mudo?'🔇':'🔊';const p=$('radPtt');p.classList.toggle('tx',!!RAD.tx);p.textContent=RAD.tx?'● Transmitindo… solte para enviar':'🎙️ Segure para falar'}
+function radSync(){const r=$('radio');if(!r)return;const on=radJob()&&!!eu;r.classList.toggle('hidden',!on);if(!on){if(RAD.tx)radPara(true);RAD.ch0=0;RAD.fila.length=0;return}
+ if(!RAD.ch0){RAD.ch0=1;RAD.ch=trabalho.job==='policia'?1:2}r.classList.toggle('semveic',$('workGiro').classList.contains('hidden'));radPinta()}
+async function radFala(){if(RAD.tx||!radJob())return;if(!navigator.mediaDevices||!window.MediaRecorder){toast('🎙️ Este aparelho não deixa gravar a voz no navegador.',3500);return}
+ const tx={c:RAD.ch,parts:[],t0:Date.now(),solto:false};RAD.tx=tx;radPinta();radAC();
+ try{if(!RAD.stream||!RAD.stream.active)RAD.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}
+ catch(e){if(RAD.tx===tx)RAD.tx=null;radBip('erro');radPinta();toast('🎙️ Libere o microfone para falar no rádio (toque no cadeado do navegador).',4500);return}
+ clearTimeout(RAD.sol);if(tx.solto||RAD.tx!==tx){radSoltaMic();return}
+ const mt=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4'].find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})||'';
+ let mr;try{mr=new MediaRecorder(RAD.stream,mt?{mimeType:mt,audioBitsPerSecond:12000}:{audioBitsPerSecond:12000})}catch(e){RAD.tx=null;radPinta();return}
+ tx.mr=mr;tx.mt=(mr.mimeType||mt||'audio/webm').slice(0,40);mr.ondataavailable=e=>{if(e.data&&e.data.size)tx.parts.push(e.data)};
+ mr.onstop=()=>{const dur=Date.now()-tx.t0;radSoltaMic();if(tx.cancel||dur<400)return;radEnvia(new Blob(tx.parts,{type:tx.mt}),tx)};
+ radBip('ini');mr.start(250);tx.t0=Date.now();emitEv('radOn',{c:tx.c});tx.lim=setTimeout(()=>{if(RAD.tx===tx){toast('📻 Máximo de 10 segundos por vez. Câmbio!',2200);radPara()}},10000)}
+function radPara(cancel){const tx=RAD.tx;if(!tx)return;RAD.tx=null;tx.solto=true;if(cancel)tx.cancel=true;clearTimeout(tx.lim);try{if(tx.mr&&tx.mr.state!=='inactive')tx.mr.stop()}catch(e){}radPinta()}
+function radSoltaMic(){clearTimeout(RAD.sol);RAD.sol=setTimeout(()=>{if(!RAD.tx&&RAD.stream){RAD.stream.getTracks().forEach(t=>t.stop());RAD.stream=null}},12000)}
+function radEnvia(blob,tx){if(!blob.size||blob.size>30000){toast('📻 Mensagem grande demais. Fale mais curto.',2500);return}
+ const fr=new FileReader();fr.onload=()=>{const b64=String(fr.result).split(',')[1]||'',P=3200,tot=Math.ceil(b64.length/P),id=Math.random().toString(36).slice(2,8);if(!tot||tot>12)return;
+  for(let n=0;n<tot;n++)setTimeout(()=>emitEv('rad',Object.assign({c:tx.c,x:id,n,t:tot,d:b64.slice(n*P,n*P+P)},n?{}:{m:tx.mt})),n*45);radBip('fim')};fr.readAsDataURL(blob)}
+function radRecebe(o,p){if(p.k==='radOn'){if(radOuve(p.c)){RAD.falando={nome:o.nome,ate:Date.now()+12000};radChiado(.2);radPinta()}return}
+ if(!radOuve(p.c)||typeof p.d!=='string'||p.d.length>3600||!(p.t>0&&p.t<=12)||!(p.n>=0&&p.n<p.t))return;const key=o.id+':'+p.x;let r=RAD.rx.get(key);
+ if(!r){r={p:[],n:0,t:p.t|0,m:'audio/webm',nome:o.nome,em:Date.now()};RAD.rx.set(key,r);for(const [k,v] of RAD.rx)if(Date.now()-v.em>20000)RAD.rx.delete(k)}
+ if(r.p[p.n]==null){r.p[p.n]=p.d;r.n++}if(p.m)r.m=String(p.m).slice(0,40);if(r.n===r.t){RAD.rx.delete(key);if(RAD.fila.length<6)RAD.fila.push(r);radProx()}}
+async function radProx(){if(RAD.tocando||!RAD.fila.length)return;const r=RAD.fila.shift();RAD.tocando=true;RAD.falando={nome:r.nome,ate:Date.now()+15000};radPinta();
+ const fim=()=>{radChiado(.22);radBip('fim');RAD.tocando=false;RAD.falando=null;radPinta();setTimeout(radProx,250)};
+ let u;try{const bin=atob(r.p.join(''));u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i)}catch(e){RAD.tocando=false;return}
+ try{const ac=radAC(),buf=await new Promise((ok,no)=>ac.decodeAudioData(u.buffer.slice(0),ok,no));radChiado(.18);
+  const s=ac.createBufferSource();s.buffer=buf;const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=350;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3000;
+  const ws=ac.createWaveShaper(),cv=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;cv[i]=Math.tanh(x*2.2)}ws.curve=cv;const g=ac.createGain();g.gain.value=.9*radVol();
+  s.connect(hp);hp.connect(lp);lp.connect(ws);ws.connect(g);g.connect(ac.destination);s.onended=fim;s.start(ac.currentTime+.16)}
+ catch(e){try{const a=new Audio(URL.createObjectURL(new Blob([u],{type:r.m})));a.volume=Math.min(1,radVol());a.onended=fim;a.onerror=fim;await a.play()}catch(e2){fim()}}}
+{const r=$('radio'),abre=v=>{r.classList.toggle('min',!v);try{localStorage.setItem('cidadeTonhao.radAberto',v?'1':'')}catch(e){}radPinta()};
+ try{if(localStorage.getItem('cidadeTonhao.radAberto'))r.classList.remove('min')}catch(e){}
+ $('radTab').onclick=e=>{e.stopPropagation();radAC();abre(true)};$('radFecha').onclick=e=>{e.stopPropagation();abre(false)};
+ $('radLuz').onclick=e=>{e.stopPropagation();viatSet(((eu.gM|0)+1)%3,null);radPinta()};
+ $('radSir').onclick=e=>{e.stopPropagation();const o=[0,2,3];viatSet(null,o[(o.indexOf(eu.sirM|0)+1)%3]);radPinta()};
+ $('radCh').onclick=e=>{e.stopPropagation();if(RAD.tx)return;RAD.ch=RAD.ch%3+1;radBip('ini');radPinta()};
+ $('radMudo').onclick=e=>{e.stopPropagation();RAD.mudo=!RAD.mudo;if(RAD.mudo)RAD.fila.length=0;radPinta()};
+ const pt=$('radPtt');pt.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{pt.setPointerCapture(e.pointerId)}catch(_){}radFala()});
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])pt.addEventListener(ev,e=>{e.stopPropagation();if(RAD.tx)radPara()});pt.addEventListener('contextmenu',e=>e.preventDefault());
+ setInterval(radSync,400)}
 $('viatPainel').onclick=e=>{const t=e.target;if(t.dataset.g!=null)viatSet(+t.dataset.g,null);else if(t.dataset.s!=null)viatSet(null,+t.dataset.s)};
 // ===== CHAMADOS DO SAMU: acidentes sorteados (leve, médio, grave), mini jogos na própria vítima e levar ao hospital =====
 // Tudo roda no celular; o banco só paga no fim (socorro_samu, 1 pedido). Só os GRAVES aparecem para os outros jogadores
@@ -7472,6 +7553,7 @@ function onPos(p){
 function emitEv(k,data){if(canal&&eu)canal.send({type:'broadcast',event:'ev',payload:Object.assign({i:eu.id,k},data)}).catch(()=>{})}
 function onEv(p){
  if(!p)return;const o=others.get(p.i);if(!o)return;
+ if(p.k==='rad'||p.k==='radOn'){radRecebe(o,p);return}
  if(p.k==='item'&&LOJA[p.item]){const it=LOJA[p.item];say(o,(ICON[p.item]||'')+' '+cap(it.nome)+'!',3,true);if(it.local==='bar')caixa+=it.preco;log(`${o.nome} pediu ${it.nome}`);if(p.item==='rodada')rodada(o.nome)}
  if(p.k==='casa'&&houses[p.n-1])log(`🏠 ${o.nome} comprou a casa ${+p.n}!`);
  if(p.k==='park'&&CARS[p.c])parados.set(o.id,{x:+p.x,y:+p.y,c:p.c,ang:+p.a||0,cor:corCarroDe(o,p.c),nome:o.nome});
