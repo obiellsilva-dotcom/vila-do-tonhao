@@ -735,7 +735,7 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
       <button class="btn ghost hidden" id="cardReport">🚩 Denunciar</button>
       <button class="btn ghost hidden" id="cardBloq">🔇 Bloquear</button>
     </div>
-    <div class="acts hidden" id="cardInter"><button class="btn" data-t="abraco">🤗 Abraçar</button><button class="btn" data-t="beijo">💋 Beijar</button><button class="btn" data-t="danca">💃 Dançar junto</button><button class="btn" data-t="toca">✋ Toca aqui</button><button class="btn" id="cardSinuca">🎱 Sinuca</button><button class="btn hidden" id="cardCarona">🚗 Pegar carona</button></div>
+    <div class="acts hidden" id="cardInter"><button class="btn" data-t="abraco">🤗 Abraçar</button><button class="btn" data-t="beijo">💋 Beijar</button><button class="btn" data-t="danca">💃 Dançar junto</button><button class="btn" data-t="toca">✋ Toca aqui</button><button class="btn" id="cardSinuca">🎱 Sinuca</button><button class="btn hidden" id="cardCarona">🚗 Pegar carona</button><button class="btn" id="cardCasar">💍 Pedir em casamento</button></div>
   </div>
 </div>
 
@@ -4148,7 +4148,7 @@ function pubDef(k){const D={
    {x:9.2,y:7.4,w:1.6,h:1.4,f:G=>{G.box(10.2,7.4,10.7,8.8,0,60,'#d4a72c');G.box(10.15,7.5,10.2,8.7,4,56,'#cfe8f5');G.cil(9.6,8.1,.35,0,10,'#b3122e')}},
    {x:10,y:0,w:1,h:1,f:G=>G.movel('planta',10,0)}]},
  igreja:{
-  npc:[{x:5.5,y:.45,nome:'Padre Antônio',padre:1,fala:'Que Deus abençoe! Fique à vontade.'}],
+  npc:()=>[{x:5.5,y:.45,nome:'Padre Antônio',padre:1,fala:CAS&&CAS.fala||'Que Deus abençoe! Fique à vontade.'}],
   acts:[{x:5.5,y:3,r:2.4,t:'🙏 Falar com o padre',fn:()=>{say(eu,pick(['Amém! 🙏','Obrigado, padre.','Paz e bem!']),3,true);abrirLugar(igreja)}},{x:1.2,y:10.4,r:1.8,t:'🕯️ Acender uma vela',fn:()=>{say(eu,pick(['🕯️ Uma vela pela família.','🕯️ Pela saúde de todos!','🕯️ Que venha coisa boa!']),3,true);Som.play('moeda')}}],
   bloq:[[1,0,9,2],[.5,3.4,3.6,.6],[6.9,3.4,3.6,.6],[.5,5,3.6,.6],[6.9,5,3.6,.6],[.5,6.6,3.6,.6],[6.9,6.6,3.6,.6],[.5,8.2,3.6,.6],[6.9,8.2,3.6,.6],[.5,9.8,3.6,.6],[6.9,9.8,3.6,.6],[.2,11,1.4,.8],[9.6,10.4,1.2,1.4]],
   parede:F=>{F.cruzLat(5.5,58);for(const x of [1.8,9.2])F.vitral(x,24);for(const x of [3.4,7.6])F.vitral(x,30);F.circ(5.5,84,6,'#2e6f95');F.circ(5.5,84,5,'#f2c14e');F.circ(5.5,84,2.4,'#c0392b')},
@@ -4156,6 +4156,9 @@ function pubDef(k){const D={
   objs:[
    {x:1,y:0,w:9,h:2,f:G=>{G.box(1,0,10,2,0,6,'#e8e0d0');G.box(1,1.8,10,2,0,6,'#d4a72c');G.box(4,.6,7,1.4,6,22,'#f4f1ea');G.box(3.9,.55,7.1,1.45,22,23,'#ffffff');G.box(4.8,1.4,6.2,1.46,10,22,'#d4a72c');for(const cx of [4.3,6.7]){G.box(cx-.05,.95,cx+.05,1.05,23,33,'#fff8e1');G.chama(cx,1,35)}for(const fx of [1.6,9.4]){G.box(fx-.25,.7,fx+.25,1.2,6,18,'#c9a227');G.flores(fx,.95,22)}G.box(8,1.3,8.5,1.7,6,26,'#6b4a2e')}},
    ...[3.4,5,6.6,8.2,9.8].flatMap(y=>[PC.banco(.5,y,3.6),PC.banco(6.9,y,3.6)]),
+   // casamento: arco de flores no altar e buquês nos bancos
+   {x:4.4,y:2.1,w:2.2,h:.4,f:G=>{if(!CAS)return;for(const cx of [4.5,6.3])G.box(cx,2.2,cx+.2,2.4,0,56,'#fdfcf8');G.box(4.5,2.2,6.5,2.4,56,60,'#fdfcf8');for(let i=0;i<7;i++)G.flores(4.55+i*.31,2.3,62+Math.sin(i/6*Math.PI)*6);for(const cx of [4.6,6.4])for(const z of [16,32,46])G.flores(cx,2.32,z)}},
+   ...[3.4,5,6.6,8.2,9.8].map(y=>({x:4.05,y,w:2.9,h:.62,f:G=>{if(!CAS)return;G.flores(4.02,y+.3,26);G.flores(6.98,y+.3,26)}})),
    {x:.2,y:11,w:1.4,h:.8,f:G=>{G.box(.2,11,1.6,11.8,0,14,'#5a3418');for(let i=0;i<6;i++){const cx=.35+i*.22;G.box(cx-.04,11.3,cx+.04,11.38,14,19,'#fff8e1');G.chama(cx,11.34,21)}}},
    {x:9.6,y:10.4,w:1.2,h:1.4,f:G=>{G.box(9.6,10.4,10.8,11.8,0,52,'#6b3f1f');G.box(9.55,10.35,10.85,11.85,52,56,'#5a3418');G.face(11.8,F=>{F.rect(9.75,4,10.65,44,'#7a4a24');F.rect(10.1,30,10.3,40,'#d4a72c');F.txt('CONFISSÃO',10.2,47,2.4,'#f6e7b0')})}}]}
 };return D[k]}
@@ -4194,12 +4197,20 @@ function pubNpcV(n){if(PUB_NPCV[n.nome])return PUB_NPCV[n.nome];const v=Object.a
  if(n.vend){v.sexo=1;v.roupa=16;v.camisa=n.nome.includes('Kátia')?8:9}if(n.enf){v.camisa=4;v.roupa=0;v.calca=n.enf===2?3:5;v.corCalca=5}if(n.padre){v.camisa=9;v.roupa=0;v.calca=1;v.corCalca=10}if(/Caixa|Secret/.test(n.nome)){v.roupa=v.sexo?16:22;v.camisa=v.sexo?5:1}
  FIELDS.forEach(f=>{if(!valido(f,v,v[f[0]]))v[f[0]]=0});return PUB_NPCV[n.nome]=v}
 const PUB_FALA={};
-function pubItens(list,R){const D=pubDef(R.pub);if(!D)return;const G=pubKit(R),Y0=T(R.y0);
+function pubItens(list,R){const D=pubDef(R.pub);if(!D)return;casOverlay(list,R);const G=pubKit(R),Y0=T(R.y0);
  if(D.chao)list.push({x:T(R.x0),y:Y0,k:-1e8+5,g:1,f:()=>D.chao(G)});
  list.push({x:T(R.x0+1),y:Y0,k:T(R.x1+1)+Y0-10,cam:1,f:()=>{wallSet(ctx,Y0);D.parede(pubParede(R));setCam(ctx)}});
  for(const o of D.objs){const x0=T(R.x0+o.x),x1=T(R.x0+o.x+o.w),y1=T(R.y0+o.y+o.h);list.push({x:(x0+x1)/2,y:y1,k:(x0+x1)/2+y1-4,cam:1,f:()=>o.f(G)})}
  (typeof D.npc==='function'?D.npc():D.npc).forEach((p,i)=>{const x=T(R.x0+p.x),y=T(R.y0+p.y),key=R.pub+i;if(!PUB_FALA[key]||PUB_FALA[key].sala!==eu.rm)PUB_FALA[key]={sala:eu.rm,ate:now+5.5};
   list.push({x,y,k:x+y-2,f:()=>{drawPerson(ctx,x,y,pubNpcV(p),{s:PS*SALA_ESC,cara:true,dir:1,policia:!!p.pol});const top=y-46*PS*SALA_ESC-3;nameTag(ctx,x,top,'💼 '+p.nome,false,true);if(PUB_FALA[key].ate>now)bubble(ctx,x,top-12,p.fala)}})})}
+function casOverlay(list,R){if(R.pub!=='igreja'||!CAS)return;list.push({x:T(R.x0+5.5),y:T(R.y1),k:1e9,f:()=>{const s=(Date.now()-CAS.t0)/1000,top=o=>o.y-46*PS*SALA_ESC-3;
+ ctx.save();ctx.textAlign='center';ctx.font='700 9px Fredoka, sans-serif';
+ for(const id of [CAS.a,CAS.b]){const o=casPessoa(id);if(!o||o.hidden||(o!==eu&&o.rm!==salaKey(eu)))continue;const pul=1+Math.sin(now*4)*.08;ctx.font=`700 ${10*pul}px Fredoka, sans-serif`;ctx.fillText('💍',o.x,top(o)-14)}
+ if(s>=CAS_BEIJO){const W=T(R.x1+1)-T(R.x0),H=T(R.y1+1)-T(R.y0),cs=['#ffffff','#ffd1dc','#ff8fab','#fff3b0','#ffb3c6'];
+  for(let i=0;i<70;i++){const sd=Math.sin(i*91.7)*43758.5,r=sd-Math.floor(sd),px=T(R.x0)+r*W+Math.sin(now*1.3+i)*6,py=T(R.y0)+((r*977+(s-CAS_BEIJO)*(14+(i%5)*4))%H),a=(now*2+i)%6.28;
+   ctx.fillStyle=cs[i%5];ctx.globalAlpha=.9;ctx.beginPath();ctx.ellipse(px,py,2.2,1.2,a,0,7);ctx.fill()}
+  ctx.globalAlpha=1;const a=casPessoa(CAS.a),b=casPessoa(CAS.b);if(a&&b&&s<CAS_BEIJO+6){const mx=(a.x+b.x)/2,my=Math.min(top(a),top(b));for(let i=0;i<3;i++){const k=((s-CAS_BEIJO)*.8+i/3)%1;ctx.globalAlpha=1-k;ctx.font='700 11px Fredoka, sans-serif';ctx.fillText('💕',mx+Math.sin(i*2+now*2)*8,my-6-k*30)}}}
+ ctx.restore()}})}
 function pubBloq(R){const D=pubDef(R.pub);if(!D)return;for(const [x,y,w,h] of D.bloq)for(let yy=Math.floor(y);yy<Math.ceil(y+h);yy++)for(let xx=Math.floor(x);xx<Math.ceil(x+w);xx++){const tx=R.x0+xx,ty=R.y0+yy;if(tx<=R.x1&&ty<=R.y1&&!(R.porta&&tx===R.porta[0]&&ty===R.porta[1]-1))setTile(tx,ty,G.BLD)}}
 function pubOpcoes(){const R=eu.rm.R,D=pubDef(R.pub);if(!D)return[];const o=[];for(const a of D.acts)if(Math.hypot(eu.x-T(R.x0+a.x),eu.y-T(R.y0+a.y))<T(a.r))o.push([typeof a.t==='function'?a.t():a.t,a.fn]);if(!o.length&&R.porta)o.push(['🚪 Sair',()=>sairSala()]);return o.slice(0,3)}
 for(const R of Object.values(SALAS)){for(let y=R.y0-1;y<=R.y1+1;y++)for(let x=R.x0-1;x<=R.x1+1;x++)setTile(x,y,(x<R.x0||x>R.x1||y<R.y0||y>R.y1)?G.BLD:G.FLOOR);if(R.porta)setTile(R.porta[0],R.porta[1],G.FLOOR)}
@@ -5549,6 +5560,7 @@ const api=ONLINE?(()=>{
   perfis:ids=>{const C='id,admin,nome,visual,vip_ate,rastro,pet,carro,carro_cores,carro_mods,casa_id,nivel,foto,frase,relacionamento,time_coracao,insta';return q(sb.from('moradores').select(C+',titulo').in('id',ids)).catch(()=>q(sb.from('moradores').select(C).in('id',ids)))},
   meusTitulos:()=>rpc('meus_titulos',{}),usarTitulo:t=>rpc('usar_titulo',{p_titulo:t}),resgatarCodigo:c=>rpc('resgatar_codigo',{p_codigo:c}),
   atualizarPerfil:(f,r,t,i)=>rpc('atualizar_perfil',{p_frase:f,p_relacionamento:r,p_time:t,p_insta:i}),
+  casamentoPedir:id=>rpc('casamento_pedir',{p_para:id}),casamentoAceitar:id=>rpc('casamento_aceitar',{p_de:id}),divorciar:()=>rpc('divorciar',{}),conjuges:ids=>rpc('conjuges',{p_ids:ids}),
   // fotos no Cloudflare (R2); se não der, usa o Supabase como antes
   async fotoCF(blob,tipo){try{const {data}=await sb.auth.getSession(),tk=data&&data.session&&data.session.access_token;if(!tk)return null;const r=await fetch(RT_URL.replace(/^ws/,'http')+'/foto?tipo='+tipo,{method:'POST',headers:{Authorization:'Bearer '+tk,apikey:CONF.supabaseAnonKey||'','Content-Type':'image/jpeg'},body:blob});const j=await r.json().catch(()=>({}));if(r.ok&&j.url)return j.url;if(r.status===400||r.status===401)throw new Error(j.erro||'Não consegui enviar a foto.');return null}catch(e){if(/inválida|demais|conta/.test(e.message))throw e;return null}},
   async fotoCFApagar(q){try{const {data}=await sb.auth.getSession(),tk=data&&data.session&&data.session.access_token;if(tk)await fetch(RT_URL.replace(/^ws/,'http')+'/foto?'+q,{method:'DELETE',headers:{Authorization:'Bearer '+tk,apikey:CONF.supabaseAnonKey||''}})}catch(e){}},
@@ -5765,6 +5777,10 @@ const api=ONLINE?(()=>{
    const ant=Object.keys(L.casas||{}).map(Number).find(k=>houses[k-1]&&casaTipo(houses[k-1])===casaTipo(b)),volta=ant?Math.floor(houses[ant-1].preco/2):0;if(m.dinheiro+volta<b.preco)fail('Dinheiro insuficiente para essa casa.');
    if(ant){delete L.casas[ant];if(L.vaga&&L.vaga.id==='g'+ant)L.vaga=null}L.casas[n]=1;m.casa_id=n;m.dinheiro+=volta-b.preco;lsave();return{casa:n,devolvido:volta,eu:lest()}},
   async msg(s,t){return{id:'l'+Date.now(),morador:'local',nome:L.me.nome,texto:t.slice(0,140),criado_em:new Date().toISOString()}},
+  async casamentoPedir(id){const m=lme();if(L.conj)fail('Você já é casado(a). Divorcie primeiro.');if(m.dinheiro<2500)fail('A aliança custa R$ 2.500. Junte mais um pouco!');L.casPed=id;return{ok:true}},
+  async casamentoAceitar(id){const m=lme();if(L.conj)fail('Alguém aqui já é casado(a).');const o=others.get(id);L.conj={id,nome:o?o.nome:'?'};m.relacionamento='Casado(a)';lsave();return{ok:true,conjuge:L.conj.nome}},
+  async divorciar(){const m=lme();if(!L.conj)fail('Você não é casado(a).');const c=L.conj.id;L.conj=null;m.relacionamento='Solteiro(a)';lsave();return{ok:true,conjuge:c}},
+  async conjuges(ids){return L.conj&&L.me&&ids.includes(L.me.id)?[{id:L.me.id,conjuge:L.conj.id,nome:L.conj.nome}]:[]},
   async atualizarPerfil(f,r,t,i){const m=lme();f=(f||'').trim();t=(t||'').trim();i=(i||'').trim().replace(/^@/,'');
    if(f.length>60)fail('A frase pode ter até 60 letras.');if(i&&!/^[A-Za-z0-9._]{1,30}$/.test(i))fail('Instagram inválido. Use só letras, números, ponto e _.');
    Object.assign(m,{frase:f||null,relacionamento:r||null,time_coracao:t||null,insta:i||null});lsave();return lest()},
@@ -6467,6 +6483,46 @@ function onConvite(o,p){if(p.para!==(eu&&eu.id)||!INTER[p.t])return;const [ic,tx
  confirmar(ic+' Convite',`<b>${o.nome}</b> quer ${txt}. Aceitar?`,null,[['✅ Aceitar',()=>{emitEv('resp',{para:o.id,t:p.t,ok:1});eu.path=[];comecarInter(o,eu,p.t);if(p.t==='danca'){eu.danca='samba';emitEv('danca',{d:'samba'})}}],['❌ Recusar',()=>emitEv('resp',{para:o.id,t:p.t,ok:0})]])}
 function onResp(o,p){if(p.para!==(eu&&eu.id))return;if(!p.ok){toast(`${o.nome} recusou o convite.`,2500);return}
  const lado=eu.x<o.x?-1:1;eu.x=o.x+lado*15;eu.y=o.y;eu.path=[];sendPos(true);comecarInter(eu,o,p.t);if(p.t==='danca'){eu.danca='samba';emitEv('danca',{d:'samba'})}emitEv('inter',{com:o.id,t:p.t})}
+/* ----- casamento na igreja ----- */
+let CAS=null;const CAS_DUR=42,CAS_BEIJO=25,CAS_CONJ=new Map(),CAS_BUSCA=new Set();
+const casPessoa=id=>eu&&id===eu.id?eu:others.get(id);
+const naIgreja=()=>!!(eu&&eu.rm&&eu.rm.R&&eu.rm.R.pub==='igreja');
+function relTxt(r,depois){if(r.relacionamento!=='Casado(a)')return'💞 '+r.relacionamento;const c=CAS_CONJ.get(r.id);
+ if(c===undefined&&r.id&&!CAS_BUSCA.has(r.id)){CAS_BUSCA.add(r.id);api.conjuges([r.id]).then(l=>{const x=(l||[]).find(y=>y.id===r.id);CAS_CONJ.set(r.id,x?x.nome:'');if(depois)depois();else if(selected===r)refreshCard()}).catch(()=>{})}
+ return c?'💍 Casado(a) com '+c:'💍 Casado(a)'}
+$('cardCasar').onclick=()=>{const o=selected;if(!eu||!o||!o.remote)return;
+ if(CAS){toast('⛪ Já tem um casamento acontecendo agora. Espere terminar!',3000);return}
+ if(Math.hypot(o.x-eu.x,o.y-eu.y)>220||o.hidden){toast('Chegue mais perto de '+o.nome+' primeiro.',2500);return}
+ confirmar('💍 Pedir em casamento',`Pedir <b>${esc(o.nome)}</b> em casamento?<br>A aliança custa <b>${money(2500)}</b> e só é paga se aceitar. A cerimônia acontece na hora, na igreja ⛪ — e a cidade toda é convidada!`,null,
+  [['💍 Pedir agora',()=>acao(async()=>{tratar(await api.casamentoPedir(o.id));emitEv('casPed',{para:o.id});closeCard();say(eu,'💍 Quer casar comigo?',4,true);toast(`💍 Pedido enviado para ${o.nome}. Torcendo…`,4000)})]])};
+function onCasPed(o,p){if(!eu||p.para!==eu.id)return;Som.play('nivel');say(o,'💍 Quer casar comigo?',5,true);
+ confirmar('💍 Pedido de casamento!',`<b>${esc(o.nome)}</b> está te pedindo em casamento! 💍<br>Se aceitar, vocês vão agora para a igreja e o padre faz a cerimônia.`,null,
+  [['💍 Sim, aceito!',()=>acao(async()=>{if(trabalho)throw new Error('Termine o trabalho antes de casar.');tratar(await api.casamentoAceitar(o.id));emitEv('casamento',{a:o.id,b:eu.id});iniciarCasamento(o.id,eu.id)})],['Agora não',()=>emitEv('casResp',{para:o.id,ok:0})]])}
+function onCasamento(o,p){if(!eu||typeof p.a!=='string')return;iniciarCasamento(p.a,o.id)}
+function iniciarCasamento(a,b){const nm=id=>{const q=casPessoa(id);return q&&q.nome&&q.nome!=='…'?q.nome:'alguém'};
+ CAS={a,b,an:nm(a),bn:nm(b),t0:Date.now(),feito:{},fala:null};CAS_CONJ.set(a,CAS.bn);CAS_CONJ.set(b,CAS.an);
+ for(const id of [a,b]){const q=casPessoa(id);if(q)q.relacionamento='Casado(a)'}
+ log(`💍 ${CAS.an} e ${CAS.bn} estão se casando na igreja!`);
+ if(eu.id===a){eu.dinheiro=Math.max(0,(eu.dinheiro|0)-2500);refreshHud();floatText(eu.x,eu.y-30,'-'+money(2500)+' 💍','#ff9a8a');casLevar('a');emitEv('perfil',{})}
+ else if(eu.id===b){casLevar('b');emitEv('perfil',{})}
+ else if(trabalho||sinucaAberta)toast(`⛪ ${CAS.an} e ${CAS.bn} estão se casando na igreja!`,5000);
+ else confirmar('⛪ Casamento na igreja!',`<b>${esc(CAS.an)}</b> e <b>${esc(CAS.bn)}</b> vão se casar agora! 💍<br>Quer ir assistir à cerimônia?`,null,[['⛪ Ir para a igreja',()=>{if(CAS)casLevar('c')}]])}
+function casLevar(papel){if(trabalho){toast('Termine o trabalho para ir à igreja.',3000);return}
+ if(eu.driving)eu.driving=false;eu.sit=null;eu.danca=null;
+ if(!naIgreja())entrarSala(PUBB.igreja);if(!naIgreja())return;const R=eu.rm.R;let px,py;
+ if(papel==='a'){px=4.95;py=3.05}else if(papel==='b'){px=5.95;py=2.45}else{const i=Math.random()*8|0;px=(i%2?7.3:1.2)+Math.random()*2.4;py=[4.35,5.95,7.55,9.15][i>>1]}
+ eu.x=T(R.x0+px);eu.y=T(R.y0+py);eu.tx=eu.x;eu.ty=eu.y;eu.path=[];eu.onArrive=null;eu.dir=papel==='b'?-1:1;cam.x=T(R.x0+6.3);cam.y=T(R.y0+3.6);cam.z=Math.min(cam.z,1.35);follow=null;sendPos(true)}
+function casFalas(c){return[[1,'p','⛪ Sejam todos bem-vindos!'],[5,'p',`Estamos aqui para unir ${c.an} e ${c.bn} 💒`],[10,'p',`${c.an}, você aceita ${c.bn} para amar e respeitar?`],[14,'a','Sim! Aceito! 💍'],[17,'p',`${c.bn}, você aceita ${c.an}?`],[21,'b','Sim! Aceito! 💍'],[CAS_BEIJO,'p','Eu vos declaro casados! Pode beijar! 💋'],[33,'p','Vivam os noivos! 🎉']]}
+function casTick(){if(!CAS||!eu)return;const s=(Date.now()-CAS.t0)/1000;if(s>CAS_DUR){CAS=null;return}const aqui=naIgreja();
+ if(!CAS.feito.s0){CAS.feito.s0=1;if(aqui){Som.play('sino');later(2.6,()=>{if(naIgreja())Som.play('marcha')})}}
+ for(const [t,q,txt] of casFalas(CAS)){if(s<t||CAS.feito[t])continue;CAS.feito[t]=1;
+  if(q==='p'){CAS.fala=txt;PUB_FALA.igreja0={sala:eu.rm,ate:now+(t===33?6:4.2)}}else{const o=casPessoa(q==='a'?CAS.a:CAS.b);if(o)say(o,txt,3.6,true)}
+  if(t===CAS_BEIJO){const a=casPessoa(CAS.a),b=casPessoa(CAS.b);if(a&&b)comecarInter(a,b,'beijo');if(aqui){Som.play('sino');later(1.2,()=>Som.play('nivel'))}
+   for(const g of others.values())if(!g.hidden&&g.rm===salaKey(eu)&&g.id!==CAS.a&&g.id!==CAS.b)later(.6+Math.random()*2,()=>say(g,pick(['👏👏👏','Vivam os noivos! 🎉','Que lindo! 😭','💕💕','Felicidades! 🥂']),3.5,true));
+   if(aqui&&eu.id!==CAS.a&&eu.id!==CAS.b)later(1,()=>say(eu,pick(['👏👏👏','Vivam os noivos! 🎉','Que lindo! 😭']),3.5,true))}
+  if(t===33){if(aqui||eu.id===CAS.a||eu.id===CAS.b)bannerGrande('💍 RECÉM-CASADOS!',esc(CAS.an)+' & '+esc(CAS.bn));else toast(`💍 ${CAS.an} e ${CAS.bn} se casaram!`,4000)}}}
+function divorciar(){const c=CAS_CONJ.get(eu.id);confirmar('💔 Divórcio',`Quer mesmo se divorciar de <b>${esc(c||'seu cônjuge')}</b>? Os dois voltam a ficar solteiros.`,null,
+ [['💔 Divorciar',()=>acao(async()=>{const r=await api.divorciar();eu.relacionamento='Solteiro(a)';CAS_CONJ.delete(eu.id);if(r&&r.conjuge)CAS_CONJ.delete(r.conjuge);emitEv('divorcio',{com:r&&r.conjuge});emitEv('perfil',{});toast('💔 Vocês se divorciaram.',3500)})]])}
 function onInter(o,p){const q=p.com===(eu&&eu.id)?eu:others.get(p.com);if(q&&INTER[p.t])comecarInter(o,q,p.t)}
 function comprarItem(id,ok){const it0=LOJA[id];if(it0&&!ok){confirmar((ICON[id]||'🛒')+' Confirmar compra',`Comprar <b>${it0.nome}</b> por <b>${money(it0.preco)}</b>?`,()=>comprarItem(id,true));return}acao(async()=>{
  const r=tratar(await api.comprar(id)),it=LOJA[id];msComprou(it);caixa+=it.local==='bar'?it.preco:0;
@@ -7627,6 +7683,10 @@ function onEv(p){
  if(p.k==='som'){o.somLigado=!!p.on}else if(p.k==='danca'){o.danca=DANCAS.some(d=>d[0]===p.d)?p.d:null;o.dancaIni=now}
  if(p.k==='gesto'&&GESTOS.some(g=>g[0]===p.g))o.gesto={t:p.g,ate:now+3};
  if(p.k==='convite'&&!BLOQ.has(o.id))onConvite(o,p);
+ if(p.k==='casPed'&&!BLOQ.has(o.id))onCasPed(o,p);
+ if(p.k==='casResp'&&eu&&p.para===eu.id)toast(`💔 ${o.nome} recusou o pedido de casamento.`,3500);
+ if(p.k==='casamento'&&p.b===o.id)onCasamento(o,p);
+ if(p.k==='divorcio'){CAS_CONJ.delete(o.id);if(eu&&p.com===eu.id){eu.relacionamento='Solteiro(a)';CAS_CONJ.delete(eu.id);toast(`💔 ${o.nome} pediu o divórcio.`,4000)}else CAS_CONJ.delete(p.com)}
  if(p.k==='kick'||p.k==='admAviso')onAdmin(o,p);
  if(p.k==='anuncio'&&ehAdm(o.id)&&typeof p.t==='string')bannerGrande('📢 AVISO DO ADMIN',esc(p.t.slice(0,90)));
  if((p.k==='proposta'||p.k==='propResp')&&!BLOQ.has(o.id))onProposta(o,p);
@@ -7827,6 +7887,8 @@ const Som=(()=>{
   beber:t=>{for(let i=0;i<3;i++)tone(300+i*40,t+i*.16,.12,'sine',.12,sfxG,1.5)},
   soluco:t=>{tone(520,t,.09,'sine',.2,sfxG,1.8);noise(t,.05,.12,1500,sfxG,2)},
   nivel:t=>{[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.11,.32,'triangle',.22));tone(1568,t+.46,.6,'sine',.12)},
+  sino:t=>{for(let i=0;i<3;i++){const b=t+i*.9,f=i===1?392:330;tone(f,b,2.2,'sine',.22);tone(f*2.76,b,1.2,'sine',.06);tone(f*5.4,b,.5,'sine',.03);tone(f/2,b,2.6,'sine',.08)}},
+  marcha:t=>{[[392,0,.5],[523,.5,.35],[523,.85,.15],[523,1,.9],[392,2,.5],[587,2.5,.35],[494,2.85,.15],[523,3,.9],[392,4,.5],[523,4.5,.35],[659,4.85,.15],[784,5,.6],[659,5.6,.3],[523,5.9,.3],[587,6.2,.4],[523,6.6,1.2]].forEach(([f,d,l])=>{tone(f,t+d,l+.25,'triangle',.16);tone(f/2,t+d,l+.3,'sine',.07)})},
   morte:t=>{[392,349,311,262].forEach((f,i)=>tone(f,t+i*.22,.38,'sawtooth',.08))},
   msg:t=>{tone(880,t,.07,'sine',.12);tone(1175,t+.06,.1,'sine',.1)},
   taco:t=>{noise(t,.05,.6,1800,sfxG,2);tone(240,t,.05,'square',.07)},
@@ -8201,7 +8263,7 @@ function desenharSinuca(){
 const fotos=new Map();
 function fotoImg(u){if(!u)return null;let i=fotos.get(u);if(!i){i=new Image();if(!/^data:/.test(u))i.crossOrigin='anonymous';i.src=u;fotos.set(u,i)}return i.complete&&i.naturalWidth?i:null}
 function fotoMini(c,u,x,y,r,vip){const i=fotoImg(u);if(!i)return;c.save();c.beginPath();c.arc(x,y,r,0,7);c.clip();c.drawImage(i,x-r,y-r,r*2,r*2);c.restore();c.strokeStyle=vip?'#ffd700':'#fff';c.lineWidth=vip?1.8:1.1;c.beginPath();c.arc(x,y,r,0,7);c.stroke()}
-function bioOf(r){if(!r||!r.isPlayer)return'';const p=[];if(r.frase)p.push('“'+r.frase+'”');if(r.relacionamento&&r.relacionamento!=='Prefiro não dizer')p.push('💞 '+r.relacionamento);if(r.time_coracao)p.push('⚽ '+r.time_coracao);if(r.insta)p.push('📷 @'+r.insta);return p.join(' · ')}
+function bioOf(r){if(!r||!r.isPlayer)return'';const p=[];if(r.frase)p.push('“'+r.frase+'”');if(r.relacionamento&&r.relacionamento!=='Prefiro não dizer')p.push(relTxt(r));if(r.time_coracao)p.push('⚽ '+r.time_coracao);if(r.insta)p.push('📷 @'+r.insta);return p.join(' · ')}
 function pintarFoto(el,u){el.innerHTML='';if(u){const i=document.createElement('img');i.src=u;i.alt='';el.appendChild(i)}else el.textContent='🙂'}
 const brilhos=[];
 function desenhaBrilhos(c){for(let i=brilhos.length-1;i>=0;i--){const b=brilhos[i],a=now-b.t;
@@ -8432,7 +8494,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
  const nums=(f,se,sg)=>{$('pvNums').innerHTML=`<div><b>${f}</b>fotos</div><div><b>${se}</b>seguidores</div><div><b>${sg}</b>seguindo</div>`};nums('–','–','–');
  const A=$('pvAcoes');A.innerHTML='';const bt=(t,fn,cl)=>{const b=document.createElement('button');b.className='btn '+(cl||'');b.textContent=t;b.onclick=fn;A.appendChild(b);return b};
  const fecha=()=>$('mPerfilV').classList.add('hidden'),comSel=f=>()=>{selected=r;try{refreshCard()}catch(e){}f()};
- if(me){bt('✏️ Editar perfil',()=>{fecha();abrirPerfil()});bt('👕 Guarda-roupa',()=>{fecha();abrirGuarda()},'ghost');if(ONLINE)bt('📷 Postar foto',()=>{fecha();abrirSocial(eu).then(()=>$('soPostar').click())},'ghost larga')}
+ if(me){bt('✏️ Editar perfil',()=>{fecha();abrirPerfil()});if(eu.relacionamento==='Casado(a)'&&CAS_CONJ.get(eu.id))bt('💔 Divorciar',()=>{fecha();divorciar()},'ghost');bt('👕 Guarda-roupa',()=>{fecha();abrirGuarda()},'ghost');if(ONLINE)bt('📷 Postar foto',()=>{fecha();abrirSocial(eu).then(()=>$('soPostar').click())},'ghost larga')}
  else if(r.isPlayer){const st=ONLINE&&r.remote?CEL_AMIGOS.get(r.id):null;
   if(r.remote&&ONLINE){if(st==='amigo')bt('💬 Mensagem',comSel(()=>{fecha();$('cardDm').onclick()}));else bt(st==='enviado'?'⏳ Pedido enviado':st==='recebido'?'✅ Aceitar amizade':'➕ Adicionar amigo',comSel(()=>{$('cardAmigo').onclick();setTimeout(()=>verPerfil(r),700)}))}
   if(ONLINE)bt('➕ Seguir',()=>acao(async()=>{const d=await api.social(r.id),x=await api.seguir(r.id,!d.eu);toast(x.seguindo?'Agora você segue '+r.nome+'!':'Você deixou de seguir.');verPerfil(r)}),'ghost').id='pvSeguir';
@@ -8440,7 +8502,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
   if(r.remote&&eu)bt('🤗 Interagir',()=>{fecha();openCard(r)},'ghost')}
  const nv=r.nivel|0,E=[[vipP(r),'👑','VIP'],[nv>=10,'🥉','Nível 10'],[nv>=20,'🥈','Nível 20'],[nv>=30,'🥇','Nível 30'],[nv>=50,'🏆','Nível 50'],[!!r.casa_id,'🏠','Tem casa'],[carros.length>0,'🚗','Motorista'],[carros.length>=3,'🏁','Colecionador'],[!!r.pet,'🐾','Tem pet'],[!!r.time_coracao,'⚽','Torcedor']];
  const em=me?E:E.filter(e=>e[0]);$('pvEmb').innerHTML=em.map(([ok,i,n])=>`<div class="${ok?'':'off'}"><i>${i}</i>${n}</div>`).join('')||'<small style="opacity:.7">Ainda sem emblemas.</small>';
- const sb=[];if(r.relacionamento&&r.relacionamento!=='Prefiro não dizer')sb.push('💞 '+r.relacionamento);if(r.time_coracao)sb.push('⚽ '+r.time_coracao);if(r.insta)sb.push('📷 @'+r.insta);if(r.pet&&PETS[r.pet])sb.push(PETS[r.pet].ic+' '+PETS[r.pet].nome);
+ const sb=[];if(r.relacionamento&&r.relacionamento!=='Prefiro não dizer')sb.push(relTxt(r,()=>{if(!$('mPerfilV').classList.contains('hidden'))verPerfil(r)}));if(r.time_coracao)sb.push('⚽ '+r.time_coracao);if(r.insta)sb.push('📷 @'+r.insta);if(r.pet&&PETS[r.pet])sb.push(PETS[r.pet].ic+' '+PETS[r.pet].nome);
  $('pvSobre').innerHTML=sb.map(t=>`<span>${esc(t)}</span>`).join('');$('pvSobreS').classList.toggle('hidden',!sb.length);
  const G=$('pvCarros');G.innerHTML='';$('pvCarrosS').classList.toggle('hidden',!carros.length);
  carros.forEach(k=>{const d=document.createElement('div'),c=document.createElement('canvas');c.width=240;c.height=144;d.appendChild(c);d.insertAdjacentHTML('beforeend',`<div>${esc((CARS[k]||CARS_PREMIUM[k]||{nome:k}).nome)}</div>`);G.appendChild(d);
@@ -8455,7 +8517,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
 $('cardSocial').onclick=()=>{if(selected&&selected.isPlayer)verPerfil(selected)};
 
 /* ----- aviso de versão nova do site ----- */
-const VERSAO_JOGO='v20261204f';
+const VERSAO_JOGO='v20261206a';
 setInterval(()=>{if(location.protocol!=='https:')return;fetch('/?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t.includes("VERSAO_JOGO='v")&&!t.includes(VERSAO_JOGO))confirmar('🆕 Atualização!','Saiu uma versão nova da cidade. Recarregue para jogar com as novidades.',()=>location.reload())}).catch(()=>{})},180000);
 
 /* ----- menu lateral, empregos e boas-vindas ----- */
@@ -9038,7 +9100,7 @@ let ERRO_TELA=null;function erroTela(e,onde){const m=onde+': '+((e&&e.message)||
 const AUTO_G={t0:0,n:0,lentos:0,ult:0};function autoGraf(t){if(CFG.grafMao||CFG.graf==='baixo'||document.hidden||!window.__cargaFim||!eu){AUTO_G.t0=t;AUTO_G.n=0;return}
  AUTO_G.n++;if(t-AUTO_G.t0<1000)return;const fps=AUTO_G.n*1000/(t-AUTO_G.t0);AUTO_G.t0=t;AUTO_G.n=0;if(fps>200)return;AUTO_G.lentos=fps<25?AUTO_G.lentos+1:Math.max(0,AUTO_G.lentos-2);
  if(AUTO_G.lentos>=8&&t-AUTO_G.ult>20000){AUTO_G.lentos=0;AUTO_G.ult=t;CFG.graf=CFG.graf==='alto'?'medio':'baixo';salvaCfg();resize();toast('⚙️ Gráfico ajustado para '+(CFG.graf==='baixo'?'Leve':'Médio')+' para o jogo rodar mais liso no seu celular. Dá para mudar em ⚙️ Configurações.',5000)}}
-function frame(t){requestAnimationFrame(frame);perfTick(t);autoGraf(t);if(CFG.graf==='baixo'&&t-last<30)return;const dt=Math.min(.1,(t-last)/1000);last=t;if(eu&&!(isFinite(eu.x)&&isFinite(eu.y))){eu.rm=null;eu.path=[];eu.x=T(25);eu.y=T(29.5)}if(!(isFinite(cam.x)&&isFinite(cam.y)&&isFinite(cam.z)&&cam.z>0)){cam.x=eu?eu.x:T(25);cam.y=eu?eu.y:T(29.5);cam.z=1.5}for(const o of others.values())if(!(isFinite(o.x)&&isFinite(o.y))){o.x=T(25);o.y=T(29.5);o.hidden=true}if(eu&&eu.rm){const R=eu.rm.R;if(!R||eu.x<T(R.x0-3)||eu.x>T(R.x1+4)||eu.y<T(R.y0-3)||eu.y>T(R.y1+4)){eu.rm=null;eu.placing=null;try{levantarCasa()}catch(_){}}}try{update(dt)}catch(e){erroTela(e,'update')}
+function frame(t){requestAnimationFrame(frame);perfTick(t);autoGraf(t);if(CFG.graf==='baixo'&&t-last<30)return;const dt=Math.min(.1,(t-last)/1000);last=t;if(eu&&!(isFinite(eu.x)&&isFinite(eu.y))){eu.rm=null;eu.path=[];eu.x=T(25);eu.y=T(29.5)}if(!(isFinite(cam.x)&&isFinite(cam.y)&&isFinite(cam.z)&&cam.z>0)){cam.x=eu?eu.x:T(25);cam.y=eu?eu.y:T(29.5);cam.z=1.5}for(const o of others.values())if(!(isFinite(o.x)&&isFinite(o.y))){o.x=T(25);o.y=T(29.5);o.hidden=true}if(eu&&eu.rm){const R=eu.rm.R;if(!R||eu.x<T(R.x0-3)||eu.x>T(R.x1+4)||eu.y<T(R.y0-3)||eu.y>T(R.y1+4)){eu.rm=null;eu.placing=null;try{levantarCasa()}catch(_){}}}try{update(dt)}catch(e){erroTela(e,'update')}try{casTick()}catch(e){CAS=null}
  // enquanto a tela de carregamento cobre tudo, a cidade quase não é desenhada (1 vez a cada 2 s): o celular fica livre para carregar e a barra anda
  if(!window.__cargaFim&&document.getElementById('carga')){if(t-(frame.ultCena||0)<2000)return;frame.ultCena=t}
  try{draw()}catch(e){erroTela(e,'draw')}}
