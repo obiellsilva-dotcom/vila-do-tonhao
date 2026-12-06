@@ -840,7 +840,7 @@ const CORES_N=['Vermelha','Azul','Amarela','Verde','Branca','Roxa','Laranja','Tu
 const VIPCOR=['#d4af37','#c9ced6','#39ff14'],VIPCOR_N=['Dourada','Prata','Neon'];
 const corRoupa=i=>i>=50?VIPCOR[i-50]||CORES[0]:CORES[i]||CORES[0];  // cor da roupa (sem "padrão")
 const corOpc=i=>!i?null:i>=50?VIPCOR[i-50]||null:CORES[i-1]||null;  // 0 = cor padrão da peça
-const ESTILO_BASE={moletomVila:'moletom',timeVila:'time',jaquetaPatch:'jaquetaJeans',tenisRaio:'tenis',botaCouro:'bota',canoVila:'cano',listrada:'camiseta',colete:'camiseta',camisaJeans:'social',agasalho:'jaqueta',banda:'camiseta',degrade:'curto',lateral:'curto',surfista:'curto',mullet:'curto',espetado:'curto',couro:'jaqueta',bomberOuro:'jaqueta',moletomNeon:'puffer',veludo:'jaqueta',smoking:'terno',lantejoula:'vestido',tenisNeon:'tenis',boneNeon:'bone',tonhao:'time',ternoBranco:'terno',gala:'vestidoLongo',havaiana:'camiseta',cargo:'bege',boneOuro:'bone',diamante:'corrente',tenisOuro:'tenis'};
+const ESTILO_BASE={noiva:'vestidoLongo',ternoCas:'terno',moletomVila:'moletom',timeVila:'time',jaquetaPatch:'jaquetaJeans',tenisRaio:'tenis',botaCouro:'bota',canoVila:'cano',listrada:'camiseta',colete:'camiseta',camisaJeans:'social',agasalho:'jaqueta',banda:'camiseta',degrade:'curto',lateral:'curto',surfista:'curto',mullet:'curto',espetado:'curto',couro:'jaqueta',bomberOuro:'jaqueta',moletomNeon:'puffer',veludo:'jaqueta',smoking:'terno',lantejoula:'vestido',tenisNeon:'tenis',boneNeon:'bone',tonhao:'time',ternoBranco:'terno',gala:'vestidoLongo',havaiana:'camiseta',cargo:'bege',boneOuro:'bone',diamante:'corrente',tenisOuro:'tenis'};
 // Cada opção do provador tem nome (o que o jogador vê) e estilo (o que o desenho usa), por sexo.
 // sexo 0 = masculino (é o padrão dos códigos antigos, que continuam iguais), 1 = feminino.
 const OPC={
@@ -852,7 +852,7 @@ const OPC={
   f:[['Nenhum','nenhum'],['Boné','bone'],['Chapéu de palha','palha'],['Touca','touca'],['Bandana','bandana'],['Tiara','tiara'],['Flor no cabelo','flor'],['Chapéu de cowboy','cowboy'],['Laço','laco'],['Chapéu de pescador','pescador']]},
  extra:{lux:[['Relógio de prata','relogioPrata'],['Relógio de ouro','relogioOuro'],['Cordão de ouro grosso','cordao']],luxm:[['Corrente com pingente','pingente']],luxf:[['Brincos de pérola','brincoPerola'],['Brincos de diamante','brincoDiamante'],['Colar de esmeralda','esmeralda'],['Choker de ouro','choker']],vip:[['Corrente de diamante','diamante']],m:[['Nada','nada'],['Óculos','oculos'],['Bigode','bigode'],['Óculos escuros','escuros'],['Barba','barba'],['Palito na boca','palito'],['Corrente de ouro','corrente'],['Brinco','brinco']],
   f:[['Nada','nada'],['Óculos','oculos'],['Batom','batom'],['Óculos escuros','escuros'],['Argola grande','argola'],['Colar de pérolas','perolas'],['Corrente de ouro','corrente'],['Brinco','brinco']]},
- roupa:{exc:[['Moletom da Vila','moletomVila'],['Camisa de time da Vila','timeVila'],['Jaqueta jeans com patches','jaquetaPatch']],vip:[['Jaqueta de couro','couro'],['Camisa do Tonhão','tonhao']],vipm:[['Terno branco','ternoBranco'],['Bomber dourada com pelo','bomberOuro'],['Puffer neon','moletomNeon'],['Sobretudo de veludo','veludo'],['Smoking com capa','smoking']],vipf:[['Vestido de gala','gala'],['Bomber dourada com pelo','bomberOuro'],['Puffer neon','moletomNeon'],['Sobretudo de veludo','veludo'],['Vestido de lantejoulas','lantejoula']],m:[['Camiseta','camiseta'],['Regata','regata'],['Camisa social','social'],['Jaqueta','jaqueta'],['Moletom','moletom'],['Camisa polo','polo'],['Camisa de time','time'],['Macacão','macacao'],['Camisa xadrez','xadrez'],['Terno','terno'],['Camisa havaiana','havaiana'],['Camiseta listrada','listrada'],['Colete','colete'],['Camisa jeans','camisaJeans'],['Agasalho esportivo','agasalho'],['Camiseta de banda','banda'],['Camiseta oversized','oversized'],['Jaqueta jeans','jaquetaJeans'],['Corta-vento','cortaVento'],['Jaqueta puffer','puffer'],['Blazer','blazer'],['Suéter de tricô','sueter'],['Camisa aberta florida','camisaAberta']],
+ roupa:{exc:[['Moletom da Vila','moletomVila'],['Camisa de time da Vila','timeVila'],['Jaqueta jeans com patches','jaquetaPatch'],['Vestido de noiva','noiva','💍'],['Terno de casamento','ternoCas','💍']],vip:[['Jaqueta de couro','couro'],['Camisa do Tonhão','tonhao']],vipm:[['Terno branco','ternoBranco'],['Bomber dourada com pelo','bomberOuro'],['Puffer neon','moletomNeon'],['Sobretudo de veludo','veludo'],['Smoking com capa','smoking']],vipf:[['Vestido de gala','gala'],['Bomber dourada com pelo','bomberOuro'],['Puffer neon','moletomNeon'],['Sobretudo de veludo','veludo'],['Vestido de lantejoulas','lantejoula']],m:[['Camiseta','camiseta'],['Regata','regata'],['Camisa social','social'],['Jaqueta','jaqueta'],['Moletom','moletom'],['Camisa polo','polo'],['Camisa de time','time'],['Macacão','macacao'],['Camisa xadrez','xadrez'],['Terno','terno'],['Camisa havaiana','havaiana'],['Camiseta listrada','listrada'],['Colete','colete'],['Camisa jeans','camisaJeans'],['Agasalho esportivo','agasalho'],['Camiseta de banda','banda'],['Camiseta oversized','oversized'],['Jaqueta jeans','jaquetaJeans'],['Corta-vento','cortaVento'],['Jaqueta puffer','puffer'],['Blazer','blazer'],['Suéter de tricô','sueter'],['Camisa aberta florida','camisaAberta']],
   f:[['Blusinha','blusinha'],['Cropped','cropped'],['Vestido','vestido'],['Vestido longo','vestidoLongo'],['Jaqueta','jaqueta'],['Moletom','moletom'],['Camisa de time','time'],['Macacão','macacao'],['Camisa xadrez','xadrez'],['Regata','regataF'],['Camisa havaiana','havaiana'],['Top de alcinha','topAlca'],['Blusa ombro a ombro','ombro'],['Cardigan','cardigan'],['Jaqueta jeans','jaquetaJeans'],['Jaqueta puffer','puffer'],['Blazer','blazer'],['Vestido tubinho','tubinho'],['Camiseta oversized','oversized']]},
  barba:{m:[['Nenhuma','nenhuma'],['Por fazer','rala'],['Cheia','cheia'],['Cavanhaque','cavanhaque'],['Bigode grosso','bigodeGrosso'],['Bigodinho','bigodinho'],['Lenhador','lenhador'],['Costeleta','costeleta'],['Bode','bode']],f:[['Nenhuma','nenhuma']]},
  calcado:{exc:[['Tênis raio','tenisRaio'],['Botinha de couro','botaCouro'],['Tênis cano alto da Vila','canoVila']],vip:[['Tênis de ouro','tenisOuro'],['Tênis neon','tenisNeon']],m:[['Tênis','tenis'],['Chinelo','chinelo'],['Bota','bota'],['Sapato social','social'],['Tênis chunky','chunky'],['Tênis cano alto','cano'],['Coturno','coturno'],['Mocassim','mocassim'],['Sandália','sandalia']],
@@ -1277,7 +1277,7 @@ function drawPerson(c,x,y,v,o={}){
   const o2=Object.assign({},o);if(o.walk!=null)o2.walk=fr*Math.PI/5+.01;drawPersonReal(g,W/2,H-8*s0,v,o2);sp={cv:cv2,W,H,oy:H-8*s0};
   if(PCACHE.size>700)PCACHE.delete(PCACHE.keys().next().value);PCACHE.set(key,sp)}
  c.drawImage(sp.cv,x-sp.W/2,y-sp.oy,sp.W,sp.H)}
-function drawPersonReal(c,x,y,v,o={}){if(o.suit&&o.ternoCor)v=Object.assign({},v,{chapeu:0,extra:0,estampa:0});if(o.noiva){const v2=Object.assign({},v,{chapeu:0,extra:0,estampa:0});drawPersonReal0(c,x,y,v2,o);veuNoiva(c,x,y,o);return}if(o.samu){const v2=Object.assign({},v,{chapeu:0,extra:0,estampa:0});return drawPersonReal0(c,x,y,v2,o)}if(o.policia){const v2=Object.assign({},v,{chapeu:0,extra:0,estampa:0});drawPersonReal0(c,x,y,v2,o);boina(c,x,y,o);return}return drawPersonReal0(c,x,y,v,o)}
+function drawPersonReal(c,x,y,v,o={}){if(!o.noiva&&!o.suit&&!o.policia&&!o.samu&&!o.tonhao&&v&&(v.roupa|0)>=33&&(v.roupa|0)<=34){const rk=estilo('roupa',v),cr=corRoupa(v.camisa|0);if(rk==='noiva')o=Object.assign({},o,{noiva:true,noivaMod:'vestidoLongo',noivaCor:(v.camisa|0)?cr:'#fbf9f4',veu:true});else if(rk==='ternoCas')o=Object.assign({},o,{suit:true,ternoCor:(v.camisa|0)?cr:'#24242a',ternoCalca:(v.camisa|0)?shade(cr,-30):'#1c1c22',gravCor:'#b3122e'})}if(o.suit&&o.ternoCor)v=Object.assign({},v,{chapeu:0,extra:0,estampa:0});if(o.noiva){const v2=Object.assign({},v,{chapeu:0,extra:0,estampa:0});drawPersonReal0(c,x,y,v2,o);veuNoiva(c,x,y,o);return}if(o.samu){const v2=Object.assign({},v,{chapeu:0,extra:0,estampa:0});return drawPersonReal0(c,x,y,v2,o)}if(o.policia){const v2=Object.assign({},v,{chapeu:0,extra:0,estampa:0});drawPersonReal0(c,x,y,v2,o);boina(c,x,y,o);return}return drawPersonReal0(c,x,y,v,o)}
 // ===== uniforme da polícia: colete balístico preto com faixa POLÍCIA, cinto de guarnição e boina =====
 // código da farda: 1 + unidade*10 + patente (unidade 0 radiopatrulha, 1 Força Tática, 2 BAEP, 3 ROTA; patente 0 soldado … 5 capitão)
 const POL_UNS=['convencional','tatica','baep','rota'],POL_COSTAS={tatica:'F. TÁTICA',baep:'BAEP',rota:'ROTA'};
@@ -5575,7 +5575,7 @@ const api=ONLINE?(()=>{
   perfis:ids=>{const C='id,admin,nome,visual,vip_ate,rastro,pet,carro,carro_cores,carro_mods,casa_id,nivel,foto,frase,relacionamento,time_coracao,insta';return q(sb.from('moradores').select(C+',titulo').in('id',ids)).catch(()=>q(sb.from('moradores').select(C).in('id',ids)))},
   meusTitulos:()=>rpc('meus_titulos',{}),usarTitulo:t=>rpc('usar_titulo',{p_titulo:t}),resgatarCodigo:c=>rpc('resgatar_codigo',{p_codigo:c}),
   atualizarPerfil:(f,r,t,i)=>rpc('atualizar_perfil',{p_frase:f,p_relacionamento:r,p_time:t,p_insta:i}),
-  casamentoPedir:id=>rpc('casamento_pedir',{p_para:id}),casamentoAceitar:id=>rpc('casamento_aceitar',{p_de:id}),divorciar:()=>rpc('divorciar',{}),conjuges:ids=>rpc('conjuges',{p_ids:ids}),casamentoPresente:(id,v)=>rpc('casamento_presente',{p_noivo:id,p_valor:v}),
+  casamentoPedir:id=>rpc('casamento_pedir',{p_para:id}),casamentoAceitar:id=>rpc('casamento_aceitar',{p_de:id}),divorciar:()=>rpc('divorciar',{}),conjuges:ids=>rpc('conjuges',{p_ids:ids}),casamentoPresente:(id,v)=>rpc('casamento_presente',{p_noivo:id,p_valor:v}),casamentoDesistir:()=>rpc('casamento_desistir',{}),casamentoTraje:t=>rpc('casamento_traje',{p_tipo:t}),
   // fotos no Cloudflare (R2); se não der, usa o Supabase como antes
   async fotoCF(blob,tipo){try{const {data}=await sb.auth.getSession(),tk=data&&data.session&&data.session.access_token;if(!tk)return null;const r=await fetch(RT_URL.replace(/^ws/,'http')+'/foto?tipo='+tipo,{method:'POST',headers:{Authorization:'Bearer '+tk,apikey:CONF.supabaseAnonKey||'','Content-Type':'image/jpeg'},body:blob});const j=await r.json().catch(()=>({}));if(r.ok&&j.url)return j.url;if(r.status===400||r.status===401)throw new Error(j.erro||'Não consegui enviar a foto.');return null}catch(e){if(/inválida|demais|conta/.test(e.message))throw e;return null}},
   async fotoCFApagar(q){try{const {data}=await sb.auth.getSession(),tk=data&&data.session&&data.session.access_token;if(tk)await fetch(RT_URL.replace(/^ws/,'http')+'/foto?'+q,{method:'DELETE',headers:{Authorization:'Bearer '+tk,apikey:CONF.supabaseAnonKey||''}})}catch(e){}},
@@ -5792,9 +5792,11 @@ const api=ONLINE?(()=>{
    const ant=Object.keys(L.casas||{}).map(Number).find(k=>houses[k-1]&&casaTipo(houses[k-1])===casaTipo(b)),volta=ant?Math.floor(houses[ant-1].preco/2):0;if(m.dinheiro+volta<b.preco)fail('Dinheiro insuficiente para essa casa.');
    if(ant){delete L.casas[ant];if(L.vaga&&L.vaga.id==='g'+ant)L.vaga=null}L.casas[n]=1;m.casa_id=n;m.dinheiro+=volta-b.preco;lsave();return{casa:n,devolvido:volta,eu:lest()}},
   async msg(s,t){return{id:'l'+Date.now(),morador:'local',nome:L.me.nome,texto:t.slice(0,140),criado_em:new Date().toISOString()}},
-  async casamentoPedir(id){const m=lme();if(L.conj)fail('Você já é casado(a). Divorcie primeiro.');if(m.dinheiro<2500)fail('A aliança custa R$ 2.500. Junte mais um pouco!');L.casPed=id;return{ok:true}},
+  async casamentoPedir(id){const m=lme();if(L.conj)fail('Você já é casado(a). Divorcie primeiro.');if(m.dinheiro<50000)fail('O casamento custa R$ 50.000. Junte mais um pouco!');L.casPed=id;return{ok:true}},
   async casamentoAceitar(id){const m=lme();if(L.conj)fail('Alguém aqui já é casado(a).');const o=others.get(id);L.conj={id,nome:o?o.nome:'?'};m.relacionamento='Casado(a)';lsave();return{ok:true,conjuge:L.conj.nome}},
   async divorciar(){const m=lme();if(!L.conj)fail('Você não é casado(a).');const c=L.conj.id;L.conj=null;m.relacionamento='Solteiro(a)';lsave();return{ok:true,conjuge:c}},
+  async casamentoDesistir(){const m=lme();if(!L.conj)fail('Você não é casado(a).');L.conj=null;m.relacionamento='Solteiro(a)';lsave();return{ok:true}},
+  async casamentoTraje(t){const m=lme(),it=t==='vestido'?33:34;m.roupas=m.roupas||[];for(const g of['m','f'])if(!m.roupas.includes('roupa_'+g+':'+it))m.roupas.push('roupa_'+g+':'+it);lsave();return{ok:true}},
   async casamentoPresente(id,v){const m=lme();if(m.dinheiro<v)fail('Dinheiro insuficiente.');m.dinheiro-=v;lsave();return{ok:true,dinheiro:m.dinheiro}},
   async conjuges(ids){return L.conj&&L.me&&ids.includes(L.me.id)?[{id:L.me.id,conjuge:L.conj.id,nome:L.conj.nome}]:[]},
   async atualizarPerfil(f,r,t,i){const m=lme();f=(f||'').trim();t=(t||'').trim();i=(i||'').trim().replace(/^@/,'');
@@ -6501,7 +6503,7 @@ function onResp(o,p){if(p.para!==(eu&&eu.id))return;if(!p.ok){toast(`${o.nome} r
  const lado=eu.x<o.x?-1:1;eu.x=o.x+lado*15;eu.y=o.y;eu.path=[];sendPos(true);comecarInter(eu,o,p.t);if(p.t==='danca'){eu.danca='samba';emitEv('danca',{d:'samba'})}emitEv('inter',{com:o.id,t:p.t})}
 /* ----- casamento na igreja ----- */
 // fluxo: pedido -> aceitou -> cada noivo escolhe a roupa (painel) -> vai para o altar -> com os dois prontos (ou 90 s) começa a cerimônia
-let CAS=null,CAS_ULT=null,TRAJE_ED=null;const CAS_DUR=42,CAS_BEIJO=25,CAS_PREP=90,CAS_CONJ=new Map(),CAS_BUSCA=new Set();
+let CAS=null,CAS_ULT=null,TRAJE_ED=null;const CAS_PRECO=50000,CAS_DUR=42,CAS_BEIJO=25,CAS_PREP=90,CAS_CONJ=new Map(),CAS_BUSCA=new Set();
 const TRAJE_CORES={vestido:[['Branco','#fbf9f4'],['Marfim','#f3ead3'],['Champanhe','#ead7b0'],['Rosé','#f6cfd6'],['Azul-claro','#cfe3f5'],['Lilás','#ddd0ee']],
  terno:[['Preto','#2f3542','#2a2f3a'],['Azul-marinho','#1f2f55','#1c2a4a'],['Cinza','#6b6f78','#5e626a'],['Branco','#f2f2f2','#e6e4de'],['Bege','#c9b38a','#b8a37a'],['Vinho','#5e1a2b','#4e1624']]};
 const TRAJE_MOD=[['Longo clássico','vestidoLongo'],['Tubinho','tubinho'],['Curto','vestido']],GRAV=[['Vermelha','#c0392b'],['Preta','#1d1d22'],['Azul','#2e6f95'],['Rosa','#e88aa5'],['Dourada','#d4a72c']];
@@ -6520,17 +6522,17 @@ function relTxt(r,depois){if(r.relacionamento!=='Casado(a)')return'💞 '+r.rela
 $('cardCasar').onclick=()=>{const o=selected;if(!eu||!o||!o.remote)return;
  if(CAS){toast('⛪ Já tem um casamento acontecendo agora. Espere terminar!',3000);return}
  if(Math.hypot(o.x-eu.x,o.y-eu.y)>220||o.hidden){toast('Chegue mais perto de '+o.nome+' primeiro.',2500);return}
- confirmar('💍 Pedir em casamento',`Pedir <b>${esc(o.nome)}</b> em casamento?<br>A aliança custa <b>${money(2500)}</b> e só é paga se aceitar. Vocês escolhem a roupa e a cerimônia acontece na hora, na igreja ⛪ — a cidade toda é convidada!`,null,
+ confirmar('💍 Pedir em casamento',`Pedir <b>${esc(o.nome)}</b> em casamento?<br>O casamento custa <b>${money(CAS_PRECO)}</b> (aliança, igreja e as roupas dos noivos, que ficam no guarda-roupa) e você só paga se aceitar. Vocês escolhem a roupa e a cerimônia acontece na hora, na igreja ⛪ — a cidade toda é convidada!`,null,
   [['💍 Pedir agora',()=>acao(async()=>{tratar(await api.casamentoPedir(o.id));emitEv('casPed',{para:o.id});closeCard();say(eu,'💍 Quer casar comigo?',4,true);toast(`💍 Pedido enviado para ${o.nome}. Torcendo…`,4000)})]])};
 function onCasPed(o,p){if(!eu||p.para!==eu.id)return;Som.play('nivel');say(o,'💍 Quer casar comigo?',5,true);
  confirmar('💍 Pedido de casamento!',`<b>${esc(o.nome)}</b> está te pedindo em casamento! 💍<br>Se aceitar, vocês escolhem a roupa e vão para a igreja, onde o padre faz a cerimônia.`,null,
   [['💍 Sim, aceito!',()=>acao(async()=>{if(trabalho)throw new Error('Termine o trabalho antes de casar.');if(CAS)throw new Error('Já tem um casamento acontecendo. Espere terminar!');tratar(await api.casamentoAceitar(o.id));emitEv('casamento',{a:o.id,b:eu.id});iniciarCasamento(o.id,eu.id)})],['Agora não',()=>emitEv('casResp',{para:o.id,ok:0})]])}
 function onCasamento(o,p){if(!eu||typeof p.a!=='string'||CAS)return;iniciarCasamento(p.a,o.id)}
 function iniciarCasamento(a,b){const nm=id=>{const q=casPessoa(id);return q&&q.nome&&q.nome!=='…'?q.nome:'alguém'};
- CAS={a,b,an:nm(a),bn:nm(b),t0:null,prep:Date.now(),pronto:{},traje:{},feito:{},fala:null,total:0};CAS_CONJ.set(a,CAS.bn);CAS_CONJ.set(b,CAS.an);
+ CAS={a,b,an:nm(a),bn:nm(b),t0:null,prep:Date.now(),pronto:{},traje:{},feito:{},resp:{},fala:null,total:0};CAS_CONJ.set(a,CAS.bn);CAS_CONJ.set(b,CAS.an);
  for(const id of [a,b]){const q=casPessoa(id);if(q)q.relacionamento='Casado(a)'}
  log(`💍 ${CAS.an} e ${CAS.bn} vão se casar na igreja!`);
- if(eu.id===a){eu.dinheiro=Math.max(0,(eu.dinheiro|0)-2500);refreshHud();floatText(eu.x,eu.y-30,'-'+money(2500)+' 💍','#ff9a8a')}
+ if(eu.id===a){eu.dinheiro=Math.max(0,(eu.dinheiro|0)-CAS_PRECO);refreshHud();floatText(eu.x,eu.y-30,'-'+money(CAS_PRECO)+' 💍','#ff9a8a')}
  if(eu.id===a||eu.id===b){emitEv('perfil',{});abrirTraje()}
  else if(trabalho||sinucaAberta)toast(`⛪ ${CAS.an} e ${CAS.bn} vão se casar na igreja!`,5000);
  else confirmar('⛪ Casamento na igreja!',`<b>${esc(CAS.an)}</b> e <b>${esc(CAS.bn)}</b> vão se casar! 💍<br>Os noivos estão se arrumando e a cerimônia começa logo. Quer ir para a igreja?`,null,[['⛪ Ir para a igreja',()=>{if(casAlvo())casLevar('c')}]])}
@@ -6552,8 +6554,22 @@ function casLevar(papel){if(trabalho){toast('Termine o trabalho para ir à igrej
  if(!naIgreja())entrarSala(PUBB.igreja);if(!naIgreja())return;const R=eu.rm.R;let px,py;
  if(papel==='a'){px=4.95;py=3.05}else if(papel==='b'){px=5.95;py=2.45}else{const i=Math.random()*8|0;px=(i%2?7.3:1.2)+Math.random()*2.4;py=[4.35,5.95,7.55,9.15][i>>1]}
  eu.x=T(R.x0+px);eu.y=T(R.y0+py);eu.tx=eu.x;eu.ty=eu.y;eu.path=[];eu.onArrive=null;eu.dir=papel==='b'?-1:1;cam.x=T(R.x0+6.3);cam.y=T(R.y0+3.6);cam.z=Math.min(cam.z,1.35);follow=null;sendPos(true)}
-function casFalas(c){return[[1,'p','⛪ Sejam todos bem-vindos!'],[5,'p',`Estamos aqui para unir ${c.an} e ${c.bn} 💒`],[10,'p',`${c.an}, você aceita ${c.bn} para amar e respeitar?`],[14,'a','Sim! Aceito! 💍'],[17,'p',`${c.bn}, você aceita ${c.an}?`],[21,'b','Sim! Aceito! 💍'],[CAS_BEIJO,'p','Eu vos declaro casados! Pode beijar! 💋'],[33,'p','Vivam os noivos! 🎉 Deixem um presente no pote!']]}
-function casTick(){if(!CAS||!eu)return;const aqui=naIgreja();
+function casFalas(c){return[[1,'p','⛪ Sejam todos bem-vindos!'],[5,'p',`Estamos aqui para unir ${c.an} e ${c.bn} 💒`],[10,'p',`${c.an}, você aceita ${c.bn} para amar e respeitar?`],[17,'p',`${c.bn}, você aceita ${c.an} para amar e respeitar?`],[CAS_BEIJO,'p','Eu vos declaro casados! Pode beijar! 💋'],[33,'p','Vivam os noivos! 🎉 Deixem um presente no pote!']]}
+function casPergunta(){if(!CAS)return;const o=eu.id===CAS.a?CAS.bn:CAS.an;Som.play('nivel');
+ confirmar('⛪ O padre pergunta…',`Você aceita <b>${esc(o)}</b> para amar e respeitar? 💍`,null,[['💍 Sim, aceito!',()=>casResponder(true)],['💔 Não aceito',()=>casResponder(false)]])}
+function casResponder(ok){if(!CAS||!souNoivo()||CAS.resp[eu.id]!=null)return;$('mConf').classList.add('hidden');
+ if(ok){emitEv('casAltar',{ok:1});casAltar(eu.id,true);return}
+ acao(async()=>{const r=await api.casamentoDesistir();if(!CAS)return;if(r&&r.dinheiro!=null){eu.dinheiro=r.dinheiro;refreshHud()}emitEv('casAltar',{ok:0});casAltar(eu.id,false)})}
+function casAltar(id,ok){if(!CAS||CAS.resp[id]!=null)return;CAS.resp[id]=ok?1:0;CAS.esp=CAS.esp0=null;const o=casPessoa(id),aqui=naIgreja();
+ if(ok){if(o)say(o,'Sim! Aceito! 💍',3.6,true);if(CAS.t0)CAS.t0=Math.min(CAS.t0,Date.now()-(id===CAS.a?14:21)*1000);return}
+ if(o)say(o,'Não aceito… 💔',4.5,true);CAS.cancel=Date.now();CAS.fala='💔 O casamento foi cancelado. Quem pagou recebe o dinheiro de volta.';if(aqui)PUB_FALA.igreja0={sala:eu.rm,ate:now+6};
+ for(const q of [CAS.a,CAS.b]){CAS_CONJ.delete(q);const p=casPessoa(q);if(p)p.relacionamento='Solteiro(a)'}
+ if(eu.id===CAS.a){if(id!==eu.id){eu.dinheiro=(eu.dinheiro|0)+CAS_PRECO;refreshHud()}floatText(eu.x,eu.y-30,'+'+money(CAS_PRECO)+' devolvido','#9dff7a')}
+ if(souNoivo())emitEv('perfil',{});if(aqui||souNoivo())toast(`💔 ${o?o.nome:'Um dos noivos'} disse não. O casamento foi cancelado.`,5000)}
+// depois do "sim" dos dois, a roupa do casamento vai para o guarda-roupa (vestido ou terno)
+function casGuardaTraje(){const t=CAS&&CAS.traje[eu.id];if(!t||CAS.guardou)return;CAS.guardou=1;const it=t.tipo==='vestido'?33:34;
+ api.casamentoTraje(t.tipo).then(()=>{try{lrTem.add('roupa_m:'+it);lrTem.add('roupa_f:'+it)}catch(e){}later(9,()=>toast((it===33?'👰 O vestido de noiva':'🤵 O terno do casamento')+' agora é seu! Está no guarda-roupa.',4500))}).catch(()=>{})}
+function casTick(){if(!CAS||!eu)return;const aqui=naIgreja();if(CAS.cancel){if(Date.now()-CAS.cancel>7000)CAS=null;return}
  if(!CAS.t0){const esp=(Date.now()-CAS.prep)/1000;
   if(esp>CAS_PREP){if(souNoivo()&&!CAS.pronto[eu.id])casPronto(TRAJE_ED);for(const id of [CAS.a,CAS.b])if(!CAS.pronto[id]){CAS.pronto[id]=1;CAS.traje[id]=CAS.traje[id]||trajePadrao(casPessoa(id))}}
   if(CAS.pronto[CAS.a]&&CAS.pronto[CAS.b]){CAS.t0=Date.now()+2500;CAS.fala='💒 Os noivos chegaram! Vamos começar.'}
@@ -6561,10 +6577,14 @@ function casTick(){if(!CAS||!eu)return;const aqui=naIgreja();
   if(aqui&&(!PUB_FALA.igreja0||PUB_FALA.igreja0.ate<now+.5))PUB_FALA.igreja0={sala:eu.rm,ate:now+2};
   if(!$('mTraje').classList.contains('hidden')&&Math.random()<.02)pintaTraje();return}
  const s=(Date.now()-CAS.t0)/1000;if(s<0)return;if(s>CAS_DUR){CAS_ULT=Object.assign(CAS,{ate:Date.now()+15*60e3});CAS=null;return}
+ // cada noivo responde no altar (a cerimônia espera a resposta)
+ for(const [q,tq,tr] of [[CAS.a,10.5,14],[CAS.b,17.5,21]]){if(s<tq||CAS.resp[q]!=null)continue;
+  if(eu.id===q){if(!CAS.perg||($('mConf').classList.contains('hidden')&&Date.now()-CAS.perg>3500)){CAS.perg=Date.now();casPergunta()}CAS.esp0=CAS.esp0||Date.now();if(Date.now()-CAS.esp0>45000)casResponder(true)}
+  if(s>=tr-.5){CAS.t0=Date.now()-(tr-.5)*1000;CAS.esp=CAS.esp||Date.now();if(eu.id!==q&&Date.now()-CAS.esp>75000)casAltar(q,true)}break}
  if(!CAS.feito.s0){CAS.feito.s0=1;if(aqui){Som.play('sino');later(2.6,()=>{if(naIgreja())Som.play('marcha')})}}
  for(const [t,q,txt] of casFalas(CAS)){if(s<t||CAS.feito[t])continue;CAS.feito[t]=1;
   if(q==='p'){CAS.fala=txt;PUB_FALA.igreja0={sala:eu.rm,ate:now+(t===33?6:4.2)}}else{const o=casPessoa(q==='a'?CAS.a:CAS.b);if(o)say(o,txt,3.6,true)}
-  if(t===CAS_BEIJO){const a=casPessoa(CAS.a),b=casPessoa(CAS.b);if(a&&b)comecarInter(a,b,'beijo');if(aqui){Som.play('sino');later(1.2,()=>Som.play('nivel'))}
+  if(t===CAS_BEIJO){const a=casPessoa(CAS.a),b=casPessoa(CAS.b);if(souNoivo())casGuardaTraje();if(a&&b)comecarInter(a,b,'beijo');if(aqui){Som.play('sino');later(1.2,()=>Som.play('nivel'))}
    for(const g of others.values())if(!g.hidden&&g.rm===salaKey(eu)&&g.id!==CAS.a&&g.id!==CAS.b)later(.6+Math.random()*2,()=>say(g,pick(['👏👏👏','Vivam os noivos! 🎉','Que lindo! 😭','💕💕','Felicidades! 🥂']),3.5,true));
    if(aqui&&!souNoivo())later(1,()=>say(eu,pick(['👏👏👏','Vivam os noivos! 🎉','Que lindo! 😭']),3.5,true))}
   if(t===33){if(aqui||souNoivo())bannerGrande('💍 RECÉM-CASADOS!',esc(CAS.an)+' & '+esc(CAS.bn));else toast(`💍 ${CAS.an} e ${CAS.bn} se casaram!`,4000)}}}
@@ -7741,6 +7761,7 @@ function onEv(p){
  if(p.k==='casPed'&&!BLOQ.has(o.id))onCasPed(o,p);
  if(p.k==='casResp'&&eu&&p.para===eu.id)toast(`💔 ${o.nome} recusou o pedido de casamento.`,3500);
  if(p.k==='casamento'&&p.b===o.id)onCasamento(o,p);
+ if(p.k==='casAltar'&&CAS&&(o.id===CAS.a||o.id===CAS.b))casAltar(o.id,!!p.ok);
  if(p.k==='casPronto'&&CAS&&(o.id===CAS.a||o.id===CAS.b)){CAS.traje[o.id]=trajeLimpo(p.t)||trajePadrao(o);CAS.pronto[o.id]=1}
  if(p.k==='casPresente'){const c=casAlvo();if(c&&p.a===c.a&&[100,500,1000].includes(+p.v)&&o.id!==c.a&&o.id!==c.b)casPresente(o,c,+p.v)}
  if(p.k==='divorcio'){CAS_CONJ.delete(o.id);if(eu&&p.com===eu.id){eu.relacionamento='Solteiro(a)';CAS_CONJ.delete(eu.id);toast(`💔 ${o.nome} pediu o divórcio.`,4000)}else CAS_CONJ.delete(p.com)}
@@ -8642,7 +8663,7 @@ function grTemRastro(k){return k==='nenhum'||(k==='ouro'&&souVip())||(k==='natal
 function rastroAtual(){return eu.rastro||(souVip()?'ouro':'nenhum')}
 async function abrirGuarda(aba){if(!eu)return;closePlace();try{lrTem=new Set(await api.roupas())}catch(e){}grV=Object.assign({},eu.v);grV._r=rastroAtual();if(aba)grAba=aba;$('mGuarda').classList.remove('hidden');pintaGuarda()}
 function grItens(k){const f=FIELDS.find(q=>q[0]===k);const L=[];optsOf(f,grV).forEach((o,i)=>{const nm=Array.isArray(o)?o[0]:o;if(Array.isArray(o)&&o[2]==='x')return;if(provLivre(k,i,grV))L.push([i,nm,''])});
- colOf(f,grV).forEach((o,j)=>{if(provLivre(k,24+j,grV))L.push([24+j,o[0],'🛍️'])});excOf(f,grV).forEach((o,j)=>{if(provLivre(k,30+j,grV))L.push([30+j,o[0],'🎅'])});luxOf(f,grV).forEach((o,j)=>{if(provLivre(k,40+j,grV))L.push([40+j,o[0],'💎'])});if(souVip())vipOf(f,grV).forEach((o,j)=>{if(!COR_VIP.has(k))L.push([50+j,o[0],'👑'])});return L}
+ colOf(f,grV).forEach((o,j)=>{if(provLivre(k,24+j,grV))L.push([24+j,o[0],'🛍️'])});excOf(f,grV).forEach((o,j)=>{if(provLivre(k,30+j,grV))L.push([30+j,o[0],o[2]||'🎅'])});luxOf(f,grV).forEach((o,j)=>{if(provLivre(k,40+j,grV))L.push([40+j,o[0],'💎'])});if(souVip())vipOf(f,grV).forEach((o,j)=>{if(!COR_VIP.has(k))L.push([50+j,o[0],'👑'])});return L}
 function grThumb(k,i){const v=Object.assign({},grV);v[k]=i;if(k==='estampa'&&!v.roupa)v.roupa=0;const W=128,cv=document.createElement('canvas');cv.width=cv.height=W;const g=cv.getContext('2d');
  const foco=k==='chapeu'?'cab':k==='calcado'?'pe':k==='extra'?(/corrente|perolas|cordao|pingente|colar|choker/i.test(estilo('extra',v))?'peito':'cab'):k==='calca'?'perna':'corpo';
  const sc={cab:4,peito:3.3,pe:3,perna:2.3,corpo:2.4}[foco],oy={cab:W*1.8,peito:W*1.3,pe:W*.66,perna:W*.62,corpo:W*.96}[foco];try{g.translate(W/2,oy);g.scale(sc*W/140,sc*W/140);drawPersonReal(g,0,0,v,{cara:true})}catch(e){}return cv}

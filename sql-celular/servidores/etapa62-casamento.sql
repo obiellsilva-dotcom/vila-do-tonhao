@@ -1,6 +1,8 @@
 -- ETAPA 62: casamento na igreja.
--- Um jogador pede o outro em casamento (paga a aliança: R$ 2.500 só quando o outro aceita).
+-- Um jogador pede o outro em casamento (paga R$ 50.000 só quando o outro aceita: aliança, igreja e as roupas dos noivos).
 -- O pedido vale 5 minutos. Os dois ficam "Casado(a)" no perfil e a cerimônia acontece na igreja.
+-- No altar cada noivo responde. Se um disser não (até 30 min depois do pedido aceito), o casamento é desfeito e quem pagou recebe os R$ 50.000 de volta.
+-- Depois do sim, o vestido de noiva (roupa 33) ou o terno de casamento (roupa 34) fica no guarda-roupa de cada noivo.
 -- Divórcio: qualquer um dos dois pode pedir; os dois voltam a "Solteiro(a)".
 -- Pote de presentes: convidados deixam dinheiro para os noivos (ver fim do arquivo).
 -- Pode rodar de novo.
@@ -10,6 +12,7 @@ create table if not exists public.casamentos (
   conjuge uuid not null references public.moradores_t(id) on delete cascade,
   em timestamptz not null default now()
 );
+alter table public.casamentos add column if not exists pagante uuid;
 alter table public.casamentos enable row level security;
 revoke all on public.casamentos from anon, authenticated;
 
@@ -32,7 +35,7 @@ begin
   if not found then raise exception 'Essa pessoa não está neste servidor.'; end if;
   if exists (select 1 from casamentos where morador = m.id) then raise exception 'Você já é casado(a). Divorcie primeiro.'; end if;
   if exists (select 1 from casamentos where morador = p_para) then raise exception '% já é casado(a).', o.nome; end if;
-  if m.dinheiro < 2500 then raise exception 'A aliança custa R$ 2.500. Junte mais um pouco!'; end if;
+  if m.dinheiro < 50000 then raise exception 'O casamento custa R$ 50.000. Junte mais um pouco!'; end if;
   insert into casamento_pedidos(de, para, em) values (m.id, p_para, now())
     on conflict (de) do update set para = excluded.para, em = now();
   return json_build_object('ok', true);
@@ -40,7 +43,7 @@ end $$;
 revoke execute on function public.casamento_pedir(uuid) from public, anon;
 grant execute on function public.casamento_pedir(uuid) to authenticated;
 
--- aceitar o pedido (quem pediu paga a aliança)
+-- aceitar o pedido (quem pediu paga os R$ 50.000)
 create or replace function public.casamento_aceitar(p_de uuid) returns json
 language plpgsql security definer set search_path = public as $$
 declare m public.moradores; o public.moradores;
@@ -51,11 +54,11 @@ begin
   select * into o from moradores where id = p_de;
   if not found then raise exception 'Essa pessoa não está neste servidor.'; end if;
   if exists (select 1 from casamentos where morador in (m.id, p_de)) then raise exception 'Alguém aqui já é casado(a).'; end if;
-  if o.dinheiro < 2500 then raise exception '% não tem mais dinheiro para a aliança.', o.nome; end if;
+  if o.dinheiro < 50000 then raise exception '% não tem mais dinheiro para o casamento.', o.nome; end if;
   delete from casamento_pedidos where de = p_de;
-  update moradores set dinheiro = dinheiro - 2500, relacionamento = 'Casado(a)' where id = p_de;
+  update moradores set dinheiro = dinheiro - 50000, relacionamento = 'Casado(a)' where id = p_de;
   update moradores set relacionamento = 'Casado(a)' where id = m.id;
-  insert into casamentos(morador, conjuge) values (m.id, p_de), (p_de, m.id);
+  insert into casamentos(morador, conjuge, pagante) values (m.id, p_de, p_de), (p_de, m.id, p_de);
   return json_build_object('ok', true, 'conjuge', o.nome);
 end $$;
 revoke execute on function public.casamento_aceitar(uuid) from public, anon;
@@ -119,3 +122,35 @@ begin
 end $$;
 revoke execute on function public.casamento_presente(uuid, integer) from public, anon;
 grant execute on function public.casamento_presente(uuid, integer) to authenticated;
+
+-- "Não aceito" no altar: desfaz o casamento e devolve o dinheiro para quem pagou (só logo depois do pedido aceito)
+create or replace function public.casamento_desistir() returns json
+language plpgsql security definer set search_path = public as $$
+declare m public.moradores; c uuid; e timestamptz; pg uuid;
+begin
+  m := _eu();
+  select conjuge, em, pagante into c, e, pg from casamentos where morador = m.id;
+  if c is null then raise exception 'Você não é casado(a).'; end if;
+  if e < now() - interval '30 minutes' then raise exception 'A cerimônia já passou. Agora só com divórcio.'; end if;
+  delete from casamentos where morador in (m.id, c);
+  update moradores_t set relacionamento = 'Solteiro(a)' where id in (m.id, c);
+  if pg is not null then update moradores_t set dinheiro = dinheiro + 50000 where id = pg; end if;
+  return json_build_object('ok', true, 'conjuge', c, 'dinheiro', (select dinheiro from moradores_t where id = m.id));
+end $$;
+revoke execute on function public.casamento_desistir() from public, anon;
+grant execute on function public.casamento_desistir() to authenticated;
+
+-- depois do sim: a roupa do casamento fica no guarda-roupa (33 = vestido de noiva, 34 = terno de casamento)
+create or replace function public.casamento_traje(p_tipo text) returns json
+language plpgsql security definer set search_path = public as $$
+declare m public.moradores; it integer;
+begin
+  m := _eu();
+  if not exists (select 1 from casamentos where morador = m.id and em > now() - interval '1 hour') then raise exception 'Só no dia do casamento.'; end if;
+  it := case p_tipo when 'vestido' then 33 when 'terno' then 34 else null end;
+  if it is null then raise exception 'Roupa inválida.'; end if;
+  insert into guarda_roupa(morador, peca, item) values (m.id, 'roupa_m', it), (m.id, 'roupa_f', it) on conflict do nothing;
+  return json_build_object('ok', true, 'item', it);
+end $$;
+revoke execute on function public.casamento_traje(text) from public, anon;
+grant execute on function public.casamento_traje(text) to authenticated;
