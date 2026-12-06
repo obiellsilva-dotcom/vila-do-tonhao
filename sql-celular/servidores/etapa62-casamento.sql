@@ -2,6 +2,7 @@
 -- Um jogador pede o outro em casamento (paga a aliança: R$ 2.500 só quando o outro aceita).
 -- O pedido vale 5 minutos. Os dois ficam "Casado(a)" no perfil e a cerimônia acontece na igreja.
 -- Divórcio: qualquer um dos dois pode pedir; os dois voltam a "Solteiro(a)".
+-- Pote de presentes: convidados deixam dinheiro para os noivos (ver fim do arquivo).
 -- Pode rodar de novo.
 
 create table if not exists public.casamentos (
@@ -84,3 +85,37 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke execute on function public.conjuges(uuid[]) from public, anon;
 grant execute on function public.conjuges(uuid[]) to authenticated;
+
+-- pote de presentes na igreja: convidado deixa R$ 100, 500 ou 1.000; metade vai para cada noivo.
+-- Só nos 20 minutos depois do casamento e no máximo R$ 2.000 por convidado para o mesmo casal.
+create table if not exists public.casamento_presentes (
+  id bigserial primary key,
+  de uuid not null references public.moradores_t(id) on delete cascade,
+  para uuid not null references public.moradores_t(id) on delete cascade,
+  valor integer not null,
+  em timestamptz not null default now()
+);
+alter table public.casamento_presentes enable row level security;
+revoke all on public.casamento_presentes from anon, authenticated;
+
+create or replace function public.casamento_presente(p_noivo uuid, p_valor integer) returns json
+language plpgsql security definer set search_path = public as $$
+declare m public.moradores; c uuid; e timestamptz; ja integer; metade integer;
+begin
+  m := _eu();
+  if p_valor not in (100, 500, 1000) then raise exception 'Valor de presente inválido.'; end if;
+  select conjuge, em into c, e from casamentos where morador = p_noivo;
+  if c is null or not exists (select 1 from moradores where id = p_noivo) then raise exception 'Esse casal não está casado neste servidor.'; end if;
+  if e < now() - interval '20 minutes' then raise exception 'O pote de presentes desse casamento já foi fechado.'; end if;
+  if m.id in (p_noivo, c) then raise exception 'Os noivos não podem dar presente para eles mesmos.'; end if;
+  if m.dinheiro < p_valor then raise exception 'Dinheiro insuficiente.'; end if;
+  select coalesce(sum(valor), 0) into ja from casamento_presentes where de = m.id and para = p_noivo;
+  if ja + p_valor > 2000 then raise exception 'Você já deu presentes demais para esse casal (máximo R$ 2.000).'; end if;
+  metade := p_valor / 2;
+  update moradores set dinheiro = dinheiro - p_valor where id = m.id;
+  update moradores_t set dinheiro = dinheiro + metade where id in (p_noivo, c);
+  insert into casamento_presentes(de, para, valor) values (m.id, p_noivo, p_valor);
+  return json_build_object('ok', true, 'dinheiro', m.dinheiro - p_valor);
+end $$;
+revoke execute on function public.casamento_presente(uuid, integer) from public, anon;
+grant execute on function public.casamento_presente(uuid, integer) to authenticated;
