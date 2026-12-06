@@ -1532,7 +1532,7 @@ function drawPersonReal0(c,x,y,v,o={}){
  const relogio=(x,y,ww)=>{c.fillStyle=RELO[2];rr(c,x-ww*.55,y-.75,ww*1.1,1.5,.5);c.fill();c.fillStyle=RELO[0];rr(c,x-ww*.5,y-.65,ww,1.3,.5);c.fill();c.fillStyle=RELO[0];circ(c,x,y,1.05);c.fillStyle='#1d2a3a';circ(c,x,y,.72);c.fillStyle=RELO[1];c.fillRect(x-.06,y-.55,.12,.55);c.fillRect(x,y-.06,.42,.12);c.fillStyle='rgba(255,255,255,.6)';circ(c,x-.3,y-.35,.18)};
  const nearK=F?1:(back?dir:-dir);const braco=(k)=>{const longe=!F&&!sit&&k!==nearK,pose=o.arms?o.arms[k<0?0:1]:null,w=(fem?2.9:3.2)/Math.sqrt(BX),ax=(k<0?-bw/2-1.7:bw/2-1.5)+(fem?(k<0?.55:-.55):0)+(longe?-k*1.6:0),yy=by+(fem?.2:.9),lado=k<0?1:-1,skin=longe?shade(PELE[v.pele],-28):PELE[v.pele];
   const sw2=pose!=null?pose:(ph!=null&&!sit?lado*Math.sin(ph)*.34:Math.sin(now*1.6+k+x*.1)*.06);
-  const cot=pose!=null?(o.cot?o.cot[k<0?0:1]:.12):(ph!=null&&!sit?.18+Math.max(0,lado*Math.sin(ph))*.25:.18);
+  const cot=pose!=null?.12:(ph!=null&&!sit?.18+Math.max(0,lado*Math.sin(ph))*.25:.18);
   const manga0=roupa==='varsity'?'#efe9dc':roupa==='kimono'||roupa==='poncho'?cTronco:longas?(roupa==='jaqueta'||roupa==='terno'?cTronco:shirtD):sem?skin:shirtD,manga=longe?shade(manga0,-26):manga0,ante=longas?manga:skin,mc=roupa==='cropped'||roupa==='blusinha'?3.6:roupa==='oversized'?7:4.6;
   if(o.mv!=null&&ph!=null&&!sit&&pose==null){const ux=Math.cos(o.mv),uy=Math.sin(o.mv),sA=lado*Math.sin(ph),X0=ax+1.6,Y0=yy+.4,ex2=X0+ux*sA*1.8,ey2=Y0+6.6+uy*sA*.8,hx2=ex2+ux*sA*2.8,hy2=ey2+6.2+uy*sA*1.4-Math.abs(sA)*.6;
    c.lineCap='round';c.strokeStyle=curta?skin:manga;c.lineWidth=w;c.beginPath();c.moveTo(X0,Y0);c.lineTo(ex2,ey2);c.stroke();
@@ -4533,51 +4533,40 @@ const headTop=r=>r.y-(r.sit?39:46)*PS*(r.belly?1.03:1)-(estilo('chapeu',r.v)==='
 function vistaDe(p){const dx=p.x-(p._lx??p.x),dy=p.y-(p._ly??p.y);p._lx=p.x;p._ly=p.y;const sx=(dx-dy)*IA,sy=(dx+dy)*IB;if(Math.hypot(sx,sy)>.25){p._mvA=Math.round(Math.atan2(sy,sx)/(Math.PI/8))*(Math.PI/8);const a=Math.atan2(sy,Math.abs(sx))*180/Math.PI;p._vs=a>67.5?'f':a>22.5?'l':a>-22.5?'p':a>-67.5?'cl':'c';if(Math.abs(sx)>.2)p._vd=sx>0?1:-1}return p._vs||'f'}
 const VISTA_OPC=vs=>vs==='f'?{cara:true}:vs==='p'?{lado:true}:vs==='cl'?{back:true,c34:true}:vs==='c'?{back:true}:{};
 function personOpts(r){const vs=vistaDe(r),anda=r.state==='walk',vo=anda||(!r.sit&&!r.back)?VISTA_OPC(vs):{};const bk=anda?!!vo.back:!!r.back||!!vo.back;return{mv:anda&&r._mvA!=null?r._mvA:null,lado:!!vo.lado,perfil:!!vo.perfil,c34:!!vo.c34,cara:bk?false:(r.sit&&!anda)?!!r.frente:!!vo.cara,s:PS,dir:anda&&r._vd?r._vd:r.dir,walk:anda?r.ph:null,sit:r.sit&&!anda,back:bk,frente:r.sit&&r.frente&&r.state!=='walk',beer:r.beer&&r.place==='bar'&&r.phase!=='toOrder',suit:r.suit,belly:r.belly,ring:selected===r,blink:r.blinkT<0}}
-// danças: poses por tempo da música, com partes do corpo atrasadas umas das outras (ombro -> cotovelo -> cabeça),
-// joelho dobra no tempo forte (o corpo amassa um pouco) e estica na subida
-const sm3=k=>k*k*(3-2*k);
-const ROBO=[{a:[1.57,.15],c:[0,1.57],h:.12,r:.05},{a:[.15,1.57],c:[1.57,0],h:-.12,r:-.05},{a:[1.57,1.57],c:[1.57,1.57],h:0,r:0},{a:[2.95,.15],c:[0,.2],h:.14,r:.04},{a:[.15,2.95],c:[.2,0],h:-.14,r:-.04},{a:[1.2,1.2],c:[-.9,-.9],h:0,r:0}];
-function dancaPose(d,t){const S=Math.sin,P=Math.PI;
- if(d==='samba'){const b=t*7.4,pe=S(b*2),up=Math.max(0,pe),dn=Math.max(0,-pe);
-  return{hop:up*1.5,sy:1-dn*.045+up*.02,rot:S(b)*.11+S(b*2+.6)*.025,dx:S(b-.3)*2.6,walk:b*2,amp:.42,flex:.25+dn*.3,arms:[1.0+S(b-.5)*.75,1.0-S(b-.5)*.75],cot:[.75+S(b-1.2)*.5,.75-S(b-1.2)*.5],headRot:S(b-1)*.09}}
- if(d==='funk'){const b=t*6.4,pe=S(b),up=Math.max(0,pe),dn=Math.max(0,-pe);
-  return{hop:up*1.3,sy:1-dn*.08+up*.015,rot:S(b*.5)*.07,dx:S(b*.5)*3,walk:b,amp:.25,flex:.12+dn*.6,arms:[2.25+S(b-.5)*.55,2.25+S(b-.5+P)*.55],cot:[1.05+S(b-1.1)*.5,1.05+S(b-1.1+P)*.5],headRot:dn*.15-.05,dir:S(t*1.1)>0?1:-1}}
- if(d==='forro'){const b=t*6,pe=S(b),bal=S(b*.5);
-  return{hop:Math.max(0,pe)*.7,sy:1-Math.max(0,-pe)*.03,rot:S(b*.5+.4)*.075,dx:bal*5,walk:b,amp:.55,flex:.15,arms:[1.35+S(b*.5-.6)*.12,.55+S(b*.5-.9)*.1],cot:[1.0+S(b-.8)*.12,1.55],headRot:S(b*.5-.7)*.06}}
- if(d==='robo'){const f=t*1.7,i=Math.floor(f),A=ROBO[(i+ROBO.length-1)%ROBO.length],B=ROBO[i%ROBO.length],k=sm3(Math.min(1,(f-i)*4.5)),L=(x,y)=>x+(y-x)*k,ov=Math.sin(Math.min(1,(f-i)*4.5)*P)*.08;
-  return{hop:(1-k)*.9,sy:1,rot:L(A.r,B.r),dx:0,walk:null,amp:1,flex:0,arms:[L(A.a[0],B.a[0])+ov,L(A.a[1],B.a[1])+ov],cot:[L(A.c[0],B.c[0]),L(A.c[1],B.c[1])],headRot:L(A.h,B.h),dir:Math.floor(f/3)%2?1:-1}}
- if(d==='passinho'){const b=t*10.5,pe=S(b*2),up=Math.max(0,pe),dn=Math.max(0,-pe);
-  return{hop:up*2.4,sy:1-dn*.06+up*.025,rot:S(b-.3)*.07,dx:S(b*.5)*3,walk:b*1.1,amp:.85,flex:.1+dn*.35,arms:[.75+S(b-.5)*.8,.75+S(b-.5+P)*.8],cot:[1.25+S(b-1.1)*.35,1.25+S(b-1.1+P)*.35],headRot:S(b-.8)*.06}}
- return{hop:0,sy:1,rot:0,dx:0,walk:null,amp:1,flex:0,arms:null,cot:null,headRot:0}}
 function drawPlayer(p){
  const car=carOf(p);
  if(car){dirigir(ctx,p,car);if(selected===p){ctx.strokeStyle='#ffc94a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y,48,22,0,0,7);ctx.stroke()}return}
  if(p===eu?eu.taco:p.work==='sinuca'){ctx.strokeStyle='#d9b36c';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(p.x-p.dir*3,p.y-16*PS);ctx.lineTo(p.x+p.dir*26,p.y-8*PS);ctx.stroke()}
  if(p.dancaAte&&now>p.dancaAte){p.dancaAte=0;p.danca=null}
  if(p===eu&&eu.danca&&(eu.moving||eu.hidden)){eu.danca=null;emitEv('danca',{d:null})}
- let amp=1,flex=0,dx=0,dyv=0,hop=0,rot=0,sy=1,dir=p.dir,walk=p.moving&&!p.sit?p.ph:null;const t=now-(p.dancaIni||0);
- let arms=null,cot=null,headRot=0,olhos=p.blinkT<0,maos=false;const parado=!p.moving&&!p.sit;
- // andar com peso (o corpo sobe e desce a cada passo e inclina um pouco para frente) e respiração quando parado
- if(p.moving&&!p.sit&&walk!=null){hop=Math.abs(Math.sin(walk))*.9;sy=1-Math.abs(Math.cos(walk))*.014;rot=(p._vd||p.dir||1)*.025}
- else if(parado&&!p.danca)sy=1+Math.sin(now*2.1+(p.x%7))*.007;
- if(p.danca&&parado){const r=dancaPose(p.danca,t);hop=r.hop;rot=r.rot;dx=r.dx||0;sy=r.sy;walk=r.walk;amp=r.amp;flex=r.flex;arms=r.arms;cot=r.cot;headRot=r.headRot;if(r.dir)dir=r.dir;
+ let amp=1,flex=0,dx=0,hop=0,rot=0,sy=1,dir=p.dir,walk=p.moving&&!p.sit?p.ph:null;const t=now-(p.dancaIni||0);
+ if(p.danca&&!p.moving&&!p.sit){const d=p.danca;
+  const sm=k=>k*k*(3-2*k),onda=(f,ph=0)=>Math.sin(t*f+ph);
+  if(d==='samba'){hop=(1-Math.cos(t*8))*.9;rot=onda(4)*.09+onda(8,1)*.03;dx=onda(4,.6)*2.5;sy=1-(1+Math.cos(t*8))*.02;walk=t*8;amp=.35;flex=.25+.15*Math.sin(t*8)}
+  if(d==='funk'){const b=(1+Math.sin(t*6))/2;sy=.93+.07*b;hop=b*1.5;rot=onda(3)*.08;dx=onda(3)*3;dir=onda(1.5)>0?1:-1;walk=t*6;amp=.3;flex=.35*b}
+  if(d==='forro'){dx=onda(3)*5;rot=onda(3,.4)*.07;hop=(1-Math.cos(t*6))*.5;walk=t*6;amp=.55;flex=.15}
+  if(d==='robo'){const f=t*1.25%1,k=sm(Math.min(1,f*3));rot=(Math.floor(t*1.25)%2?1:-1)*(.12*k-.06)*1.2;hop=Math.max(0,onda(5))*.8;dir=Math.floor(t*.625)%2?1:-1}
+  if(d==='passinho'){walk=t*12;amp=.75;hop=Math.max(0,onda(8))*2.6;dx=onda(4)*3;rot=onda(4,.5)*.06}
   if(Math.floor(t*1.6)!==Math.floor((t-.03)*1.6))say(p,pick(['🎵','🎶','♪']),1.2,true)}
  const gs=p.gesto&&now<p.gesto.ate?p.gesto.t:null,gt=gs?3-(p.gesto.ate-now):0;
- if(gs==='comemorar'){const pe=Math.sin(gt*9);hop=Math.abs(pe)*6;sy=1+Math.abs(pe)*.04-(1-Math.abs(pe))*.03;arms=[2.9+pe*.15,2.9-pe*.15];cot=[.25+Math.abs(pe)*.3,.25+Math.abs(pe)*.3];headRot=-.1}
- if(gs==='rir'){rot=Math.sin(gt*30)*.05-.04;arms=[.25,.8];cot=[1.4,1.6];headRot=-.18+Math.sin(gt*30)*.05}
- if(gs==='acenar'){rot=Math.sin(gt*10)*.03;arms=[.1,2.6+Math.sin(gt*12)*.15];cot=[.2,.5+Math.sin(gt*12)*.55]}
- if(gs==='chorar'){const tr=Math.sin(gt*25)*.05;arms=[1.85+tr,1.95-tr];cot=[1.2,1.2];headRot=.16;olhos=true;maos=true}
- // interações a dois: chegam perto de verdade, se inclinam e os braços envolvem o outro (entra e sai suave)
- const it=p.inter&&now<p.inter.ate?p.inter:null;
- if(it){const q=it.com,P1=isoP(p.x,p.y),P2=isoP(q.x,q.y),sx=P2[0]-P1[0],syy=P2[1]-P1[1];dir=sx>0?1:sx<0?-1:(q.x>p.x?1:-1);const dur=it.dur||4.5,el=dur-(it.ate-now),k=sm3(Math.min(1,el/.45))*sm3(Math.min(1,(it.ate-now)/.4));
-  // na tela (isométrica) os dois ficam lado a lado, um de frente para o outro: cada um anda metade do caminho
-  if(it.t==='beijo'||it.t==='abraco'){const D=(it.t==='beijo'?11:10.5)*PS*(SALA_ON?SALA_ESC:1);dx=(sx-dir*D)/2*k;dyv=syy/2*k}
-  if(it.t==='beijo'){const L=!!it.lid,ps=Math.sin(el*4.2);rot=dir*(.08+ps*.012)*k;hop=(L?0:1.4)*k;headRot=(.24+ps*.03)*k;olhos=k>.45||olhos;arms=L?[1.25*k,1.45*k]:[2.0*k,2.15*k];cot=L?[.55*k,.45*k]:[1.05*k,.95*k]}
-  if(it.t==='abraco'){const bal=Math.sin(el*2.6);rot=dir*.05*k+bal*.035*k;headRot=(.16+bal*.03)*k;olhos=k>.6||olhos;arms=[1.5*k,1.65*k];cot=[1.15*k,1.05*k]}
-  if(it.t==='toca'){const k2=(it.ate-now);hop=Math.abs(Math.sin(k2*8))*3;arms=[.2,k2>1.4?2.6:1.9];cot=[.2,k2>1.4?.1:.4]}}
+ if(gs==='comemorar')hop=Math.abs(Math.sin(gt*9))*6;if(gs==='rir')rot=Math.sin(gt*30)*.06;if(gs==='acenar')rot=Math.sin(gt*10)*.05;
+ const it=p.inter&&now<p.inter.ate?p.inter:null;if(it){dir=p.inter.com.x>p.x?1:-1;if(it.t==='beijo')rot=dir*.12;if(it.t==='abraco')rot=dir*.07;if(it.t==='toca')hop=Math.abs(Math.sin((it.ate-now)*8))*3}
+ let arms=null,headRot=0,olhos=p.blinkT<0,maos=false;
+ if(p.danca&&!p.moving&&!p.sit){const d=p.danca;
+  const sm=k=>k*k*(3-2*k),onda=(f,ph=0)=>Math.sin(t*f+ph);
+  if(d==='samba'){arms=[1+onda(4)*.6+onda(8)*.15,1-onda(4)*.6+onda(8,1)*.15];headRot=onda(4,.8)*.07}
+  if(d==='funk'){arms=[2.4+onda(6)*.35,2.4+onda(6,Math.PI)*.35];headRot=onda(3)*.09}
+  if(d==='forro'){arms=[.5+onda(3)*.2,1.4+onda(3,1)*.15];headRot=onda(3,.5)*.05}
+  if(d==='robo'){const k=sm(Math.min(1,(t*1.25%1)*3)),f=Math.floor(t*1.25)%2,a=f?1.57*k:1.57*(1-k);arms=[a,1.57-a];headRot=(f?1:-1)*(.12*k-.06)*2}
+  if(d==='passinho'){arms=[.6+onda(8)*.7,.6+onda(8,Math.PI)*.7];headRot=onda(4)*.05}}
+ if(gs==='acenar'){arms=[.1,2.75+Math.sin(gt*12)*.4]}
+ if(gs==='comemorar'){arms=[2.9+Math.sin(gt*9)*.15,2.9-Math.sin(gt*9)*.15];headRot=-.1}
+ if(gs==='rir'){arms=[.2,.75];headRot=-.18+Math.sin(gt*30)*.05}
+ if(gs==='chorar'){const tr=Math.sin(gt*25)*.05;arms=[1.85+tr,1.95-tr];headRot=.16;olhos=true;maos=true}
+ if(it){if(it.t==='abraco'){arms=[1.45,1.6];headRot=.18}if(it.t==='beijo'){arms=[1.05,1.25];headRot=.28;olhos=true}if(it.t==='toca'){const k2=(it.ate-now);arms=[.2,k2>1.4?2.6:1.9]}}
  let LY=0,LZ=0;if(SALA_ON&&eu&&eu.rm&&eu.rm.R.esc&&!eu.rm.R.cima){const E=eu.rm.R.esc;if(p.x>=T(E.x0)&&p.x<=T(E.x1+1)&&p.y>=T(E.y0)&&p.y<=T(E.y1+1))LZ=Math.max(0,Math.min(56,(T(E.y1+1)-p.y)/T(E.y1-E.y0+1)*56))}{const dt=p===eu?eu.deitado:p.deitado;if(dt){const L=lieDe(dt>4?'colchao':'cama',(dt-1)&3);rot=L.ang;LZ=L.z;LY=1;walk=null}else if(p.sit&&(p===eu?eu.mz:p.mz)){const hz=(p===eu?eu.mz:p.mz)-10.6*PS*(SALA_ON?SALA_ESC:1);hop=aguaZ(p)!=null?hz:Math.max(0,hz)}} // na água o corpo afunda (quadril abaixo da superfície)
- ctx.save();ctx.translate(p.x+dx,p.y-LZ+dyv);ctx.rotate(rot);ctx.scale(1,sy);
- const vs=vistaDe(p),vo=it&&(it.t==='beijo'||it.t==='abraco')&&!LY?{perfil:true}:LY?{cara:true}:(p.sit&&(p===eu?eu.sv:p.sv))?VISTA_OPC((p===eu?eu.sv:p.sv)===2?'cl':'l'):p.sit||p.danca?{}:VISTA_OPC(vs);drawPerson(ctx,0,-hop,p.v,{mv:p.moving&&!p.sit&&!p.danca&&p._mvA!=null?p._mvA:null,lado:!!vo.lado,perfil:!!vo.perfil,c34:!!vo.c34,cara:p.sit?!!p.frente:(!!p.danca||!!vo.cara),s:SALA_ON?PS*SALA_ESC:PS,dir:p.moving&&p._vd?p._vd:dir,walk:arms?(p.danca?walk:null):walk,amp:p.danca&&!p.moving?amp:1,flex:p.danca&&!p.moving?flex:0,sit:!!p.sit,sv34:!!(p.sit&&(p===eu?eu.sv:p.sv)===1),back:p.sit?!!p.back:!!vo.back,frente:!!(p.sit&&p.frente),bebado:p===eu?eu.bebK:p.bebado,beer:p.beer,...casTraje(p),policia:p===eu?(trabalho&&trabalho.job==='policia'?POL_COD():0):p.work==='policia'?(p.pl||1):0,samu:p===eu?!!(trabalho&&(trabalho.job==='enfermeiro'||trabalho.job==='medico')):(p.work==='enfermeiro'||p.work==='medico'),apron:p===eu?eu.apron:p.work==='bar',ring:selected===p,blink:olhos,arms,cot,headRot,maosRosto:maos});
+ ctx.save();ctx.translate(p.x+dx,p.y-LZ);ctx.rotate(rot);ctx.scale(1,sy);
+ const vs=vistaDe(p),vo=LY?{cara:true}:(p.sit&&(p===eu?eu.sv:p.sv))?VISTA_OPC((p===eu?eu.sv:p.sv)===2?'cl':'l'):p.sit||p.danca?{}:VISTA_OPC(vs);drawPerson(ctx,0,-hop,p.v,{mv:p.moving&&!p.sit&&!p.danca&&p._mvA!=null?p._mvA:null,lado:!!vo.lado,perfil:!!vo.perfil,c34:!!vo.c34,cara:p.sit?!!p.frente:(!!p.danca||!!vo.cara),s:SALA_ON?PS*SALA_ESC:PS,dir:p.moving&&p._vd?p._vd:dir,walk:arms?(p.danca?walk:null):walk,amp:p.danca&&!p.moving?amp:1,flex:p.danca&&!p.moving?flex:0,sit:!!p.sit,sv34:!!(p.sit&&(p===eu?eu.sv:p.sv)===1),back:p.sit?!!p.back:!!vo.back,frente:!!(p.sit&&p.frente),bebado:p===eu?eu.bebK:p.bebado,beer:p.beer,...casTraje(p),policia:p===eu?(trabalho&&trabalho.job==='policia'?POL_COD():0):p.work==='policia'?(p.pl||1):0,samu:p===eu?!!(trabalho&&(trabalho.job==='enfermeiro'||trabalho.job==='medico')):(p.work==='enfermeiro'||p.work==='medico'),apron:p===eu?eu.apron:p.work==='bar',ring:selected===p,blink:olhos,arms,headRot,maosRosto:maos});
  ctx.restore();
  const topo=p.y-36;ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle='#000';
  if(gs){ctx.font='14px sans-serif';ctx.textAlign='center';const ic={acenar:'👋',comemorar:'🙌',rir:'🤣',chorar:'😭'}[gs];ctx.fillText(ic,p.x+(gs==='acenar'?Math.sin(gt*10)*4:0),topo-hop-4);
@@ -6505,8 +6494,7 @@ document.querySelectorAll('#cardInter button[data-t]').forEach(b=>b.onclick=()=>
  ultConvite=Date.now();emitEv('convite',{para:o.id,t});toast(`${INTER[t][0]} Convite enviado para ${o.nome}. Esperando resposta…`,3000)});
 function comecarInter(a,b,t){// a = quem convidou, b = quem aceitou
  if(t==='danca'){for(const p of [a,b]){p.danca='samba';p.dancaIni=now;p.dancaAte=now+12}return}
- const dur=t==='toca'?2.2:4.5;for(const p of [a,b]){const q=p===a?b:a;p.dir=q.x>p.x?1:-1;p.inter={t,ate:now+dur,dur,com:q,lid:p===a}}
- if(t==='beijo'||t==='abraco')later(t==='beijo'?.7:.9,()=>floatText((a.x+b.x)/2,Math.min(a.y,b.y)-46*PS*(SALA_ON?SALA_ESC:1)-6,t==='beijo'?'💕':'🤗','#ff6b9d'))}
+ for(const p of [a,b]){const q=p===a?b:a;p.dir=q.x>p.x?1:-1;p.inter={t,ate:now+(t==='toca'?2.2:4.5),com:q}}}
 function onConvite(o,p){if(p.para!==(eu&&eu.id)||!INTER[p.t])return;const [ic,txt]=INTER[p.t];
  confirmar(ic+' Convite',`<b>${o.nome}</b> quer ${txt}. Aceitar?`,null,[['✅ Aceitar',()=>{emitEv('resp',{para:o.id,t:p.t,ok:1});eu.path=[];comecarInter(o,eu,p.t);if(p.t==='danca'){eu.danca='samba';emitEv('danca',{d:'samba'})}}],['❌ Recusar',()=>emitEv('resp',{para:o.id,t:p.t,ok:0})]])}
 function onResp(o,p){if(p.para!==(eu&&eu.id))return;if(!p.ok){toast(`${o.nome} recusou o convite.`,2500);return}
