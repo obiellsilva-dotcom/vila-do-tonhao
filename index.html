@@ -4571,26 +4571,39 @@ function drawPlayer(p){
  const it=p.inter&&now<p.inter.ate?p.inter:null;
  let par=null;
  if(it){const q=it.com,P1=isoP(p.x,p.y),P2=isoP(q.x,q.y);dir=P2[0]>P1[0]?1:P2[0]<P1[0]?-1:(q.x>p.x?1:-1);const dur=it.dur||4.5,el=dur-(it.ate-now),k=sm3(Math.min(1,el/.5))*sm3(Math.min(1,(it.ate-now)/.45));
-  // beijo e abraço = uma pose de casal: quem está mais perto da câmera aparece de costas, o outro de frente,
-  // os rostos se encostam e as mãos de quem está de frente aparecem nas costas de quem está de costas
-  if(it.t==='beijo'||it.t==='abraco'){const sp=p.x+p.y,sq=q.x+q.y,perto=sp>sq||(sp===sq&&!it.lid),sc=PS*(SALA_ON?SALA_ESC:1),bj=it.t==='beijo';
-   const mx=(P1[0]+P2[0])/2,my=(P1[1]+P2[1])/2,gap=(bj?8:7.5)*sc,lado=(bj?3:3.6)*sc,tx=mx+(perto?lado:-lado),ty=my+(perto?gap/2:-gap/2);
-   dx=(tx-P1[0])*k;dyv=(ty-P1[1])*k;dir=1;arms=null;cot=null;const ps=Math.sin(el*(bj?4.2:2.4));
-   if(bj){if(perto){hop=(.6+ps*.3)*k;headRot=(-.22+ps*.04)*k;par={v:q.v,lado:1,k,y:-25.5}}else{headRot=(.24+ps*.04)*k;olhos=k>.4||olhos}}
-   else{rot=ps*.045*k;if(perto){headRot=-.1*k;par={v:q.v,lado:1,k,y:-27}}else{headRot=.16*k;olhos=k>.5||olhos}}
-   par=Object.assign(par||{},{perto,vista:k>.15?(perto?{back:true}:{cara:true}):null,fArms:perto?(bj?[[2.0*k,1.9*k],[2.0*k,1.9*k]]:[[1.35*k,1.7*k],[1.35*k,1.7*k]]):[[.45*k,1.5*k],[.45*k,1.5*k]]});if(!par.perto)par.v=null}
+  // beijo e abraço = pose de casal (como nos jogos 3D de dança a dois): os dois ficam na diagonal, nunca um em cima do outro,
+  // quem está mais perto da câmera aparece de costas meio virado, o outro de três-quartos de frente; as cabeças se encostam
+  // e os braços passam por cima do corpo do outro (as mãos de quem está atrás aparecem nos ombros de quem está na frente)
+  const duo=it.t==='danca'?it.e:null;
+  if(duo==='salsa'){// salsa: de frente um para o outro (de lado na tela), de mãos dadas, vai e volta no tempo e de vez em quando um gira
+   const sc=PS*(SALA_ON?SALA_ESC:1),lr=P1[0]<=P2[0]?-1:1,mx=(P1[0]+P2[0])/2,my=(P1[1]+P2[1])/2,b=el*6.6,pp=Math.sin(b),ida=pp*1.8*sc*(it.lid?1:-1);
+   const tx=mx+lr*5.6*sc+(it.lid?ida:-ida)*-lr,ty=my;dx=(tx-P1[0])*k;dyv=(ty-P1[1])*k;dir=-lr;walk=b;amp=.55;flex=.2+Math.max(0,-pp)*.25;hop=Math.max(0,Math.sin(b*2))*.9*k;rot=Math.sin(b*.5)*.06;
+   const gira=!it.lid&&(el%8)>6&&(el%8)<7.2;if(gira){dir=Math.floor(el*10)%2?1:-1;arms=[.3,2.7];cot=[.4,.2]}else{arms=[1.25+pp*.15,1.4-pp*.15];cot=[.35,.45]}headRot=Math.sin(b-.8)*.06;
+   par={vista:k>.12?(gira?{}:{perfil:true}):null}}
+  if(it.t==='beijo'||it.t==='abraco'||duo==='lenta'||duo==='forro'){const sp=p.x+p.y,sq=q.x+q.y,perto=sp>sq||(sp===sq&&!it.lid),sc=PS*(SALA_ON?SALA_ESC:1),bj=it.t==='beijo';
+   const fo=duo==='forro',le=duo==='lenta',bt=fo?el*6.2:el*1.7,passo=fo?Math.sin(bt*.5)*3.2*sc:Math.sin(bt)*1.6*sc,roda=le?Math.cos(el*.7)*1.2*sc:0;
+   const nP=perto?P1:P2,fP=perto?P2:P1,lr=nP[0]>=fP[0]?1:-1,mx=(P1[0]+P2[0])/2+(duo?passo:0),my=(P1[1]+P2[1])/2+roda*.5,L=(bj?3.4:duo?4.9:4.9)*sc,G=(bj?3.2:3)*sc;
+   const tx=mx+(perto?lr*L:-lr*L),ty=my+(perto?G:-G);dx=(tx-P1[0])*k;dyv=(ty-P1[1])*k;const ps=Math.sin(el*(bj?4:2.4));
+   if(duo){walk=fo?bt:bt*.5;amp=fo?.5:.25;flex=fo?.2+Math.max(0,-Math.sin(bt))*.3:.1;hop=fo?Math.max(0,Math.sin(bt))*1.1*k:0}
+   const bal=duo?Math.sin(duo==='forro'?el*3.1:el*1.7)*(duo==='forro'?.06:.05)*k:0;
+   if(perto){dir=-lr;arms=[1.3*k+.05,1.5*k+.05];cot=[.75*k,.6*k];headRot=(bj?.2+ps*.04:.1)*k;if(!duo)hop=(bj?.5+ps*.25:0)*k;rot=bj?0:duo?bal:ps*.04*k;
+    par={v:q.v,k,lr,bj,vista:k>.12?{back:true,c34:true}:null}}
+   else{dir=lr;arms=[(bj?1.95:1.75)*k+.05,(bj?2.15:1.95)*k+.05];cot=[.95*k,.8*k];headRot=(bj?.24+ps*.04:.16)*k;olhos=(k>.4&&!duo)||olhos;rot=bj?0:ps*.04*k;
+    if(duo)rot=bal;par={vista:k>.12?{}:null}}}
  if(it.t==='toca'){const k2=(it.ate-now);hop=Math.abs(Math.sin(k2*8))*3;arms=[.2,k2>1.4?2.6:1.9];cot=[.2,k2>1.4?.1:.4]}}
  let LY=0,LZ=0;if(SALA_ON&&eu&&eu.rm&&eu.rm.R.esc&&!eu.rm.R.cima){const E=eu.rm.R.esc;if(p.x>=T(E.x0)&&p.x<=T(E.x1+1)&&p.y>=T(E.y0)&&p.y<=T(E.y1+1))LZ=Math.max(0,Math.min(56,(T(E.y1+1)-p.y)/T(E.y1-E.y0+1)*56))}{const dt=p===eu?eu.deitado:p.deitado;if(dt){const L=lieDe(dt>4?'colchao':'cama',(dt-1)&3);rot=L.ang;LZ=L.z;LY=1;walk=null}else if(p.sit&&(p===eu?eu.mz:p.mz)){const hz=(p===eu?eu.mz:p.mz)-10.6*PS*(SALA_ON?SALA_ESC:1);hop=aguaZ(p)!=null?hz:Math.max(0,hz)}} // na água o corpo afunda (quadril abaixo da superfície)
  ctx.save();ctx.translate(p.x+dx,p.y-LZ+dyv);ctx.rotate(rot);ctx.scale(1,sy);
- const vs=vistaDe(p),vo=par&&par.vista&&!LY?par.vista:LY?{cara:true}:(p.sit&&(p===eu?eu.sv:p.sv))?VISTA_OPC((p===eu?eu.sv:p.sv)===2?'cl':'l'):p.sit||p.danca?{}:VISTA_OPC(vs);drawPerson(ctx,0,-hop,p.v,{mv:p.moving&&!p.sit&&!p.danca&&p._mvA!=null?p._mvA:null,lado:!!vo.lado,perfil:!!vo.perfil,c34:!!vo.c34,cara:p.sit?!!p.frente:(!!p.danca||!!vo.cara),s:SALA_ON?PS*SALA_ESC:PS,dir:p.moving&&p._vd?p._vd:dir,walk:arms?(p.danca?walk:null):walk,amp:p.danca&&!p.moving?amp:1,flex:p.danca&&!p.moving?flex:0,sit:!!p.sit,sv34:!!(p.sit&&(p===eu?eu.sv:p.sv)===1),back:p.sit?!!p.back:!!vo.back,frente:!!(p.sit&&p.frente),bebado:p===eu?eu.bebK:p.bebado,beer:p.beer,...casTraje(p),policia:p===eu?(trabalho&&trabalho.job==='policia'?POL_COD():0):p.work==='policia'?(p.pl||1):0,samu:p===eu?!!(trabalho&&(trabalho.job==='enfermeiro'||trabalho.job==='medico')):(p.work==='enfermeiro'||p.work==='medico'),apron:p===eu?eu.apron:p.work==='bar',ring:selected===p,blink:olhos,arms,cot,fArms:par&&par.vista?par.fArms:null,headRot,maosRosto:maos});
- if(par&&par.v&&par.vista){// mãos do par nas costas de quem está de costas
-  const sc=SALA_ON?PS*SALA_ESC:PS,sk=PELE[par.v.pele]||'#e0ac69';ctx.globalAlpha=Math.min(1,par.k*1.4);for(const sx of [-1,1])MAO(ctx,sx*4.6*sc,-hop+par.y*sc,sk,1,sx);ctx.globalAlpha=1}
+ const vs=vistaDe(p),vo=par&&par.vista&&!LY?par.vista:LY?{cara:true}:(p.sit&&(p===eu?eu.sv:p.sv))?VISTA_OPC((p===eu?eu.sv:p.sv)===2?'cl':'l'):p.sit||p.danca?{}:VISTA_OPC(vs);drawPerson(ctx,0,-hop,p.v,{mv:p.moving&&!p.sit&&!p.danca&&p._mvA!=null?p._mvA:null,lado:!!vo.lado,perfil:!!vo.perfil,c34:!!vo.c34,cara:p.sit?!!p.frente:(!!p.danca||!!vo.cara),s:SALA_ON?PS*SALA_ESC:PS,dir:p.moving&&p._vd?p._vd:dir,walk:arms?(p.danca?walk:null):walk,amp:p.danca&&!p.moving?amp:1,flex:p.danca&&!p.moving?flex:0,sit:!!p.sit,sv34:!!(p.sit&&(p===eu?eu.sv:p.sv)===1),back:p.sit?!!p.back:!!vo.back,frente:!!(p.sit&&p.frente),bebado:p===eu?eu.bebK:p.bebado,beer:p.beer,...casTraje(p),policia:p===eu?(trabalho&&trabalho.job==='policia'?POL_COD():0):p.work==='policia'?(p.pl||1):0,samu:p===eu?!!(trabalho&&(trabalho.job==='enfermeiro'||trabalho.job==='medico')):(p.work==='enfermeiro'||p.work==='medico'),apron:p===eu?eu.apron:p.work==='bar',ring:selected===p,blink:olhos,arms,cot,headRot,maosRosto:maos});
+ if(par&&par.v&&par.vista){// braços de quem está atrás passando por cima dos ombros de quem está na frente
+  const sc=SALA_ON?PS*SALA_ESC:PS,sk=PELE[par.v.pele]||'#e0ac69',mg=corRoupa(par.v.camisa|0),y0=-hop-(par.bj?31:29.5)*sc,lr=par.lr;ctx.globalAlpha=Math.min(1,par.k*1.5);ctx.lineCap='round';
+  for(const [x0,x1,yy] of [[-lr*6.5,-lr*1.2,0],[lr*1.5,lr*4.6,2.2]]){ctx.strokeStyle=mg;ctx.lineWidth=2.9*sc;ctx.beginPath();ctx.moveTo(x0*sc,y0+yy*sc-1.5*sc);ctx.quadraticCurveTo((x0+x1)/2*sc,y0+(yy-2)*sc,x1*sc,y0+yy*sc);ctx.stroke();MAO(ctx,x1*sc,y0+(yy+.8)*sc,sk,lr,1)}
+  ctx.globalAlpha=1}
  ctx.restore();
  const topo=p.y-36;ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle='#000';
  if(gs){ctx.font='14px sans-serif';ctx.textAlign='center';const ic={acenar:'👋',comemorar:'🙌',rir:'🤣',chorar:'😭'}[gs];ctx.fillText(ic,p.x+(gs==='acenar'?Math.sin(gt*10)*4:0),topo-hop-4);
   if(gs==='chorar'){ctx.fillStyle='#6fc3ff';for(let i=0;i<4;i++){const q=(gt*1.6+i/4)%1;ctx.globalAlpha=1-q*.7;circ(ctx,p.x+dir*1.2+(i%2?3.2:-1.6),p.y-27+q*12,.9+q*.4)}ctx.globalAlpha=1}ctx.textAlign='left'}
- if(it&&p.x<=it.com.x){const mx=(p.x+it.com.x)/2,my=Math.min(p.y,it.com.y)-26,k=1-(it.ate-now)/4.5;ctx.textAlign='center';
-  ctx.fillStyle='#000';if(it.t==='abraco'||it.t==='beijo'){for(let i=0;i<4;i++){const q=(k*1.6+i/4)%1;ctx.globalAlpha=Math.max(.25,1-q);ctx.font=(10+q*8)+'px sans-serif';ctx.fillText('❤️',mx+Math.sin(i*2+q*6)*12,my-q*30);}ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.font='16px sans-serif';ctx.fillText(it.t==='beijo'?'💋':'🤗',mx,my+8)}
+ if(it&&p.x<=it.com.x){const mx=(p.x+it.com.x)/2,my=Math.min(p.y,it.com.y)-(it.t==='toca'?26:46*(SALA_ON?PS*SALA_ESC:PS)+4),k=1-(it.ate-now)/(it.dur||4.5);ctx.textAlign='center';
+  ctx.fillStyle='#000';if(it.t==='abraco'||it.t==='beijo'){const ke=Math.min(1,k*6)*Math.min(1,(1-k)*6);for(let i=0;i<3;i++){const q=(k*1.4+i/3)%1;ctx.globalAlpha=ke*(1-q);ctx.font=(5+q*4)+'px sans-serif';ctx.fillText(it.t==='beijo'?'💕':'💛',mx+Math.sin(i*2+q*6)*7,my-q*20)}ctx.globalAlpha=1}
   if(it.t==='toca'){ctx.font=(12+Math.sin(k*20)*2)+'px sans-serif';ctx.fillText('✋✨',mx,my+4)}ctx.textAlign='left'}
  ctx.restore();
  if(p===eu?eu.fish:p.work==='pescador')drawVara(p,true);
@@ -6509,15 +6522,18 @@ $('cardSinuca').onclick=()=>{const o=selected;if(!eu||!o||!o.remote)return;if(tr
 document.querySelectorAll('#cardInter button[data-t]').forEach(b=>b.onclick=()=>{const o=selected,t=b.dataset.t;if(!eu||!o||!o.remote)return;
  if(Date.now()-ultConvite<6000){toast('Espere um pouquinho para convidar de novo.',2500);return}
  if(Math.hypot(o.x-eu.x,o.y-eu.y)>220||o.hidden){toast('Chegue mais perto de '+o.nome+' primeiro.',2500);return}
- ultConvite=Date.now();emitEv('convite',{para:o.id,t});toast(`${INTER[t][0]} Convite enviado para ${o.nome}. Esperando resposta…`,3000)});
-function comecarInter(a,b,t){// a = quem convidou, b = quem aceitou
- if(t==='danca'){for(const p of [a,b]){p.danca='samba';p.dancaIni=now;p.dancaAte=now+12}return}
- const dur=t==='toca'?2.2:4.5;for(const p of [a,b]){const q=p===a?b:a;p.dir=q.x>p.x?1:-1;p.inter={t,ate:now+dur,dur,com:q,lid:p===a}}
- if(t==='beijo'||t==='abraco')later(t==='beijo'?.7:.9,()=>floatText((a.x+b.x)/2,Math.min(a.y,b.y)-46*PS*(SALA_ON?SALA_ESC:1)-6,t==='beijo'?'💕':'🤗','#ff6b9d'))}
-function onConvite(o,p){if(p.para!==(eu&&eu.id)||!INTER[p.t])return;const [ic,txt]=INTER[p.t];
- confirmar(ic+' Convite',`<b>${o.nome}</b> quer ${txt}. Aceitar?`,null,[['✅ Aceitar',()=>{emitEv('resp',{para:o.id,t:p.t,ok:1});eu.path=[];comecarInter(o,eu,p.t);if(p.t==='danca'){eu.danca='samba';emitEv('danca',{d:'samba'})}}],['❌ Recusar',()=>emitEv('resp',{para:o.id,t:p.t,ok:0})]])}
+ const manda=e=>{ultConvite=Date.now();emitEv('convite',{para:o.id,t,e});toast(`${INTER[t][0]} Convite enviado para ${o.nome}. Esperando resposta…`,3000)};
+ if(t==='danca'){confirmar('💃 Dançar junto','Qual dança vocês vão dançar?',null,Object.entries(DUO).map(([k,d])=>[d.n,()=>manda(k)]));return}manda()});
+// danças a dois (pose de casal, como nos jogos 3D): estilo escolhido por quem convida
+const DUO={lenta:{n:'💞 Dança lenta'},forro:{n:'🪗 Forró agarradinho'},salsa:{n:'💃 Salsa'}};
+const duoDe=e=>DUO[e]?e:'lenta';
+function comecarInter(a,b,t,e){// a = quem convidou, b = quem aceitou
+ const dur=t==='toca'?2.2:t==='danca'?16:4.5;for(const p of [a,b]){const q=p===a?b:a;p.dir=q.x>p.x?1:-1;p.danca=null;p.inter={t,e:t==='danca'?duoDe(e):null,ate:now+dur,dur,com:q,lid:p===a}}
+}
+function onConvite(o,p){if(p.para!==(eu&&eu.id)||!INTER[p.t])return;const [ic,txt]=INTER[p.t],e=p.t==='danca'?duoDe(p.e):null;
+ confirmar(ic+' Convite',`<b>${esc(o.nome)}</b> quer ${txt}${e?' ('+DUO[e].n+')':''}. Aceitar?`,null,[['✅ Aceitar',()=>{emitEv('resp',{para:o.id,t:p.t,e,ok:1});eu.path=[];comecarInter(o,eu,p.t,e)}],['❌ Recusar',()=>emitEv('resp',{para:o.id,t:p.t,ok:0})]])}
 function onResp(o,p){if(p.para!==(eu&&eu.id))return;if(!p.ok){toast(`${o.nome} recusou o convite.`,2500);return}
- const lado=eu.x<o.x?-1:1;eu.x=o.x+lado*15;eu.y=o.y;eu.path=[];sendPos(true);comecarInter(eu,o,p.t);if(p.t==='danca'){eu.danca='samba';emitEv('danca',{d:'samba'})}emitEv('inter',{com:o.id,t:p.t})}
+ const lado=eu.x<o.x?-1:1;eu.x=o.x+lado*15;eu.y=o.y;eu.path=[];sendPos(true);comecarInter(eu,o,p.t,p.e);emitEv('inter',{com:o.id,t:p.t,e:p.e})}
 /* ----- casamento na igreja ----- */
 // fluxo: pedido -> aceitou -> cada noivo escolhe a roupa (painel) -> vai para o altar -> com os dois prontos (ou 90 s) começa a cerimônia
 let CAS=null,CAS_ULT=null,TRAJE_ED=null;const CAS_DUR=42,CAS_BEIJO=25,CAS_PREP=90,CAS_CONJ=new Map(),CAS_BUSCA=new Set();
@@ -6597,7 +6613,7 @@ function casPresente(o,c,v){c.total=(c.total||0)+v;if(o===eu){Som.play('moeda');
  if(naIgreja()||eu.id===c.a||eu.id===c.b){toast(`🎁 ${o.nome} deixou ${money(v)} no pote dos noivos!`,3000);say(o,'🎁 Felicidades ao casal!',3,true)}}
 function divorciar(){const c=CAS_CONJ.get(eu.id);confirmar('💔 Divórcio',`Quer mesmo se divorciar de <b>${esc(c||'seu cônjuge')}</b>? Os dois voltam a ficar solteiros.`,null,
  [['💔 Divorciar',()=>acao(async()=>{const r=await api.divorciar();eu.relacionamento='Solteiro(a)';CAS_CONJ.delete(eu.id);if(r&&r.conjuge)CAS_CONJ.delete(r.conjuge);emitEv('divorcio',{com:r&&r.conjuge});emitEv('perfil',{});toast('💔 Vocês se divorciaram.',3500)})]])}
-function onInter(o,p){const q=p.com===(eu&&eu.id)?eu:others.get(p.com);if(q&&INTER[p.t])comecarInter(o,q,p.t)}
+function onInter(o,p){const q=p.com===(eu&&eu.id)?eu:others.get(p.com);if(q&&INTER[p.t])comecarInter(o,q,p.t,p.e)}
 function comprarItem(id,ok){const it0=LOJA[id];if(it0&&!ok){confirmar((ICON[id]||'🛒')+' Confirmar compra',`Comprar <b>${it0.nome}</b> por <b>${money(it0.preco)}</b>?`,()=>comprarItem(id,true));return}acao(async()=>{
  const r=tratar(await api.comprar(id)),it=LOJA[id];msComprou(it);caixa+=it.local==='bar'?it.preco:0;
  const goles={cerveja:1,pinga:1.5,rodada:1}[id]||0;Som.play(goles||it.sede>=20?'beber':it.fome>=10?'comer':'compra');
