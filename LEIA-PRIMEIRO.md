@@ -138,3 +138,4 @@ O dono guarda a chave. **Só peça para ele anexar a chave quando for gerar uma 
 - Cloudflare: `/servidores` (online + fila), `/relatorio` (pico, lotou, fila do mês), fila de 10 com VIP na frente (`srv=1` na conexão).
 - Admin: painel 🛡️ → 🌐 Servidores → abrir 1/2/5 (`admin_abrir_servidores`). Servidor aberto é para sempre.
 - SQL agora pode ser rodado pela API do Supabase (chave salva no ambiente, nunca no git) — só com "pode".
+- Etapa 62 (`sql-celular/servidores/etapa62-casamento.sql`) RODADA no banco em 06/12: tabelas casamentos (com pagante), casamento_pedidos, casamento_presentes; RPCs casamento_pedir/aceitar (R$ 50.000), casamento_desistir, casamento_traje, divorciar, conjuges, casamento_presente.
