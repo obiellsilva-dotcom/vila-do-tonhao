@@ -68,5 +68,5 @@ module.exports={
   at:{160:c=>c.E(()=>window.__t.celAbrirApp('banco'))},
   cap:[['📱 Celular com mensagens, amigos e banco',45,155],['🏦 Veja seu saldo e faça o dinheiro render',175,420]]},
 
- fim:{frames:330,setup:async c=>{await c.E(()=>{window.__H=16.4});await longe(c)},cada:async(c,f,n)=>{await camLerp([38,30,.6],[46,36,.66])(c,f,n);await c.E(f=>window.__logo(Math.max(0,Math.min(1,(f-50)/40))),f)}}
+ fim:{frames:400,setup:async c=>{await c.E(()=>{window.__H=16.4});await longe(c)},cada:async(c,f,n)=>{await camLerp([38,30,.6],[46,36,.66])(c,f,n);await c.E(f=>window.__logo(Math.max(0,Math.min(1,(f-50)/40))),f)}}
 };
