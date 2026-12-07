@@ -1,6 +1,6 @@
 import subprocess,json,sys,os
 S=os.path.dirname(os.path.abspath(__file__))
-C=['intro','conversa','bar','sinuca1','sinuca2','policia','ambulancia','casa','aptofora','aptodentro','celular','fim']
+C=['intro','conversa','bar','sinuca1','sinuca2','policia','ambulancia','casa','aptofora','aptodentro','casamento','celular','fim']
 X=0.35
 dur=[float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f'{S}/fr/{c}.mp4']).decode()) for c in C]
 inp=[];[inp.extend(['-i',f'{S}/fr/{c}.mp4']) for c in C]

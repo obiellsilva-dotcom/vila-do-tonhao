@@ -62,6 +62,18 @@ module.exports={
   cada:async(c,f,n)=>{const m=c.m,k=ease(f/(n-1));await c.E(([m,k])=>{const t=window.__t;t.follow=null;t.cam.x=m[0]*32;t.cam.y=m[1]*32;t.cam.z=2.7+k*.3},[m,k])},
   cap:[['🏢 Apartamentos para alugar ou comprar',0,185]]},
 
+ casamento:{frames:560,setup:async c=>{await c.E(()=>{window.__H=10.5;const t=window.__t,eu=t.eu;eu.v=Object.assign({},t.visFromName('Lucas Promo 7'),{sexo:0});
+   const v=t.visFromName('Ana Clara');v.sexo=1;t.others.set('r_ana',{id:'r_ana',nome:'Ana Clara',nivel:12,v,x:eu.x+15,y:eu.y,tx:eu.x+15,ty:eu.y,dir:-1,ph:0,moving:false,hidden:false,seen:true,isPlayer:true,remote:true,bub:null,blinkT:2,driving:null,beer:false,work:0});
+   t.iniciarCasamento(eu.id,'r_ana')});await c.step(30);
+   await c.E(()=>{const b=document.getElementById('trOk');b&&b.click();window.__t.onEv({i:'r_ana',k:'casPronto',t:{tipo:'vestido',mod:'vestidoLongo',cor:0,veu:1}})});await c.step(220);
+   await c.E(()=>{const t=window.__t,a=t.others.get('r_ana');a.x=t.eu.x+28;a.y=t.eu.y-17;a.tx=a.x;a.ty=a.y;a.rm='c'+t.eu.rm.n;const key=a.rm;
+    const G=[['Bia',79.2,120.6],['Leo',80.0,120.6],['Rafa',84.0,120.6],['Duda',84.8,120.6],['Caio',79.2,122.4],['Tati',84.4,122.4],['Júlia',80.0,122.4]];
+    G.forEach(([n,x,y],i)=>t.others.set('gu'+i,{id:'gu'+i,nome:n,nivel:5+i*3,v:t.visFromName(n+'_v'),x:x*32,y:y*32,tx:x*32,ty:y*32,dir:1,ph:0,moving:false,hidden:false,seen:true,isPlayer:true,remote:true,bub:null,blinkT:2,driving:null,beer:false,work:0,sit:true,back:true,rm:key}));
+    const C=t.CAS;C.resp[C.a]=1;C.t0=Date.now()-19000;C.feito={s0:1,1:1,5:1,10:1,17:1};C.fala=C.bn+', você aceita '+C.an+' para amar e respeitar?';document.querySelectorAll('.modal').forEach(m=>m.classList.add('hidden'))});await c.step(20)},
+  cada:async(c,f,n)=>{const k=ease(f/(n-1));await c.E(k=>{const t=window.__t;t.follow=null;t.cam.x=82.4*32;t.cam.y=(118.2+k*.2)*32;t.cam.z=2.55+k*.35},k)},
+  at:{50:c=>c.E(()=>{const t=window.__t;t.onEv({i:'r_ana',k:'casAltar',ok:1});const C=t.CAS;if(C)C.t0=Date.now()-22600})},
+  cap:[['💍 Encontre seu amor e case na igreja',30,540]]},
+
  celular:{frames:430,setup:async c=>{await c.E(()=>{window.__H=10.5;const t=window.__t;t.L.me.inv=100000;t.L.me.invg=23450;t.L.me.dinheiro=152340;t.lsave()});await longe(c);await barCheio(c);
    await c.E(()=>{const t=window.__t;t.cam.x=23.8*32;t.cam.y=21.6*32;t.cam.z=2.3;t.follow=null;t.abrirCelular();document.getElementById('cel').style.transform='translateY(110%)'})},
   cada:async(c,f)=>{await c.E(f=>{const el=document.getElementById('cel');const k=Math.max(0,Math.min(1,(f-15)/26)),e=1-Math.pow(1-k,3);el.style.transform='translateY('+((1-e)*110)+'%)';const t=window.__t;t.cam.x=(23.8+f*.002)*32},f)},
