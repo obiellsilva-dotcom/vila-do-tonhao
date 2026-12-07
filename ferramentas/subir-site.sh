@@ -31,5 +31,5 @@ git add site
 if git diff --cached --quiet; then echo "Nada mudou no site."; else git commit -qm "Site $V"; git push -q origin main; echo "Enviado ao main."; fi
 git checkout -q "$RAMO"
 echo "Esperando o Cloudflare publicar..."
-for i in $(seq 1 16); do sleep 20; if curl -s https://viladotonhao.com.br/ | grep -q "$V"; then echo "NO AR: $V"; exit 0; fi; done
+for i in $(seq 1 16); do sleep 20; J=$(curl -s "https://viladotonhao.com.br/?v=$RANDOM" | grep -o "a/[0-9a-f]*\.js" | head -1); if [ -n "$J" ] && curl -s "https://viladotonhao.com.br/$J" | grep -q "$V"; then echo "NO AR: $V"; exit 0; fi; done
 echo "Ainda não apareceu. Confira no Cloudflare (Workers & Pages > viladotonhao > Deployments)."
