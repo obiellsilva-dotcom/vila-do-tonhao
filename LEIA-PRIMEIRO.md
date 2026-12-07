@@ -95,6 +95,7 @@ O dono guarda a chave. **Só peça para ele anexar a chave quando for gerar uma 
 
 ## 8. Próximos passos / ideias
 1. Juntar 12+ testadores por 14 dias → Play Console → **Produção → Solicitar acesso** → revisão.
+   - **07/12/2026: Google liberou o acesso à produção.** Próximo: Produção → Criar nova versão → "Adicionar da biblioteca" (versionCode 24, 2.0.6, já enviado no teste fechado; não precisa gerar app novo) → países → revisão. Vídeo da loja em `ferramentas/video-play/` (subir no YouTube e colar o link na página da loja).
 2. Enviar o app 2.0.4 (ícone novo) quando juntar outra mudança de app.
 3. Resolver o aviso do Supabase antes de 16/12.
 4. ~~Último uso de tempo real do Supabase~~ FEITO (v20261127a): a tela de entrada já usava o Cloudflare; foi removida a volta automática para o Supabase quando o Cloudflare falha — agora o jogo tenta de novo no Cloudflare (3s, 6s, 9s… até 30s). O código do Supabase só roda com `CONF.semCloudflare`.
