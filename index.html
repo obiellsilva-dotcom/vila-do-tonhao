@@ -356,7 +356,7 @@ body:has(#tarefa:not(.hidden)) #portaBtn,body:has(.modal:not(.hidden)) #portaBtn
 
 /* layout novo: topo numa linha, menu embaixo abrindo para cima */
 body.jogando #top{right:131px}body.jogando #top .row:first-child{flex-wrap:nowrap}
-#rankTop,#recTop{padding:4px 8px;font-size:15px;line-height:1}#recTop.pulsa{animation:recPulsa 1.1s ease-in-out infinite;box-shadow:0 0 0 2px #ffd23f}@keyframes recPulsa{50%{transform:scale(1.15)}}#irBtn{font:600 12.5px Fredoka,sans-serif;color:#9fffb0;cursor:pointer;padding:5px 9px}#fomeP.ok,#sedeP.ok{display:none}
+#rankTop,#recTop{padding:4px 8px;font-size:15px;line-height:1}#recTop.pulsa{animation:recPulsa 1.1s ease-in-out infinite;box-shadow:0 0 0 2px #ffd23f}@keyframes recPulsa{50%{transform:scale(1.15)}}#irBtn{font:600 12.5px Fredoka,sans-serif;color:#9fffb0;cursor:pointer;padding:5px 9px}#hhPill{font:700 12.5px Fredoka,sans-serif;color:#3a1d10;background:linear-gradient(135deg,#ffd23f,#ff9f1c);cursor:pointer;padding:5px 9px;border-color:#fff3b0}#hhPill.on{animation:recPulsa 1.4s ease-in-out infinite}.hhFaixa{background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#3a1d10;border-radius:10px;padding:6px 10px;margin:0 0 8px;text-align:center;font-size:14px}#fomeP.ok,#sedeP.ok{display:none}
 body.jogando #top .row:first-child{gap:4px}body.jogando #top .row:first-child .pill{padding:5px 6px;font-size:12px}body.jogando .lvl{gap:4px}body.jogando .lvl i{width:18px}body.jogando #rankTop{padding:4px 6px}body.jogando #top{right:127px}
 .irLista{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:46vh;overflow-y:auto}
 .irLista button{text-align:left;font-size:13.5px;padding:8px 9px}
@@ -523,7 +523,7 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
     <div class="brand">🍺 Vila do Tonhão</div>
     <div class="pill lvl hidden" id="lvl"><span id="lvlTxt">⭐ Nv 1</span><i><b id="lvlBar"></b></i></div><div class="pill money hidden" id="money">💰 R$ 0</div><div class="pill clock" id="clock">--:--</div><button id="rankTop" class="btn ghost hidden" aria-label="ranking">🏆</button><button id="recTop" class="btn ghost hidden" aria-label="recompensa diária">🎁</button>
   </div>
-  <div class="row"><button id="irBtn" class="pill hidden" aria-label="pessoas online">🟢 1 online</button><div class="pill hidden" id="peixeP">🐟 0</div><div class="pill hidden" id="fomeP">🍗 100%</div><div class="pill hidden" id="sedeP">💧 100%</div><div class="pill hidden" id="gasP">⛽ 100%</div><div class="pill small" id="barstat">🍺 Caixa do bar hoje: R$ 0</div></div>
+  <div class="row"><button id="irBtn" class="pill hidden" aria-label="pessoas online">🟢 1 online</button><button id="hhPill" class="pill hidden" aria-label="happy hour">🍻</button><div class="pill hidden" id="peixeP">🐟 0</div><div class="pill hidden" id="fomeP">🍗 100%</div><div class="pill hidden" id="sedeP">💧 100%</div><div class="pill hidden" id="gasP">⛽ 100%</div><div class="pill small" id="barstat">🍺 Caixa do bar hoje: R$ 0</div></div>
 </div>
 
 <div id="zoom" class="min"><button id="zmenu" data-l="Menu" aria-label="menu">☰</button><button id="zloja" class="hidden" data-l="Loja VIP" aria-label="loja" style="background:linear-gradient(135deg,#ffd700,#f39c12);color:#3a1d10">💎</button><button id="zcel" class="hidden" data-l="Celular" aria-label="celular">📱</button><button id="zjobs" class="hidden" data-l="Empregos" aria-label="empregos">💼</button><button id="zcarro" class="hidden" data-l="Meu carro" aria-label="meu carro">🚗</button><button id="zmochila" class="hidden" data-l="Mochila" aria-label="mochila">🎒</button><button id="zdanca" style="display:none" aria-label="danças">💃</button><button id="zfotos" style="display:none" class="hidden" data-l="Fotos e seguidores" aria-label="fotos">📷</button><button id="zperfil" class="hidden" data-l="Meu perfil" aria-label="meu perfil">👤</button><button id="zin" style="display:none" data-l="Aproximar" aria-label="aproximar">+</button><button id="zout" style="display:none" data-l="Afastar" aria-label="afastar">−</button><button style="display:none" id="zsom" aria-label="som">🔊</button><button style="display:none" id="zmus" aria-label="música">🎵</button><button id="zadm" class="hidden" data-l="Painel do Admin" aria-label="admin" style="color:#ff6b6b;display:none">🛡️</button><button id="zpasse" class="hidden" data-l="Passe da Temporada" aria-label="passe da temporada">🎟️</button><button id="zcfg" data-l="Configurações" aria-label="configurações">⚙️</button></div>
@@ -537,7 +537,7 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
 <button class="btn ghost hidden" id="cfgAdm" style="color:#ff6b6b">🛡️ Painel do Admin</button>
 <div id="cfgVip" class="hint" style="border:1px solid #d4af37;border-radius:12px;padding:10px"></div><button class="btn hidden" id="cfgServ" style="width:100%;margin-top:8px">🌐 Trocar de servidor</button>
 <div style="display:flex;gap:6px"><button class="btn ghost" id="cfgPresente" style="flex:1">🎁 Presente do mês</button><button class="btn ghost" id="cfgCasa" style="flex:1">🏠 Ir para casa</button></div>
-<div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn ghost" href="privacidade.html" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none">📄 Privacidade</a><button class="btn ghost" id="cfgExcluir" style="flex:1;color:#ff7b7b">🗑️ Excluir minha conta</button></div>
+<button class="btn ghost hidden" id="cfgNotif" style="width:100%;margin-bottom:6px">🔔 Aviso do happy hour no celular: desligado</button><div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn ghost" href="privacidade.html" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none">📄 Privacidade</a><button class="btn ghost" id="cfgExcluir" style="flex:1;color:#ff7b7b">🗑️ Excluir minha conta</button></div>
 <div style="display:flex;gap:6px"><button class="btn ghost" id="cfgFb" style="flex:1">💬 Ideias e problemas</button><button class="btn ghost" id="cfgTeste" style="flex:1">🧪 Testar o app</button><button class="btn ghost" id="cfgTuto" style="flex:1">📖 Ver tutorial</button><button class="btn ghost" id="cfgConta" style="flex:1">🔐 Minha conta</button></div></div></div>
 <div id="mIr" class="modal hidden"><div class="box" style="width:min(400px,100%)"><button class="x" data-close="mIr">×</button><h2>🔍 Ir para...</h2>
 <div style="display:flex;gap:6px;justify-content:center;margin-bottom:8px"><div class="pill" id="pop">👥 0 moradores</div><div class="pill hidden" id="salaPill"></div></div>
@@ -2711,7 +2711,7 @@ function moveAlong(o,dt,spd){
 
 /* ================= ROUTINES ================= */
 function choosePlace(r){
- const h=hour(),R=Math.random();
+ const h=hour(),R=Math.random();if(window.__hh&&!r.pat&&r.tipo!=='rodrigo'&&R<.7)return'bar'; // happy hour: a vila toda vai pro bar
  if(r.tipo==='rodrigo'){if(h>=9&&h<17)return'banco';if(h>=18&&h<19.5)return R<.6?'bar':'praca';return'casa'}
  if(h>=2.5&&h<6)return'casa';
  if(h>=1&&h<2.5)return r.boemio&&R<.6?'bar':'casa';
@@ -5780,7 +5780,7 @@ const api=ONLINE?(()=>{
   async abastecer(g){const m=lme();if(!m.carros.length)fail('Você não tem carro.');const c=Math.max(2,Math.ceil(precoTanque(m.carro||m.carros[0])*(100-g)/100));if(m.dinheiro<c)fail('Dinheiro insuficiente. Precisa de '+money(c)+'.');m.dinheiro-=c;m.gasolina=100;lsave();return{custo:c,eu:lest()}},
   async salvarGas(g){const m=lme();m.gasolina=g;lsave()},
   async usar(i){const m=lme(),it=LOJA[i];m.mochila=m.mochila||{};if(!(m.mochila[i]>0))fail('Você não tem isso na mochila.');m.mochila[i]--;if(!m.mochila[i])delete m.mochila[i];m.fome=Math.min(100,m.fome+(it.fome||0));m.sede=Math.min(100,m.sede+(it.sede||0));lsave();return{item:i,mochila:m.mochila,eu:lest()}},
-  async comprar(i){const m=lme(),it=LOJA[i];if(m.dinheiro<it.preco)fail('Dinheiro insuficiente. Vai trabalhar! 😅');const morreu=lfome(m,0);m.dinheiro-=it.preco;m.fome=Math.min(100,m.fome+it.fome);m.sede=Math.min(100,m.sede+(it.sede||0));lsave();return{item:i,preco:it.preco,morreu,eu:lest()}},
+  async comprar(i){const m=lme(),it=LOJA[i],pr=precoAgora(i);if(m.dinheiro<pr)fail('Dinheiro insuficiente. Vai trabalhar! 😅');const morreu=lfome(m,0);m.dinheiro-=pr;m.fome=Math.min(100,m.fome+it.fome);m.sede=Math.min(100,m.sede+(it.sede||0));lsave();return{item:i,preco:pr,morreu,eu:lest()}},
   async venderHorta(){const m=lme();m.mochila=m.mochila||{};let ganho=0,vendidos=0;for(const [k,p] of Object.entries(HORTA_VENDA)){const q=m.mochila['h_'+k]||0;if(q){ganho+=q*p;vendidos+=q;delete m.mochila['h_'+k]}}if(!vendidos)fail('Você não tem legumes da horta na mochila.');m.dinheiro+=ganho;lsave();return{ganho,vendidos,mochila:m.mochila,eu:lest()}},
   async venderPeixes(){const m=lme();if(m.peixes<1)fail('Você não tem peixe para vender.');const ganho=m.peixes*PRECO_PEIXE,vendidos=m.peixes;m.dinheiro+=ganho;m.peixes=0;lsave();return{ganho,vendidos,eu:lest()}},
   async comerFruta(a){const m=lme();L.frutas=L.frutas||{};const ult=Math.max(0,...Object.values(L.frutas));if(Date.now()-ult<20e3)fail('Calma, ainda está mastigando a última fruta.');
@@ -5852,6 +5852,31 @@ function aplicarEstado(e){
  refreshHud();
 }
 function tratar(r){if(!r)return r;if(r.bonus_hora)toast('⏰ +50 XP por 1 hora jogando!',4000);if(r.eu)aplicarEstado(r.eu);if(r.subiu>0)subiuNivel(r.premio);if(r.morreu)morreu();return r}
+// 🍻 HAPPY HOUR no Bar do Tonhão: todo dia das 20h às 21h (horário de Brasília), tudo do bar pela metade (o servidor confere a hora)
+const HH={ini:20,fim:21};const hhAgora=()=>new Date(Date.now()-3*36e5);const happyOn=()=>{const h=hhAgora().getUTCHours();return h>=HH.ini&&h<HH.fim};
+const hhMinFalta=()=>{const d=hhAgora(),m=d.getUTCHours()*60+d.getUTCMinutes();return happyOn()?HH.fim*60-m:((HH.ini*60-m)+1440)%1440};
+const precoAgora=id=>{const it=LOJA[id];if(!it)return 0;return it.local==='bar'&&happyOn()?Math.max(1,Math.round(it.preco/2)):it.preco};
+// 🍻 happy hour: pílula no topo, aviso na tela e (no app) notificação no celular
+const HH_EST={dia:'',aviso15:'',banner:''};
+function hhIrBar(){if(!eu||!livre||!livre())return;Som.play('clique');if(eu.driving){toast('🚗 Desça do carro e vá até o Bar do Tonhão (siga o mapa).',3000);return}irPara(T(23.9),T(27.2),()=>abrirLugar({kind:'bar'}))}
+$('hhPill').onclick=()=>{if(happyOn())hhIrBar();else toast('🍻 Happy hour no Bar do Tonhão todo dia das 20h às 21h: tudo pela metade!',3500)};
+setInterval(()=>{const on=happyOn(),mf=hhMinFalta(),p=$('hhPill'),dia=hhAgora().toISOString().slice(0,10);window.__hh=on;
+ const mostra=!!eu&&(on||mf<=30);p.classList.toggle('hidden',!mostra);p.classList.toggle('on',on);
+ if(mostra){const t=on?'🍻 Happy hour · '+mf+' min':'🍻 Happy hour em '+mf+' min';if(p.textContent!==t)p.textContent=t}
+ if(!eu||inicioCalmo())return;
+ if(!on&&mf<=15&&mf>10&&HH_EST.aviso15!==dia){HH_EST.aviso15=dia;toast('🍻 Daqui a '+mf+' min começa o HAPPY HOUR no Bar do Tonhão: tudo pela metade!',5000)}
+ if(on&&HH_EST.banner!==dia&&mf>5){HH_EST.banner=dia;Som.play('nivel');bannerGrande('🍻 HAPPY HOUR!','Tudo do Bar do Tonhão pela metade até as 21h. Bora!')}
+},3000);
+// notificação no celular (só no app Android): o próprio celular avisa todo dia às 19h55, mesmo com o jogo fechado
+const NOTIF={pode:()=>!!(window.AndroidNotif&&window.AndroidNotif.agendar),lig:()=>{try{return localStorage.getItem('vt_notif')}catch(e){return null}},
+ aplica(on){try{localStorage.setItem('vt_notif',on?'1':'0')}catch(e){}if(!NOTIF.pode())return;try{window.AndroidNotif.agendar(JSON.stringify(on?[{id:1,h:HH.ini-1,m:55,tit:'🍻 Happy hour em 5 minutos!',txt:'Tudo do Bar do Tonhão pela metade das 20h às 21h. Vem pra Vila!'}]:[]))}catch(e){}}};
+// pergunta 1 vez (depois da 2ª missão, sem atrapalhar o começo); quem já disse sim tem o aviso renovado a cada abertura
+setInterval(()=>{if(!eu||!NOTIF.pode())return;const l=NOTIF.lig();if(l==='1'&&!NOTIF.ok){NOTIF.ok=1;NOTIF.aplica(true);return}
+ if(!NOTIF.t0)NOTIF.t0=Date.now();if(l===null&&!NOTIF.perguntou&&Date.now()-NOTIF.t0>180000&&!inicioCalmo()&&eu.missao>=2&&livre()&&!document.querySelector('.modal:not(.hidden),#festa,#agr,.bannerPref,#recomp:not(.hidden)')){NOTIF.perguntou=1;
+  confirmar('🔔 Avisar no celular?','Quer que o celular te avise quando começar o <b>🍻 Happy hour</b> no Bar do Tonhão (todo dia às 20h, tudo pela metade)?<br><small>Dá para desligar quando quiser em ⚙️ Configurações.</small>',null,[['🔔 Sim, me avise',()=>{NOTIF.aplica(true);toast('🔔 Combinado! Te aviso às 19h55.',3000)}],['Agora não',()=>NOTIF.aplica(false)]])}},5000);
+
+function notifPinta(){const b=$('cfgNotif');if(!b)return;b.classList.toggle('hidden',!NOTIF.pode());b.textContent='🔔 Aviso do happy hour no celular: '+(NOTIF.lig()==='1'?'ligado':'desligado')}
+$('cfgNotif').onclick=()=>{const on=NOTIF.lig()!=='1';NOTIF.aplica(on);notifPinta();toast(on?'🔔 Aviso ligado: o celular avisa às 19h55.':'🔕 Aviso desligado.',2500)};setInterval(notifPinta,2000);
 // 📊 contador ANÔNIMO de etapas (onde os jogadores desistem): só um código aleatório do aparelho, sem nome, conta ou e-mail
 const FUN=(()=>{let id=null,d0=null,feito={};const hoje=()=>new Date(Date.now()-3*36e5).toISOString().slice(0,10);
  try{id=localStorage.getItem('vt_disp');if(!id||!/^[0-9a-f-]{36}$/.test(id)){id=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));localStorage.setItem('vt_disp',id)}
@@ -6453,8 +6478,9 @@ function abrirLugar(b){
   const sel=j=>{bc.classList.toggle('on',!j);bj.classList.toggle('on',j);pc.style.display=j?'none':'';pj.style.display=j?'':'none';Som.play('clique')};bc.onclick=()=>sel(0);bj.onclick=()=>sel(1);sel(0);box=pc;boxJob=pj}
  if(comida.length){sub=k==='bar'?'O Tonhão te olha do balcão. O que vai ser?':k==='padaria'?'Cheirinho de pão saindo do forno.':'Tem de tudo um pouco.';
   const g=document.createElement('div');g.className='igrid';box.appendChild(g);
-  comida.forEach(([id,it])=>{const c=document.createElement('button');c.className='icard';c.disabled=eu.dinheiro<it.preco;const nm=cap(it.nome.replace(/^(uma?s?|um)\s+/i,''));
-   c.innerHTML=`<span class="e">${ICON[id]||'🍽️'}</span>${nm}<span class="pr">${money(it.preco)}</span><span class="tg">${it.fome?'🍗'+it.fome+' ':''}${it.sede?'💧'+it.sede:''}</span>`+(id!=='rodada'?'<span class="mo" title="Guardar na mochila">🎒</span>':'');
+  const hhBar=k==='bar'&&happyOn();if(hhBar){const hb=document.createElement('div');hb.className='hhFaixa';hb.innerHTML='🍻 <b>HAPPY HOUR!</b> Tudo pela metade até as 21h';box.insertBefore(hb,g)}
+  comida.forEach(([id,it])=>{const c=document.createElement('button');c.className='icard';const pa=precoAgora(id);c.disabled=eu.dinheiro<pa;const nm=cap(it.nome.replace(/^(uma?s?|um)\s+/i,''));
+   c.innerHTML=`<span class="e">${ICON[id]||'🍽️'}</span>${nm}<span class="pr">${pa<it.preco?'<s style="opacity:.55;font-size:.85em">'+money(it.preco)+'</s> ':''}${money(pa)}</span><span class="tg">${it.fome?'🍗'+it.fome+' ':''}${it.sede?'💧'+it.sede:''}</span>`+(id!=='rodada'?'<span class="mo" title="Guardar na mochila">🎒</span>':'');
    c.onclick=e=>{Som.play('clique');if(e.target.classList.contains('mo'))guardarItem(id);else comprarItem(id)};g.appendChild(c)});
   const d=document.createElement('div');d.style.cssText='font-size:11px;opacity:.7;text-align:center;margin-top:4px';d.textContent='Toque para consumir agora · 🎒 guarda na mochila';box.appendChild(d)}
  if(k==='posto'&&eu.carros.length&&!b.bomba){sub='Para abastecer, pare o carro embaixo da cobertura, numa bomba ⛽.'}
@@ -6636,10 +6662,10 @@ function casPresente(o,c,v){c.total=(c.total||0)+v;if(o===eu){Som.play('moeda');
 function divorciar(){const c=CAS_CONJ.get(eu.id);confirmar('💔 Divórcio',`Quer mesmo se divorciar de <b>${esc(c||'seu cônjuge')}</b>? Os dois voltam a ficar solteiros.`,null,
  [['💔 Divorciar',()=>acao(async()=>{const r=await api.divorciar();eu.relacionamento='Solteiro(a)';CAS_CONJ.delete(eu.id);if(r&&r.conjuge)CAS_CONJ.delete(r.conjuge);emitEv('divorcio',{com:r&&r.conjuge});emitEv('perfil',{});toast('💔 Vocês se divorciaram.',3500)})]])}
 function onInter(o,p){const q=p.com===(eu&&eu.id)?eu:others.get(p.com);if(q&&INTER[p.t])comecarInter(o,q,p.t)}
-function comprarItem(id,ok){const it0=LOJA[id];if(it0&&!ok){confirmar((ICON[id]||'🛒')+' Confirmar compra',`Comprar <b>${it0.nome}</b> por <b>${money(it0.preco)}</b>?`,()=>comprarItem(id,true));return}acao(async()=>{
- const r=tratar(await api.comprar(id)),it=LOJA[id];msComprou(it);caixa+=it.local==='bar'?it.preco:0;
+function comprarItem(id,ok){const it0=LOJA[id];if(it0&&!ok){confirmar((ICON[id]||'🛒')+' Confirmar compra',`Comprar <b>${it0.nome}</b> por <b>${money(precoAgora(id))}</b>?`+(precoAgora(id)<it0.preco?' 🍻 <b>Happy hour!</b>':''),()=>comprarItem(id,true));return}acao(async()=>{
+ const r=tratar(await api.comprar(id)),it=LOJA[id],pg=r&&r.preco!=null?+r.preco:it.preco;msComprou(it);caixa+=it.local==='bar'?pg:0;
  const goles={cerveja:1,pinga:1.5,rodada:1}[id]||0;Som.play(goles||it.sede>=20?'beber':it.fome>=10?'comer':'compra');
- if(goles){const antes=eu.alcool||0;eu.alcool=antes+goles;if(antes<=2&&eu.alcool>2)later(1.2,()=>{toast('🥴 Opa, bateu! Você está bêbado(a). Vai passando com o tempo…',4500);Som.play('soluco')})}floatText(eu.x,eu.y-30,'-'+money(it.preco)+(it.fome?'  +'+it.fome+'🍗':'')+(it.sede?'  +'+it.sede+'💧':''),'#ff9a8a');if(['cerveja','pinga','rodada'].includes(id))eu.beer=true;
+ if(goles){const antes=eu.alcool||0;eu.alcool=antes+goles;if(antes<=2&&eu.alcool>2)later(1.2,()=>{toast('🥴 Opa, bateu! Você está bêbado(a). Vai passando com o tempo…',4500);Som.play('soluco')})}floatText(eu.x,eu.y-30,'-'+money(pg)+(it.fome?'  +'+it.fome+'🍗':'')+(it.sede?'  +'+it.sede+'💧':''),'#ff9a8a');if(['cerveja','pinga','rodada'].includes(id))eu.beer=true;
  if(it.local==='bar')say(tonhao,pick(TON),2.6);say(eu,(ICON[id]||'')+' '+cap(it.nome)+'!',3,true);log(`${eu.nome} pediu ${it.nome}`);
  if(id==='rodada')rodada(eu.nome);emitEv('item',{item:id});if(lugarAtual&&!r.morreu)abrirLugar(lugarAtual)})}
 function rodada(nome){let n=0;residents.forEach(r=>{if(r.place==='bar'&&r.state==='stay'){r.beer=true;if(n++<3)later(.4+n*.7,()=>say(r,`Valeu, ${nome}! 🍻`,3,true))}})}

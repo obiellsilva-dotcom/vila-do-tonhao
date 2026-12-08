@@ -131,6 +131,7 @@ public class MainActivity extends Activity implements PurchasesUpdatedListener {
             }
         });
         web.addJavascriptInterface(new Ponte(), "AndroidPlay");
+        web.addJavascriptInterface(new PonteAvisos(), "AndroidNotif");
 
         try {
             billing = BillingClient.newBuilder(this)
@@ -249,6 +250,25 @@ public class MainActivity extends Activity implements PurchasesUpdatedListener {
     }
 
     /** Funções que o jogo (JavaScript) chama: window.AndroidPlay.xxx */
+    // avisos de eventos (happy hour): o jogo manda a lista; no Android 13+ pede a permissão de notificação na primeira vez
+    private static final int PEDIR_NOTIF = 44;
+    private class PonteAvisos {
+        @JavascriptInterface public void agendar(final String json) {
+            runOnUiThread(() -> {
+                Avisos.salvar(MainActivity.this, json);
+                boolean temAlgum = json != null && json.trim().length() > 2;
+                if (temAlgum && Build.VERSION.SDK_INT >= 33
+                        && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                    try { requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, PEDIR_NOTIF); } catch (Throwable e) { }
+                }
+            });
+        }
+        @JavascriptInterface public boolean permitido() {
+            if (Build.VERSION.SDK_INT >= 33) return checkSelfPermission("android.permission.POST_NOTIFICATIONS") == PackageManager.PERMISSION_GRANTED;
+            try { return ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).areNotificationsEnabled(); } catch (Throwable e) { return true; }
+        }
+    }
+
     private class Ponte {
         @JavascriptInterface public String versao() { return BuildConfig.VERSION_NAME; }
 

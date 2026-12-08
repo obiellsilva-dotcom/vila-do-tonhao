@@ -4614,3 +4614,27 @@ end $$;
 revoke execute on function public.funil_marca(uuid, text), public.admin_funil(integer) from public;
 grant execute on function public.funil_marca(uuid, text) to anon, authenticated;
 grant execute on function public.admin_funil(integer) to authenticated;
+-- Parte 32: HAPPY HOUR no Bar do Tonhão: todo dia das 20h às 21h (horário de Brasília), tudo do bar pela metade.
+-- Vale só para consumir na hora (comprar); guardar na mochila continua com preço cheio (para ninguém estocar barato).
+create or replace function public._happy() returns boolean
+language sql stable set search_path = public as $$
+  select extract(hour from (now() at time zone 'America/Sao_Paulo')) = 20
+$$;
+
+create or replace function public.comprar(p_item text) returns json
+language plpgsql security definer set search_path = public as $$
+declare m public.moradores; i public.loja; morreu boolean; pr integer;
+begin
+  m := _eu();
+  select * into i from loja where id = p_item and tipo = 'consumo';
+  if not found then raise exception 'Isso não está à venda.'; end if;
+  if m.nivel < i.nivel_min then raise exception 'Libera no nível %.', i.nivel_min; end if;
+  pr := i.preco;
+  if i.local = 'bar' and _happy() then pr := greatest(1, round(i.preco / 2.0)); end if;
+  if m.dinheiro < pr then raise exception 'Dinheiro insuficiente. Vai trabalhar! 😅'; end if;
+  morreu := _gastar_fome(m.id, 0);
+  update moradores set dinheiro = dinheiro - pr, fome = least(100, fome + i.fome), sede = least(100, sede + i.sede) where id = m.id;
+  return json_build_object('item', i.id, 'preco', pr, 'happy', pr < i.preco, 'morreu', morreu, 'eu', _estado(m.id));
+end $$;
+revoke execute on function public._happy() from public, anon;
+grant execute on function public._happy() to authenticated;
