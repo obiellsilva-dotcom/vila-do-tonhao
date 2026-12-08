@@ -151,6 +151,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:26px;background-ima
 #work .bar{height:10px;border-radius:6px;background:rgba(255,255,255,.12);margin:8px 0;overflow:hidden}
 #work .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9dff7a,#ffc94a);transition:width .25s linear}
 #work .btn{font-size:13.5px;padding:6px 12px}
+#work .wkT{font-weight:700;font-size:14px;line-height:1.2;padding-right:14px}#work .wkT small{font-weight:500;opacity:.85;font-size:12px}#work .wkC{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}#work .wkC span{background:rgba(255,255,255,.1);border-radius:999px;padding:2px 8px;font-size:12px;white-space:nowrap}#work .wkM{margin-top:6px;font-size:12px;color:#ffe08a;background:rgba(255,201,74,.12);border:1px solid rgba(255,201,74,.35);border-radius:8px;padding:3px 7px}#work .bar{margin:6px 0}
 .place .acts{flex-direction:column}
 .place .acts .btn{text-align:left;width:100%}
 .place .list{max-height:42vh;overflow:auto;display:flex;flex-direction:column;gap:6px;margin-top:8px}
@@ -6821,14 +6822,18 @@ function proxTarefa(){cancelAnimationFrame(tarAnim);if(trabalho&&trabalho.socorr
   const ent=document.createElement('button');ent.className='op';ent.textContent='🤝 Entregar';ent.onclick=()=>{if(trava)return;if(tot===alvo){trava=true;tarAcertou()}else tarFeedback(false)};
   const lim=document.createElement('button');lim.className='op';lim.textContent='↩️ Recomeçar';lim.onclick=()=>{tot=0;sp.textContent='R$ 0'};ops.append(lim,ent)}
 }
+// painel de trabalho enxuto: nome em cima, números em "pílulas", e a missão junto (sem caixa separada)
+function wkHtml(tit,chips){let ms='';if(msAtiva()&&!eu.tutoPend){ms=eu.missao===0?(trabalho&&trabalho.job==='policia'?'🎯 Missão: 1º pagamento 🎁':`🎯 Missão <b>${Math.min(msTar,MS_META)}/${MS_META}</b> → 🎁 R$ 100`):'🎯 Depois: encerre e vá comer 🥖'}
+ return `<div class="wkT">${tit}</div><div class="wkC">${chips.map(c=>'<span>'+c+'</span>').join('')}</div>`+(ms?`<div class="wkM">${ms}</div>`:'')}
+function wkSet(h){if(renderWork.h!==h){renderWork.h=h;$('workTxt').innerHTML=h}}
 function renderWork(){
  if(!trabalho)return;const J=JOBS[trabalho.job],left=Math.max(0,Math.ceil((trabalho.fim-Date.now())/1000)),r=trabalho.ronda;
- if(r){const fal=Math.max(0,Math.ceil((r.prox-Date.now())/1000));$('workTxt').innerHTML=`🚓 Patrulha · próximo pagamento em <b>${fal}s</b> · 💰 ${money(r.pago)} · ⭐ ${r.xp} XP`;$('workBar').style.width=Math.min(100,(1-fal/90)*100)+'%';
+ if(r){const fal=Math.max(0,Math.ceil((r.prox-Date.now())/1000));wkSet(wkHtml('🚓 Patrulha',['⏱️ '+fal+'s','💰 '+money(r.pago),'⭐ '+r.xp]));$('workBar').style.width=Math.min(100,(1-fal/90)*100)+'%';
   if(fal<=0&&!r.pagando){r.pagando=true;api.rondaPolicia().then(x=>{if(!trabalho||trabalho.ronda!==r)return;tratar(x);r.pago+=x.pago||0;r.xp+=x.xp_ganho||0;floatText(eu.x,eu.y-40,'+'+money(x.pago||0)+' · +'+(x.xp_ganho||0)+' XP','#7dff9a');Som.play('moeda');
    if(x.cansado){fimTurno();toast('😵 Você está com muita fome. Coma algo antes de voltar à patrulha.',4000)}}).catch(e=>toast(e.message||'Erro ao receber',2500)).finally(()=>{r.pagando=false;r.prox=Date.now()+90000});}
   return}
- else if(trabalho.porTarefa){const w=trabalho;$('workTxt').innerHTML=(w.job==='pescador'?'🎣 Pescando':'💼 '+J.nome)+` · <b>${w.feitas}</b> tarefas · `+(w.job==='pescador'?`🐟 ${w.peixes}`:`💰 ${money(w.ganhou)}`)+` · ⭐ ${w.xp} XP`+(w.job!=='pescador'&&w.seq!=null?` · 🎁 ${10-(w.seq%10)} p/ bônus`:'');$('workBar').style.width=((w.feitas%10)*10)+'%';return}
- else{$('workTxt').textContent=(trabalho.job==='pescador'?'🎣 Pescando':'💼 '+J.nome)+' · '+(left?left+'s':'recebendo…');$('workBar').style.width=Math.min(100,(1-left/trabalho.dur)*100)+'%'}
+ else if(trabalho.porTarefa){const w=trabalho;wkSet(wkHtml(w.job==='pescador'?'🎣 Pescando':'💼 '+J.nome,['✅ '+w.feitas,w.job==='pescador'?'🐟 '+w.peixes:'💰 '+money(w.ganhou),'⭐ '+w.xp].concat(w.job!=='pescador'&&w.seq!=null?['🎁 faltam '+(10-(w.seq%10))]:[])));$('workBar').style.width=((w.feitas%10)*10)+'%';return}
+ else{wkSet(wkHtml(trabalho.job==='pescador'?'🎣 Pescando':'💼 '+J.nome,[left?'⏱️ '+left+'s':'💰 recebendo…']));$('workBar').style.width=Math.min(100,(1-left/trabalho.dur)*100)+'%'}
  if(left<=0&&(!trabalho.meta||trabalho.feitas>=trabalho.meta)&&!trabalho.pagando)receber(0);
 }
 setInterval(renderWork,250);
@@ -7594,7 +7599,7 @@ function abrirGeladeira(){const mo=eu.mochila||{},g=eu.rm.geladeira||{},ops=[];
  Object.keys(mo).filter(k=>mo[k]>0&&LOJA[k]).forEach(k=>ops.push(['⬇️ Guardar '+(ICON[k]||'🍽️')+' '+cap(LOJA[k].nome)+' ×'+mo[k],()=>gel(k,true)]));
  ops.push(['❌ Fechar',()=>{}]);confirmar('🧊 Geladeira',ops.length>1?'⬇️ guarda da mochila · ⬆️ pega para a mochila':'A geladeira e a mochila estão vazias. Compre comida e guarde na 🎒 primeiro.',null,ops)}
 function gel(k,g){acao(async()=>{const r=await api.geladeira(k,g);eu.rm.geladeira=r.geladeira||{};eu.mochila=r.mochila||eu.mochila;if(r.eu)aplicarEstado(r.eu);Som.play('clique');abrirGeladeira()})}
-function entrarCasa(b){Som.play('porta');closePlace();emCasa=true;eu.hidden=true;$('workTxt').textContent=`🛋️ Descansando na ${b.kind==='mansao'?'mansão':'casa'} ${b.n}. Ninguém te vê aqui dentro.`;$('workBar').style.width='0';$('workStop').textContent='🚪 Sair de casa';$('work').classList.remove('hidden');sendPos(true)}
+function entrarCasa(b){Som.play('porta');closePlace();emCasa=true;eu.hidden=true;renderWork.h=null;$('workTxt').textContent=`🛋️ Descansando na ${b.kind==='mansao'?'mansão':'casa'} ${b.n}. Ninguém te vê aqui dentro.`;$('workBar').style.width='0';$('workStop').textContent='🚪 Sair de casa';$('work').classList.remove('hidden');sendPos(true)}
 // ===== Condomínio: escolher o apartamento, entrar, campainha, comprar e alugar =====
 const aptoInfo=ap=>casasInfo.get(ap.n)||{};
 function meuApto(){if(!eu)return null;for(const ap of APTOS)if(aptoInfo(ap).dono===eu.id)return ap;return null}
@@ -9212,7 +9217,7 @@ function msRender(){const el=$('missao'),on=msAtiva()&&!eu.tutoPend&&$('tuto').c
   else if(a.perto)txt='Chegou! Toque na <b>Padaria</b> e compre um <b>🥖 pão na chapa</b> (R$ 5).';
   else{txt='Dinheiro serve para comer! Compre um <b>🥖 pão na chapa</b> na <b>Padaria</b> (R$ 5).';ir=true}}
  if($('msTit').textContent!==tit)$('msTit').textContent=tit;if(msRender.t!==txt){msRender.t=txt;$('msTxt').innerHTML=txt}
- $('msBar').style.display=eu.missao===0?'':'none';$('msBar').firstChild.style.width=(pct*100)+'%';$('msIr').style.display=ir&&livre()?'':'none';$('perto').style.top=Math.round(el.getBoundingClientRect().bottom+8)+'px'}
+ $('msBar').style.display=eu.missao===0?'':'none';$('msBar').firstChild.style.width=(pct*100)+'%';$('msIr').style.display=ir&&livre()?'':'none';if(wOn&&trabalho){el.classList.add('hidden');$('perto').style.top='';return}$('perto').style.top=Math.round(el.getBoundingClientRect().bottom+8)+'px'}
 setInterval(msRender,400);
 /* ----- tour obrigatório pela cidade (depois da 1ª missão ou ao pular o tutorial; 1 vez por pessoa) ----- */
 const TOUR=[[24,22.5,1.35,'🍺 Bar do Tonhão','O coração da cidade: bebida, comida, sinuca e conversa. O <b>garçom</b> é o primeiro emprego.'],
