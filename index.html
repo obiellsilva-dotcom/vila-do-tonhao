@@ -168,6 +168,7 @@ body:has(#emoBox:not(.hidden)) #joy,body:has(#card:not(.hidden)) #joy,body:has(.
 .prefMsg{background:linear-gradient(90deg,rgba(255,210,63,.13),rgba(255,210,63,.05))!important;border:1px solid rgba(255,210,63,.3)!important}
 #ticker div.ca{background:linear-gradient(90deg,#8e1b1b,#3a0e0e);border:1px solid #ff6b6b}.admMsg{background:linear-gradient(90deg,rgba(214,48,49,.4),rgba(90,15,15,.3))!important;border:1px solid #ff6b6b!important;box-shadow:0 0 10px rgba(255,80,80,.35)}
 #ticker div.cp{background:linear-gradient(90deg,rgba(255,210,63,.16),rgba(0,0,0,.45));border:1px solid rgba(255,210,63,.35)}
+#farolBtn{position:fixed;left:12px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:6;width:62px;height:62px;border-radius:50%;border:3px solid #fff;background:#ffd23f;font-size:24px;line-height:1;padding:0;box-shadow:0 4px 0 rgba(0,0,0,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column}#farolBtn small{font:700 8.5px Fredoka,sans-serif;color:#3a1d10;margin-top:1px}#farolBtn.off{background:#3b3f4a;filter:none}#farolBtn.off small{color:#ddd}#farolBtn.hidden{display:none}
 #carBtns,#paBtns{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;z-index:6}#carBtns.hidden,#paBtns.hidden{display:none}#carBtns .btn,#paBtns .btn{font-size:14px;padding:8px 12px;white-space:nowrap}body:has(#chatPainel.on) #ticker{visibility:hidden}
 @media (pointer:coarse){body:has(#joy:not(.hidden)) #ticker{padding-right:118px}}#chatPainel div{background:rgba(255,255,255,.06);border-radius:9px;padding:4px 8px;word-wrap:break-word}#chatPainel b{color:var(--gold)}#chatPainel time{color:var(--muted);font-size:11px;margin-right:5px}
 #chatPainel .vazio{opacity:.7;text-align:center;background:none}
@@ -729,7 +730,7 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
 </div>
 
 <div id="chatPainel"></div>
-<div id="carBtns" class="hidden"><button class="btn hidden" id="cbBomba" style="background:#ffd23f;color:#3a1d10;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);font-size:16px;padding:10px 18px">⛽ Abastecer</button><button class="btn" id="cbDescer">🅿️ Descer do carro</button><button class="btn ghost" id="cbCarona">🔒 Carona: fechada</button><button class="btn ghost hidden" id="cbSom">🔊 Ligar som</button></div>
+<button id="farolBtn" class="hidden" title="Ligar/desligar farol">💡<small>FAROL</small></button><div id="carBtns" class="hidden"><button class="btn hidden" id="cbBomba" style="background:#ffd23f;color:#3a1d10;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);font-size:16px;padding:10px 18px">⛽ Abastecer</button><button class="btn" id="cbDescer">🅿️ Descer do carro</button><button class="btn ghost" id="cbCarona">🔒 Carona: fechada</button><button class="btn ghost hidden" id="cbSom">🔊 Ligar som</button></div>
 <div id="paBtns" class="hidden"><button class="btn" id="paDescer">🚪 Descer da carona</button></div>
 <div id="mChat" class="modal hidden">
   <div class="box">
@@ -4953,7 +4954,7 @@ function dirigir0(c,p,car){
  if(vel>90){c.strokeStyle=`rgba(255,255,255,${Math.min(.3,(vel-90)/400)})`;c.lineWidth=1.2;const ux=cs,uy=sn*SY;
   for(const o of [-f.W*.7,f.W*.7]){const px=p.x-ux*f.L-sn*o,py=p.y-uy*f.L+cs*o*SY;c.beginPath();c.moveTo(px,py);c.lineTo(px-ux*(10+vel*.06),py-uy*(10+vel*.06));c.stroke()}}
  const bob=anda?Math.sin(now*22+p.x*.05)*.35:Math.sin(now*30)*.12;
- drawCarStack(c,p.x,p.y+bob,car,m.ang,p.v,{liv:car==='viatura'?(p===eu?POL_LIV:p.liv):0,luz:1,giroRoda:-(m.odo||0)/6,rodaAnda:anda,giro:(car==='viatura'||car==='ambulancia')?((p===eu?eu.gM:p.gM)|0):0,steer:m.st,roll:m.rl,pitch:m.pt,freio:!anda||m.ac<-60});
+ drawCarStack(c,p.x,p.y+bob,car,m.ang,p.v,{liv:car==='viatura'?(p===eu?POL_LIV:p.liv):0,luz:(p===eu?FAROL_OFF:p.farolOff)?0:1,giroRoda:-(m.odo||0)/6,rodaAnda:anda,giro:(car==='viatura'||car==='ambulancia')?((p===eu?eu.gM:p.gM)|0):0,steer:m.st,roll:m.rl,pitch:m.pt,freio:!anda||m.ac<-60});
 }
 function drawCarShape(c,x,y,kind,dir,s,v){
  if(s>=.7){drawCarStack(c,x,y,kind,dir>0?0:Math.PI,v,{freio:1});return}
@@ -5264,7 +5265,7 @@ function drawCena(){
  for(const r of residents){if(r.hidden||!vis(r.x,r.y))continue;list.push({x:r.x,y:r.y,f:()=>drawResident(r)})}
  for(const p of plist)if(vis(p.x,p.y))list.push({x:p.x,y:p.y,k:p.x+p.y+((p===eu?eu.deitado:p.deitado)?70:(p.sit&&(p===eu?eu.mz:p.mz))?30:0),f:()=>{const zw=aguaZ(p);if(zw!=null){ctx.beginPath();ctx.rect(p.x-300,p.y-zw-600,600,600);ctx.clip()}drawPlayer(p)}});
  for(const v of VAGAS){const i=vagasInfo.get(v.id);if(!i||!i.ativo||!CAR_COLOR[i.carro]||!vis(v.x,v.y))continue;if(eu&&i.morador===eu.id&&eu.driving)continue;list.push({x:v.x,y:v.y,f:()=>{const dono=eu&&i.morador===eu.id?eu:others.get(i.morador)||perfis.get(i.morador);CAR_COR_ATUAL=corCarroDe(dono,i.carro)||(dono&&dono.carro_cores&&dono.carro_cores[i.carro])||null;CAR_MOD_ATUAL=modsDe(dono,i.carro);drawCarShape(ctx,v.x,v.y,i.carro,1,0.83,null);CAR_COR_ATUAL=null;CAR_MOD_ATUAL=null}})}
- for(const [pid,pc] of parados){if(!vis(pc.x,pc.y)||!(CARS[pc.c]||pc.c==='viatura'||pc.c==='duster'||pc.c==='ambulancia'))continue;const dono=pid===(eu&&eu.id)?eu:others.get(pid);if(dono&&dono.driving)continue;list.push({x:pc.x,y:pc.y,f:()=>{CAR_COR_ATUAL=pc.cor;CAR_MOD_ATUAL=modsDe(dono,pc.c);drawCarStack(ctx,pc.x,pc.y,pc.c,pc.ang,null,{freio:0,luz:pc.giro?1:0,giro:pc.giro|0,aberta:pc.aberta,liv:pc.liv});CAR_COR_ATUAL=null;CAR_MOD_ATUAL=null}})}
+ for(const [pid,pc] of parados){if(!vis(pc.x,pc.y)||!(CARS[pc.c]||pc.c==='viatura'||pc.c==='duster'||pc.c==='ambulancia'))continue;const dono=pid===(eu&&eu.id)?eu:others.get(pid);if(dono&&dono.driving)continue;list.push({x:pc.x,y:pc.y,f:()=>{CAR_COR_ATUAL=pc.cor;CAR_MOD_ATUAL=modsDe(dono,pc.c);drawCarStack(ctx,pc.x,pc.y,pc.c,pc.ang,null,{freio:0,luz:pc.giro&&!pc.fo?1:0,giro:pc.giro|0,aberta:pc.aberta,liv:pc.liv});CAR_COR_ATUAL=null;CAR_MOD_ATUAL=null}})}
  for(const a of animais)if(vis(a.x,a.y))list.push({x:a.x,y:a.y,f:()=>drawAnimal(ctx,a)});
  for(const f of FRUTAS)if(vis(f.x,f.y))list.push({x:f.x,y:f.y,f:()=>drawFruteira(ctx,f)});
  if(vis(T(131.5),T(32))){list.push({x:T(131.5),y:T(32.4),k:T(128)+T(30.6),cam:1,f:()=>deckMirante(ctx)});for(const bx of [129.2,131.4])list.push({x:T(bx),y:T(31.6),k:T(bx)+T(31.6)+6,cam:1,f:()=>bancoIso(ctx,T(bx),T(31.1))});list.push({x:T(134),y:T(31.8),k:T(134)+T(31.8)+6,cam:1,f:()=>lunetaIso(ctx,T(134),T(31.8))})}
@@ -5308,7 +5309,7 @@ function drawCena(){
   for(const pl of [eu,...others.values()]){if(pl&&!pl.hidden&&(carOf(pl)==='viatura'||carOf(pl)==='ambulancia')&&(pl===eu?eu.giro:pl.giro))L.push([pl.x,pl.y,110,.95,0,-22])}
   for(const pc of parados.values())if((pc.c==='viatura'||pc.c==='ambulancia')&&pc.giro)L.push([pc.x,pc.y,110,.95,0,-22]);
   if(SOC&&SOC.fase!=='levando')L.push([SOC.cx,SOC.cy,70,.6,0,-10]);
-  for(const pl of [eu,...others.values()]){if(!pl||pl.hidden||!carOf(pl)||!pl._mov)continue;const a2=pl._mov.ang,cs=Math.cos(a2),sn=Math.sin(a2);
+  for(const pl of [eu,...others.values()]){if(!pl||pl.hidden||!carOf(pl)||!pl._mov||(pl===eu?FAROL_OFF:pl.farolOff))continue;const a2=pl._mov.ang,cs=Math.cos(a2),sn=Math.sin(a2);
    for(const k of [1,2,3])L.push([pl.x+cs*(30+k*26)*CK,pl.y+sn*(30+k*26)*SY*CK-6,26+k*14,.75-k*.12]);L.push([pl.x-cs*34*CK,pl.y-sn*34*SY*CK-6,18,.35])}
   for(const [x,y,rad,i,ox,oy,wb] of L){let [sx,sy]=wb!=null?wallScr(x,y,wb):toScreen(x,y);sx+=(ox||0)*cam.z;sy+=(oy||0)*cam.z;const R=rad*cam.z;if(sx<-R||sy<-R||sx>cw+R||sy>ch+R)continue;const ld=dpr*.5;lctx.globalAlpha=Math.min(1,i);lctx.drawImage(luzCarimbo(),(sx-R)*ld,(sy-R)*ld,R*2*ld,R*2*ld)}lctx.globalAlpha=1;
   ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(lc,0,0,cv.width,cv.height);
@@ -6748,7 +6749,7 @@ $('workVeic').onclick=()=>{if(!trabalho)return;
   if(trabalho.ape&&vp&&Math.hypot(eu.x-vp.x,eu.y-vp.y)>T(2.4)){irPara(vp.x,vp.y,()=>{if(trabalho&&trabalho.ape)$('workVeic').onclick()});toast(pol?'🚶 Indo até a viatura…':'🚶 Indo até a Duster…',1800);return}
   if(!pol&&!trabalho.duster){trabalho.duster=true;trabalho.ape=false}else trabalho.ape=!trabalho.ape;
   if(!trabalho.ape){if(vp){eu.x=vp.x;eu.y=vp.y;eu._mov={x:vp.x,y:vp.y,vx:0,vy:0,v:0,ac:0,t:now,fu:0,ang:vp.ang,w:0,st:0,rl:0,pt:0};parados.delete('v'+eu.id);trabalho.vp=null;emitEv('vtrOff',{})}else{const t=nearestCarTile(eu.x,eu.y,8);if(t){eu.x=(t[0]+.5)*TILE;eu.y=(t[1]+.5)*TILE+9}eu._mov=null}Som.play('porta');toast(pol?'🚓 De volta à viatura!':'🚙 De volta à Duster!',2000)}
-  else{const c=pol?'viatura':'duster',ang=eu._mov?eu._mov.ang:0,g=pol?(eu.gM|0):0;trabalho.vp={x:eu.x,y:eu.y,c,ang};parados.set('v'+eu.id,{x:eu.x,y:eu.y,c,ang,giro:g,cor:null,nome:eu.nome,liv:pol?POL_LIV:0});emitEv('vtr',{x:Math.round(eu.x),y:Math.round(eu.y),c,a:+ang.toFixed(2),g,lv:pol?POL_LIVS.indexOf(POL_LIV):0});
+  else{const c=pol?'viatura':'duster',ang=eu._mov?eu._mov.ang:0,g=pol?(eu.gM|0):0;trabalho.vp={x:eu.x,y:eu.y,c,ang};parados.set('v'+eu.id,{x:eu.x,y:eu.y,c,ang,giro:g,fo:FAROL_OFF?1:0,cor:null,nome:eu.nome,liv:pol?POL_LIV:0});emitEv('vtr',{x:Math.round(eu.x),y:Math.round(eu.y),c,a:+ang.toFixed(2),g,fo:FAROL_OFF?1:0,lv:pol?POL_LIVS.indexOf(POL_LIV):0});
    const [px,py]=calcadaPerto(eu.x,eu.y);eu.x=px;eu.y=py;Som.play('porta');if(pol&&eu.sirM)viatSet(null,0);toast(pol?'🚶 A pé! A viatura fica aqui. Toque no botão para voltar a ela.':'🚶 A pé! A Duster fica aqui.',2800)}
   $('workVeic').textContent=trabalho.ape?(pol?'🚓 Voltar à viatura':'🚙 Voltar à Duster'):(pol?'🚶 Descer da viatura':'🚶 Descer da Duster');sendPos(true);return}
  if(!VEIC_JOB[trabalho.job])return;
@@ -6759,7 +6760,7 @@ $('workVeic').onclick=()=>{if(!trabalho)return;
   if(trabalho.veic&&!trabalho.socorrista){trabalho.socorrista=true;trabalho.entrega=null;trabalho.legs=null;cancelAnimationFrame(tarAnim);$('tarefa').classList.add('hidden');toast('🚑 Modo socorrista: agora você atende só os chamados do SAMU neste turno.',3500)}
   if(trabalho.veic){if(vp){eu.x=vp.x;eu.y=vp.y;eu._mov={x:vp.x,y:vp.y,vx:0,vy:0,v:0,ac:0,t:now,fu:0,ang:vp.ang,w:0,st:0,rl:0,pt:0};parados.delete('v'+eu.id);trabalho.vp=null;emitEv('vtrOff',{})}else{const t=nearestCarTile(eu.x,eu.y,8);if(t){eu.x=(t[0]+.5)*TILE;eu.y=(t[1]+.5)*TILE+9}eu._mov=null}
    Som.play('porta');toast(vp?'🚑 De volta à ambulância!':'🚑 Ambulância do SAMU! Toque na rua para dirigir. Abra o rádio 📻 para ligar as luzes e a sirene.',vp?2000:3200);$('workGiro').classList.remove('hidden')}
-  else{const ang=eu._mov?eu._mov.ang:0,g=eu.gM|0;trabalho.vp={x:eu.x,y:eu.y,c:'ambulancia',ang};parados.set('v'+eu.id,{x:eu.x,y:eu.y,c:'ambulancia',ang,giro:g,cor:null,nome:eu.nome});emitEv('vtr',{x:Math.round(eu.x),y:Math.round(eu.y),c:'ambulancia',a:+ang.toFixed(2),g});
+  else{const ang=eu._mov?eu._mov.ang:0,g=eu.gM|0;trabalho.vp={x:eu.x,y:eu.y,c:'ambulancia',ang};parados.set('v'+eu.id,{x:eu.x,y:eu.y,c:'ambulancia',ang,giro:g,fo:FAROL_OFF?1:0,cor:null,nome:eu.nome});emitEv('vtr',{x:Math.round(eu.x),y:Math.round(eu.y),c:'ambulancia',a:+ang.toFixed(2),g,fo:FAROL_OFF?1:0});
    const [px,py]=calcadaPerto(eu.x,eu.y);eu.x=px;eu.y=py;Som.play('porta');if(eu.sirM)viatSet(null,0);toast('🚶 A pé! A ambulância fica aqui'+(g?' com as luzes ligadas':'')+'. Toque no botão para voltar a ela.',2800)}
   $('workVeic').textContent=trabalho.veic?'🚶 Descer da ambulância':(trabalho.vp?'🚑 Voltar à ambulância':'🚑 Usar a ambulância');sendPos(true);return}
  trabalho.veic=!trabalho.veic;eu.path=[];
@@ -7741,10 +7742,10 @@ function aplicarRemoto(p){
  const o=others.get(p.id);if(!o)return;o.carCores=p.carro_cores||{};o.carMods=p.carro_mods||{};o.nome=p.nome;o.pet=PETS[p.pet]?p.pet:null;o.vip_ate=p.vip_ate;o.rastro=p.rastro||null;o.v=decode(p.visual)||o.v;if(!(p.vip_ate&&Date.parse(p.vip_ate)>Date.now()))o.v=semVip(o.v);o.casa_id=p.casa_id;o.nivel=p.nivel||1;o.foto=p.foto;o.frase=p.frase;o.relacionamento=p.relacionamento;o.time_coracao=p.time_coracao;o.insta=p.insta;o.titulo=p.titulo||null;
  if(o.novo){o.novo=false;log(`👋 ${p.nome} está na cidade`);if(p.vip_ate&&Date.parse(p.vip_ate)>Date.now())avisoVip(p);if(PREF_ID&&p.id===PREF_ID){let n=0;const kk='cidadeTonhao.prefAviso.'+new Date().toDateString();try{n=+localStorage.getItem(kk)||0}catch(_){}if(n<2){try{localStorage.setItem(kk,n+1)}catch(_){}bannerGrande('🏛️ O PREFEITO ENTROU NA CIDADE!','🏛️ '+p.nome)}}}
 }
-let lastSent=0,lastKey='';
+let lastSent=0,lastKey='',FAROL_OFF=false;
 function sendPos(force){
  if(!canal||!eu)return;if(document.hidden&&!force)return;const t=performance.now();if(!force&&t-lastSent<(eu.driving?400:480))return; // menos mensagens do Realtime (o plano grátis conta cada entrega)
- const p={re:eu.re&&eu.driving&&eu.moving?1:0,cr:eu.carona&&eu.driving?1:0,gf:(eu.gM|0)+10*(eu.sirM|0),i:eu.id,x:Math.round(eu.x),y:Math.round(eu.y),d:eu.dir,m:eu.moving?1:0,h:eu.hidden?1:0,c:carOf(eu)||0,b:eu.beer?1:0,w:trabalho?trabalho.job:sinucaAberta?'sinuca':0,st:eu.sit?(eu.back?2:eu.frente?3:1):0,bb:eu.bebK?Math.round(eu.bebK*10)/10:0,rm:eu.rm?'c'+eu.rm.n+(eu.rm.andar?'s':''):0,dt:eu.deitado|0,mz:eu.mz|0,sv:eu.sv|0};if(trabalho&&trabalho.job==='policia'){p.pl=POL_COD();p.lv=POL_LIVS.indexOf(POL_LIV)}
+ const p={re:eu.re&&eu.driving&&eu.moving?1:0,cr:eu.carona&&eu.driving?1:0,gf:(eu.gM|0)+10*(eu.sirM|0),i:eu.id,x:Math.round(eu.x),y:Math.round(eu.y),d:eu.dir,m:eu.moving?1:0,h:eu.hidden?1:0,c:carOf(eu)||0,b:eu.beer?1:0,w:trabalho?trabalho.job:sinucaAberta?'sinuca':0,st:eu.sit?(eu.back?2:eu.frente?3:1):0,bb:eu.bebK?Math.round(eu.bebK*10)/10:0,rm:eu.rm?'c'+eu.rm.n+(eu.rm.andar?'s':''):0,dt:eu.deitado|0,mz:eu.mz|0,sv:eu.sv|0,fo:FAROL_OFF&&eu.driving?1:0};if(trabalho&&trabalho.job==='policia'){p.pl=POL_COD();p.lv=POL_LIVS.indexOf(POL_LIV)}
  const key=JSON.stringify(p);if(!force&&key===lastKey&&t-lastSent<15000)return;
  lastKey=key;lastSent=t;canal.send({type:'broadcast',event:'pos',payload:p}).catch(()=>{});
 }
@@ -7752,7 +7753,7 @@ function onPos(p){
  if(!p||typeof p.i!=='string')return;const o=others.get(p.i);if(!o)return;
  const x=clamp(+p.x||0,WX0,WX1),y=clamp(+p.y||0,WY0,WY1E);
  if(!o.seen){o.x=x;o.y=y;o.seen=true}
- o.tx=x;o.ty=y;o.gM=(p.gf|0)%10;o.giro=o.gM>0;o.sirM=Math.floor((p.gf|0)/10);o.caronaLib=!!p.cr;o.re=!!p.re;o.dir=p.d<0?-1:1;o.moving=!!p.m;o.hidden=!!p.h;o.driving=CAR_COLOR[p.c]?p.c:null;o.beer=!!p.b;o.work=JOBS[p.w]?p.w:p.w==='sinuca'?'sinuca':0;o.sit=p.st>0;o.back=p.st===2;o.frente=p.st===3;o.bebado=Math.max(0,Math.min(1,+p.bb||0));o.rm=typeof p.rm==='string'&&/^c(\d+|imob|show)s?$/.test(p.rm)?p.rm:0;o.deitado=Math.max(0,Math.min(8,p.dt|0));o.mz=Math.max(0,Math.min(20,p.mz|0));o.sv=p.sv===1||p.sv===2?p.sv:0;o.pl=Math.max(0,Math.min(40,p.pl|0));o.liv=POL_LIVS[p.lv|0]||'convencional';
+ o.tx=x;o.ty=y;o.gM=(p.gf|0)%10;o.giro=o.gM>0;o.sirM=Math.floor((p.gf|0)/10);o.caronaLib=!!p.cr;o.re=!!p.re;o.dir=p.d<0?-1:1;o.moving=!!p.m;o.hidden=!!p.h;o.driving=CAR_COLOR[p.c]?p.c:null;o.beer=!!p.b;o.work=JOBS[p.w]?p.w:p.w==='sinuca'?'sinuca':0;o.sit=p.st>0;o.back=p.st===2;o.frente=p.st===3;o.bebado=Math.max(0,Math.min(1,+p.bb||0));o.rm=typeof p.rm==='string'&&/^c(\d+|imob|show)s?$/.test(p.rm)?p.rm:0;o.deitado=Math.max(0,Math.min(8,p.dt|0));o.mz=Math.max(0,Math.min(20,p.mz|0));o.sv=p.sv===1||p.sv===2?p.sv:0;o.pl=Math.max(0,Math.min(40,p.pl|0));o.liv=POL_LIVS[p.lv|0]||'convencional';o.farolOff=p.fo===1;
 }
 function emitEv(k,data){if(canal&&eu)canal.send({type:'broadcast',event:'ev',payload:Object.assign({i:eu.id,k},data)}).catch(()=>{})}
 function onEv(p){
@@ -7762,7 +7763,7 @@ function onEv(p){
  if(p.k==='casa'&&houses[p.n-1])log(`🏠 ${o.nome} comprou a casa ${+p.n}!`);
  if(p.k==='park'&&CARS[p.c])parados.set(o.id,{x:+p.x,y:+p.y,c:p.c,ang:+p.a||0,cor:corCarroDe(o,p.c),nome:o.nome});
  if(p.k==='unpark')parados.delete(o.id);
- if(p.k==='vtr'&&(p.c==='viatura'||p.c==='duster'||p.c==='ambulancia'))parados.set('v'+o.id,{x:+p.x,y:+p.y,c:p.c,ang:+p.a||0,giro:+p.g||0,cor:null,nome:o.nome,liv:POL_LIVS[p.lv|0]||0});
+ if(p.k==='vtr'&&(p.c==='viatura'||p.c==='duster'||p.c==='ambulancia'))parados.set('v'+o.id,{x:+p.x,y:+p.y,c:p.c,ang:+p.a||0,giro:+p.g||0,fo:p.fo===1?1:0,cor:null,nome:o.nome,liv:POL_LIVS[p.lv|0]||0});
  if(p.k==='vtrOff')parados.delete('v'+o.id);
  if(p.k==='pol'){if(+p.s===1){const n=String(p.n||'').slice(0,20);POLS.set(o.id,{cena:'assalto',tipo:'grave',fase:'cena',x:+p.x||0,y:+p.y||0,a:+p.a||0,nome:n,v:visFromName(n+o.id),v2:visFromName('v'+n+o.id),t0:Date.now()})}else POLS.delete(o.id)}
  if(p.k==='soc'){if(+p.s===1)SOCS.set(o.id,{tipo:'grave',cena:String(p.cn||'forte').slice(0,10),dois:p.cn==='forte',cx:+p.cx,cy:+p.cy,vx:+p.vx,vy:+p.vy,a:+p.a||0,k1:p.k1,k2:p.k2,c1:p.c1,c2:p.c2,nome:String(p.n||'').slice(0,20),t0:Date.now()});else SOCS.delete(o.id)}
@@ -8616,7 +8617,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
 $('cardSocial').onclick=()=>{if(selected&&selected.isPlayer)verPerfil(selected)};
 
 /* ----- aviso de versão nova do site ----- */
-const VERSAO_JOGO='v20261208b';
+const VERSAO_JOGO='v20261208c';
 setInterval(()=>{if(location.protocol!=='https:')return;fetch('/?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t.includes("VERSAO_JOGO='v")&&!t.includes(VERSAO_JOGO))confirmar('🆕 Atualização!','Saiu uma versão nova da cidade. Recarregue para jogar com as novidades.',()=>location.reload())}).catch(()=>{})},180000);
 
 /* ----- menu lateral, empregos e boas-vindas ----- */
@@ -8669,6 +8670,10 @@ function entrarNoParado(){const pl=eu.parkLoc;if(!pl)return false;const sobe=()=
  if(Math.hypot(eu.x-pl.x,eu.y-pl.y)<T(2.2))sobe();else{toast('Indo até o carro…',1500);irPara(pl.x,pl.y,sobe)}return true}
 $('cbDescer').onclick=estacionarAqui;
 $('cbSom').onclick=()=>{eu.somLigado=!eu.somLigado;$('cbSom').textContent=eu.somLigado?'🔇 Desligar som':'🔊 Ligar som';emitEv('som',{on:eu.somLigado?1:0});if(eu.somLigado){try{Som.iniciarMusica()}catch(e){}}toast(eu.somLigado?'🔊 Som ligado! Todo mundo perto vê o grave batendo.':'🔇 Som desligado.',2200)};
+try{FAROL_OFF=localStorage.getItem('vt_farol')==='0'}catch(e){}
+function farolPinta(){const b=$('farolBtn');b.classList.toggle('off',FAROL_OFF);b.innerHTML=(FAROL_OFF?'🌑':'💡')+'<small>'+(FAROL_OFF?'APAGADO':'FAROL')+'</small>'}
+farolPinta();
+$('farolBtn').onclick=()=>{FAROL_OFF=!FAROL_OFF;try{localStorage.setItem('vt_farol',FAROL_OFF?'0':'1')}catch(e){}farolPinta();try{Som.play('clique')}catch(e){}toast(FAROL_OFF?'🌑 Farol apagado.'+(carOf(eu)==='viatura'||carOf(eu)==='ambulancia'?' O giroflex continua funcionando.':''):'💡 Farol ligado!',2200);sendPos(true)};
 $('cbCarona').onclick=()=>{eu.carona=!eu.carona;$('cbCarona').textContent=eu.carona?'🔓 Carona: liberada':'🔒 Carona: fechada';toast(eu.carona?'🔓 Agora outros jogadores podem pegar carona com você!':'🔒 Carona fechada.',2500);sendPos(true)};
 function pegarCarona(o){if(!eu||!o||!o.driving||!o.caronaLib)return;if(Math.hypot(eu.x-o.x,eu.y-o.y)>T(4)){toast('Chegue mais perto do carro para pegar carona.',2500);return}
  eu.passa=o.id;eu.hidden=true;follow=o;closeCard();emitEv('carona',{com:o.id,s:1});toast('🚗 Você está de carona com '+o.nome+'!',2500);sendPos(true)}
@@ -8676,7 +8681,7 @@ function sairCarona(){if(!eu||!eu.passa)return;const o=others.get(eu.passa);eu.p
 $('paDescer').onclick=sairCarona;
 setInterval(()=>{if(!eu)return;
  if(eu.passa){const o=others.get(eu.passa);if(!o||!o.driving||!o.caronaLib){sairCarona();return}eu.x=o.x;eu.y=o.y}
- $('carBtns').classList.toggle('hidden',!(eu.driving&&!trabalho));{const tem=!!(eu.driving&&eu.carro&&(modsDe(eu,eu.carro)||{}).som);$('cbSom').classList.toggle('hidden',!tem);if(!tem&&eu.somLigado){eu.somLigado=false;$('cbSom').textContent='🔊 Ligar som';emitEv('som',{on:0})}}$('paBtns').classList.toggle('hidden',!eu.passa)},120);
+ $('carBtns').classList.toggle('hidden',!(eu.driving&&!trabalho));$('farolBtn').classList.toggle('hidden',!eu.driving);{const tem=!!(eu.driving&&eu.carro&&(modsDe(eu,eu.carro)||{}).som);$('cbSom').classList.toggle('hidden',!tem);if(!tem&&eu.somLigado){eu.somLigado=false;$('cbSom').textContent='🔊 Ligar som';emitEv('som',{on:0})}}$('paBtns').classList.toggle('hidden',!eu.passa)},120);
 
 /* ----- guarda-roupa: as peças que o jogador tem, com miniatura; vestir sem passar pelo provador ----- */
 const GR_ABAS=[['roupa','👕 Roupas'],['calca','👖 Baixo'],['calcado','👟 Calçados'],['chapeu','🧢 Cabeça'],['extra','💍 Acessórios'],['estampa','🎨 Estampas'],['rastro','✨ Brilho']];
@@ -8816,7 +8821,7 @@ function patRuaAleatoria(){for(let k=0;k<300;k++){const tx=12+Math.floor(Math.ra
 function patVisivel(x,y){const q=telaDe(x,y);return q[0]>-120&&q[0]<cw+120&&q[1]>-120&&q[1]<ch+120}
 function patSome(){parados.delete('vNPCpat');PAT.pm.forEach(r=>{const i=residents.indexOf(r);if(i>=0)residents.splice(i,1);if(selected===r)closeCard()});PAT.pm=[];PAT.on=false;PAT.car=null;PAT.leg=null}
 function patNasce(){let p=null;for(let k=0;k<30;k++){p=patRuaAleatoria();if(!eu||!patVisivel(p[0],p[1]))break}
- PAT.car={x:p[0],y:p[1],ang:0,c:'viatura',liv:'baep',giro:0,nome:'PM · BAEP'};parados.set('vNPCpat',PAT.car);PAT.on=true;PAT.n=0;PAT.fase='rua';
+ PAT.car={x:p[0],y:p[1],ang:0,c:'viatura',liv:'baep',giro:1,fo:1,nome:'PM · BAEP'};parados.set('vNPCpat',PAT.car);PAT.on=true;PAT.n=0;PAT.fase='rua';
  const mk=(nome,cod,sem)=>{const r=makeResident({nome,v:visFromName(sem)});r.pat=true;r.pol=cod;r.place='patrulha';r.hidden=true;r.spd=46;return r};
  PAT.pm=[mk('Sd. Almeida',21,'Almeida BAEP 7'),mk('Cb. Rocha',22,'Rocha BAEP 3')];PAT.pm.forEach(r=>residents.push(r));patProx()}
 function patVai(px,py,cb){const c=PAT.car,pts=pathTo({x:c.x,y:c.y},px,py,carOk,false);PAT.leg={pts,cb}}
@@ -8824,7 +8829,7 @@ function patProx(){PAT.n++;if(PAT.n%3===0)patVai(T(23.5),T(31.5),patEstaciona);e
 function patEstaciona(){const c=PAT.car;PAT.fase='encostando';PAT.leg={pts:[[T(24.2),T(32.55)]],cb:()=>{c.ang=0;c.giro=1;PAT.fase='parado';PAT.ate=Date.now()+120000;
  const pos=[[T(22.6),T(33.35)],[T(25.4),T(33.4)]];PAT.pm.forEach((r,i)=>{r.x=c.x+(i?10:-10);r.y=c.y+6;r.hidden=false;r.sit=false;r.path=pathTo(r,pos[i][0],pos[i][1]);r.state='walk';r.onPat=()=>{r.dir=i?-1:1;r.state='stay'}});
  setTimeout(()=>{if(PAT.fase==='parado'&&PAT.pm[0])say(PAT.pm[0],pick(PAT_FALAS),3.4,true)},4000)},lento:true}}
-function patVolta(){const c=PAT.car;PAT.fase='voltando';let n=0;PAT.pm.forEach(r=>{r.path=pathTo(r,c.x,c.y+4);r.state='walk';r.onPat=()=>{r.hidden=true;r.state='stay';if(++n===PAT.pm.length){c.giro=0;PAT.fase='rua';PAT.leg={pts:[[T(24.2),T(31.5)]],cb:patProx,lento:true}}}})}
+function patVolta(){const c=PAT.car;PAT.fase='voltando';let n=0;PAT.pm.forEach(r=>{r.path=pathTo(r,c.x,c.y+4);r.state='walk';r.onPat=()=>{r.hidden=true;r.state='stay';if(++n===PAT.pm.length){c.giro=1;PAT.fase='rua';PAT.leg={pts:[[T(24.2),T(31.5)]],cb:patProx,lento:true}}}})}
 function patTick(dt){
  const quer=!!eu&&!emCasa&&!patPolicialReal();
  if(!PAT.on){if(quer&&!patTick.esp)patTick.esp=Date.now()+8000;if(quer&&Date.now()>patTick.esp)patNasce();return}
