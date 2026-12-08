@@ -4612,6 +4612,7 @@ begin
 end $$;
 
 revoke execute on function public.funil_marca(uuid, text), public.admin_funil(integer) from public;
+revoke execute on function public.admin_funil(integer) from anon;
 grant execute on function public.funil_marca(uuid, text) to anon, authenticated;
 grant execute on function public.admin_funil(integer) to authenticated;
 -- Parte 32: HAPPY HOUR no Bar do Tonhão: todo dia das 20h às 21h (horário de Brasília), tudo do bar pela metade.
