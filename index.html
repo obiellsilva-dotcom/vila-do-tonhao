@@ -192,13 +192,33 @@ body:has(#zoom:not(.min)) #joy{display:none!important}
 #zoom:not(.min) button[data-l]::after{content:attr(data-l);position:absolute;right:50px;top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--panel);color:#fff;font-size:13px;font-weight:600;padding:4px 9px;border-radius:9px;border:1px solid rgba(255,201,74,.35);pointer-events:none}
 #zmenu.novo::before{content:'';position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 0 0 rgba(255,59,59,.7);animation:pulsa 1.4s infinite}
 @keyframes pulsa{0%{box-shadow:0 0 0 0 rgba(255,59,59,.7)}70%{box-shadow:0 0 0 10px rgba(255,59,59,0)}100%{box-shadow:0 0 0 0 rgba(255,59,59,0)}}
-#boasvindas{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%);width:min(560px,calc(100vw - 20px));max-height:calc(100vh - 200px);display:flex;background:var(--panel);border:2px solid rgba(255,201,74,.6);border-radius:20px;z-index:8;box-shadow:0 14px 40px rgba(0,0,0,.55);overflow:hidden;animation:pop .3s ease}
-.bvL{flex:1;padding:12px;border-right:1px solid rgba(255,201,74,.25);overflow-y:auto;min-width:0}.bvR{flex:1;padding:14px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
-.bvT{font-weight:700;color:var(--gold);margin-bottom:6px}.bvN{font-size:13px;opacity:.85;margin-bottom:6px}.bvS{font-size:12.5px;opacity:.8}
-.bvP{display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06);text-align:left}.bvP img,.bvP span{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center}
-.bvP div{min-width:0}.bvP b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bvP small{font-size:11px;opacity:.75}
-#boasvindas .btn{width:100%}
-#boasvindas b{color:var(--gold)}#boasvindas .on{font-size:20px;font-weight:700}#boasvindas .nomes{font-size:13px;opacity:.85;margin-top:4px}
+#abertura{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(22px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px));font-family:Fredoka,system-ui,sans-serif;color:#fff;background:linear-gradient(180deg,rgba(13,8,24,.86) 0%,rgba(13,8,24,.35) 26%,rgba(13,8,24,0) 42%,rgba(13,8,24,.25) 58%,rgba(13,8,24,.9) 80%,rgba(13,8,24,.97) 100%);animation:abIn .7s ease;overflow:hidden}
+@keyframes abIn{from{opacity:0}to{opacity:1}}@keyframes abFlut{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}@keyframes abBrilho{0%{left:-60%}60%,100%{left:130%}}@keyframes abSobe{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}@keyframes abGira{to{transform:rotate(360deg)}}
+.abTopo{text-align:center;margin-top:1vh}
+.abIco{width:82px;height:82px;border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.55),0 0 0 3px rgba(255,201,74,.8);animation:abFlut 4s ease-in-out infinite}
+.abLogo{font-size:clamp(38px,10.5vw,64px);font-weight:700;line-height:.95;margin-top:12px;color:#ffd23f;text-shadow:0 3px 0 #b5661a,0 6px 0 #6b3510,0 12px 26px rgba(0,0,0,.7);letter-spacing:.5px}
+.abSub{font-size:15.5px;margin-top:10px;text-shadow:0 2px 6px #000;opacity:.95}
+.abStats{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin-top:14px;background:rgba(0,0,0,.5);border:1px solid rgba(255,201,74,.4);border-radius:999px;padding:7px 16px;font-size:14px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.abStats b{color:#ffd23f}.abStats .vd{color:#5dff8a}
+.abBaixo{width:min(420px,100%);display:flex;flex-direction:column;gap:10px;animation:abSobe .5s ease .15s both}
+.abBt{position:relative;overflow:hidden;width:100%;border:0;border-radius:16px;padding:14px 16px;font:700 19px Fredoka,system-ui,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.abBt small{font-size:12.5px;font-weight:500;opacity:.8}
+.abBt.p{background:linear-gradient(180deg,#ffe066,#ffbf1f);color:#3a1d10;box-shadow:0 5px 0 #a8700c,0 10px 24px rgba(255,190,40,.3)}
+.abBt.p:after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:abBrilho 3.2s ease-in-out infinite}
+.abBt.s{background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,201,74,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.abBt:active{transform:translateY(3px)}
+.abCont{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid #ffd23f;border-radius:18px;padding:8px 14px 8px 8px;background:linear-gradient(135deg,rgba(74,47,29,.95),rgba(42,26,18,.95));color:#fff;font-family:inherit;cursor:pointer;box-shadow:0 6px 0 #6b3d14,0 12px 28px rgba(0,0,0,.5);position:relative;overflow:hidden}
+.abCont:active{transform:translateY(3px)}
+.abCont canvas{width:64px;height:80px;flex:none;border-radius:12px;background:radial-gradient(circle at 50% 40%,rgba(255,210,63,.35),rgba(0,0,0,.25))}
+.abCont div{flex:1;min-width:0}.abCont small{display:block;font-size:13px;color:#ffd23f;font-weight:600}.abCont b{display:block;font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.abCont span{font-size:13.5px;opacity:.9}
+.abCont i{font-style:normal;flex:none;width:46px;height:46px;border-radius:50%;background:linear-gradient(180deg,#ffe066,#ffbf1f);color:#3a1d10;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 3px 0 #a8700c}
+.abCont.esp i{background:none;box-shadow:none;border:4px solid rgba(255,210,63,.3);border-top-color:#ffd23f;animation:abGira .9s linear infinite;width:30px;height:30px}
+.abCont.esp{opacity:.85}
+.abLinks{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;font-size:14px}.abLinks a{color:#ffe7a8;text-decoration:underline;cursor:pointer;padding:4px}
+.abRod{font-size:12px;opacity:.6;text-align:center}
+body.abOn #top,body.abOn #zoom,body.abOn #farolBtn,body.abOn #hhPill{visibility:hidden}
+.passo{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--gold);letter-spacing:.5px;margin:-2px 0 6px}.passo i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.15)}.passo i.on{background:var(--gold)}
+.senhaW{position:relative}.senhaW input{width:100%;padding-right:46px}.senhaW button{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:20px;cursor:pointer;padding:6px;opacity:.8}
 #ticker,#ticker div{pointer-events:none}
 #cfg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:30}#cfg.hidden{display:none}
 .cfgbox{position:relative;background:var(--panel);border:1px solid rgba(255,201,74,.35);border-radius:16px;padding:18px;width:min(340px,92vw);display:flex;flex-direction:column;gap:12px}
@@ -769,13 +789,13 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
 <div id="mConta" class="modal hidden">
   <div class="box" style="max-width:380px">
     <button class="x" id="contaX">×</button>
+    <div class="passo" id="contaPasso">PASSO 1 DE 2<i class="on"></i><i></i></div>
     <h2 id="contaTit">Crie sua conta</h2>
     <p class="sub" id="contaSub">Com a conta, seu morador, dinheiro, casa e carros ficam salvos em qualquer celular.</p>
     <div class="ptabs" style="margin:8px 0"><button id="ctNova" class="on">✨ Criar conta</button><button id="ctEntrar">🔑 Já tenho conta</button></div>
     <div class="field" style="display:flex;flex-direction:column;gap:8px">
       <input id="contaEmail" type="email" placeholder="seu e-mail" autocomplete="email">
-      <input id="contaSenha" type="password" placeholder="senha (mínimo 6)" autocomplete="new-password">
-      <input id="contaSenha2" type="password" placeholder="repita a senha" autocomplete="new-password">
+      <div class="senhaW"><input id="contaSenha" type="password" placeholder="senha (mínimo 6)" autocomplete="new-password"><button type="button" id="contaOlho" aria-label="mostrar senha">👁️</button></div>
     </div>
     <div class="rowbtns" style="margin-top:10px"><button class="btn ghost" id="contaEsqueci" style="display:none">esqueci a senha</button><button class="btn" id="contaOk">Criar conta</button></div>
   </div>
@@ -784,6 +804,7 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
 <div id="mProv" class="modal hidden">
   <div class="box">
     <button class="x" data-close="mProv">×</button>
+    <div class="passo hidden" id="provPasso">PASSO 2 DE 2<i class="on"></i><i class="on"></i></div>
     <h2>Provador</h2>
     <p class="sub">Monte seu morador, entre na cidade, trabalhe e gaste no Tonhão.</p>
     <div class="field"><input id="provName" maxlength="22" placeholder="✏️ Seu nome na cidade"></div>
@@ -5406,7 +5427,7 @@ function refreshCard(){if(!selected)return;$('cardStatus').textContent=statusOf(
  if(tem)$('cardDrive').textContent=eu.driving?'🅿️ Descer do carro':'🚗 Dirigir '+art(eu.carro||eu.carros[0])+' '+CARS[eu.carro||eu.carros[0]].nome}
 $('cardDrive').onclick=()=>{if(!livre()||(trabalho))return;if(eu.driving)descerDoCarro();else pegarCarro();refreshCard()};
 $('cardCar').onclick=()=>{const i=eu.carros.indexOf(eu.carro),n=eu.carros[(i+1)%eu.carros.length];eu.carro=n;api.usarCarro(n).catch(e=>toast(e.message));const vi=eu.parked&&vagasInfo.get(eu.parked);if(vi)vi.carro=n;toast('Agora com '+art(n)+' '+CARS[n].nome,1800);sendPos(true);refreshCard()};
-function abrirProvadorVisual(){provCarregaRoupas();prov=Object.assign({},eu.v);$('provName').value=eu.nome;$('enter').textContent='Salvar visual';renderProv();$('mProv').classList.remove('hidden')};
+function abrirProvadorVisual(){$('provPasso').classList.add('hidden');provCarregaRoupas();prov=Object.assign({},eu.v);$('provName').value=eu.nome;$('enter').textContent='Salvar visual';renderProv();$('mProv').classList.remove('hidden')};
 $('cardLook').onclick=()=>abrirGuarda();
 $('cardAmigo').onclick=()=>{const o=selected;if(!o||!o.remote)return;const st=CEL_AMIGOS.get(o.id);if(st==='enviado')return;if(st==='recebido'){api.responderAmizade(o.id,true).then(()=>{CEL_AMIGOS.set(o.id,'amigo');toast('🤝 Agora você e '+o.nome+' são amigos!',2500);Som.play('moeda');refreshCard();celAvisos()}).catch(e=>toast(e.message,3000));return}celPedir({id:o.id,nome:o.nome})};
 $('cardDm').onclick=()=>{const o=selected;if(!o)return;abrirCelular('home');celChat({id:o.id,nome:o.nome,foto:o.foto,visual:encode(o.v),vip_ate:o.vip_ate,online:true})};
@@ -6187,7 +6208,7 @@ async function mostrarNovidades(){if(!eu||document.getElementById('novid'))retur
  const fecha=()=>{cancelAnimationFrame(novAnim);clearTimeout(proxT);try{vd.pause()}catch(_){}el.remove();marca()};
  el.querySelector('[data-a=p]').onclick=()=>{if(i<NOV_SLIDES.length-1){i++;pinta()}else fecha()};el.querySelector('[data-a=v]').onclick=()=>{if(i>0){i--;pinta()}};
  const loop=()=>{if(!el.isConnected)return;const t=(performance.now()-t0)/1000;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,320,200);if(semVideo||!NOV_SLIDES[i].v){try{NOV_SLIDES[i].d(g,t)}catch(e){}if(performance.now()-auto>9000&&i<NOV_SLIDES.length-1){i++;pinta()}}novAnim=requestAnimationFrame(loop)};pinta();loop()}
-async function aplicarPerfil(m,anunciar){window.__entrou=1;
+async function aplicarPerfil(m,anunciar){window.__entrou=1;try{localStorage.setItem('vt_ultimo',JSON.stringify({nome:m.nome,nivel:m.nivel||1,serv:SERV_ON?SERV:1,v:m.visual}))}catch(_){}
  const novo=!eu;if(novo)setTimeout(()=>mostrarNovidades(),3500);
  if(novo)eu=makePlayer(m.id,m.nome,decode(m.visual)||randomVis());
  eu.nome=m.nome;eu.v=decode(m.visual)||eu.v;aplicarEstado(m);eu.admin=!!m.admin;if(m.missao!=null)eu.missao=+m.missao;else if(anunciar&&eu.missao==null)eu.missao=0;eu.mochila=m.mochila||eu.mochila||{};eu.carCores=m.carro_cores||eu.carCores||{};api.meusMods().then(x=>{eu.carMods=x||{}}).catch(()=>{});
@@ -7933,11 +7954,17 @@ function telaServidores(meus){return new Promise(async res=>{
  await pinta();const iv=setInterval(pinta,5000)})}
 // depois do login: escolhe o servidor e devolve o id do personagem daquele servidor
 async function escolherServidor(conta){
- try{const {data,error}=await sb.from('servidores').select('id').limit(1);if(error||!data||!data.length){SERV_ON=false;SERV=1;return conta}}catch(e){SERV_ON=false;SERV=1;return conta}
- SERV_ON=true;window.__entrou=1;let meus=[];try{meus=await sb.rpc('meus_personagens').then(r=>r.data||[])}catch(e){}
- try{const c=document.getElementById('carga');if(c)c.style.display='none'}catch(_){}
- SERV=await telaServidores(meus);try{localStorage.setItem('vila.serv',String(SERV))}catch(_){}
+ let ok=false,meus=[];try{[ok,meus]=await Promise.all([sb.from('servidores').select('id').limit(1).then(r=>!r.error&&!!r.data&&r.data.length>0,()=>false),sb.rpc('meus_personagens').then(r=>r.data||[],()=>[])])}catch(e){}
+ if(!ok){SERV_ON=false;SERV=1;return conta}
+ SERV_ON=true;window.__entrou=1;
+ // vai direto para o último servidor jogado (a lista só aparece se a pessoa pedir pelo menu)
+ let lista=false,salvo=0,n=0;try{lista=sessionStorage.getItem('vila.lista')==='1';sessionStorage.removeItem('vila.lista')}catch(_){}try{salvo=+localStorage.getItem('vila.serv')||0}catch(_){}
+ if(!lista){if(salvo&&meus.some(m=>+m.servidor===salvo))n=salvo;else if(meus.length===1)n=+meus[0].servidor;else if(!meus.length)n=await servParaNovo()}
+ if(!n){try{const c=document.getElementById('carga');if(c)c.style.display='none'}catch(_){}n=await telaServidores(meus)}
+ SERV=n;try{localStorage.setItem('vila.serv',String(SERV))}catch(_){}
  return idNoServidor(conta,SERV)}
+// conta nova: põe no servidor com mais gente que ainda tem folga (sem obrigar a escolher)
+async function servParaNovo(){try{const l=await listaServidores();SERV_LISTA=l;const ok=l.filter(s=>s.n<(s.max||50)*.8);if(!ok.length)return 0;ok.sort((a,b)=>b.n-a.n||a.id-b.id);return +ok[0].id}catch(e){return 0}}
 function trocarServidor(){confirmar('🌐 Trocar de servidor','Você está no <b>Server '+SERV+'</b>. Quer voltar para a lista de servidores? Sua vida aqui fica guardada.',()=>{try{sessionStorage.setItem('vila.lista','1')}catch(_){}location.reload()})}
 // fila do servidor cheio
 function telaFila(d){let el=document.getElementById('srvFila');if(!d){if(el)el.remove();return}
@@ -7949,12 +7976,20 @@ function telaFila(d){let el=document.getElementById('srvFila');if(!d){if(el)el.r
  +'<button class="btn" id="srvFilaOutro" style="margin-top:6px">🌐 Escolher outro servidor</button></div>';
  document.getElementById('srvFilaOutro').onclick=()=>{try{sessionStorage.setItem('vila.lista','1')}catch(_){}location.reload()}}
 async function iniciarOnline(){
- if(ONLINE){try{const cat=await api.catalogo();
+ const pCat=!ONLINE?Promise.resolve():api.catalogo().then(cat=>{
   cat.trabalhos.forEach(t=>JOBS[t.id]={nome:t.nome,salario:t.salario,duracao:t.duracao,nivel_min:t.nivel_min,xp:t.xp,fome:t.fome});
-  cat.loja.forEach(i=>{if(i.tipo==='consumo')LOJA[i.id]={nome:i.nome,preco:i.preco,local:i.local,fome:i.fome,sede:i.sede||0};else if(CAR_COLOR[i.id])CARS[i.id]={nome:i.nome,preco:i.preco,nivel_min:i.nivel_min}})}catch(e){console.warn('catálogo',e)}}
- await carregarCasas();await carregarVagas();
- try{const c=await api.conta();if(c&&c.anon){await sb.auth.signOut()}const conta=c&&!c.anon?c.id:null;if(conta){const id=await escolherServidor(conta);if(SERV_ON){await carregarCasas();await carregarVagas()}const m=await api.perfil(id);if(m){if(m.banido){toast('Você foi banido da cidade.',6000);return}await aplicarPerfil(m,false)}else if(SERV_ON)abrirProvador()}}catch(e){console.warn('perfil',e)}
+  cat.loja.forEach(i=>{if(i.tipo==='consumo')LOJA[i.id]={nome:i.nome,preco:i.preco,local:i.local,fome:i.fome,sede:i.sede||0};else if(CAR_COLOR[i.id])CARS[i.id]={nome:i.nome,preco:i.preco,nivel_min:i.nivel_min}})}).catch(e=>console.warn('catálogo',e));
+ let c=null;try{c=await api.conta()}catch(e){}
+ if(c&&c.anon){try{await sb.auth.signOut()}catch(e){}c=null}
+ if(!c){await Promise.all([pCat,carregarCasas(),carregarVagas()]);window.__semConta=1;abertura('novo');return}
+ AB.conta=c.id;abertura('carregando');
+ try{const id=await escolherServidor(c.id);await abCarregaPerfil(id,pCat)}catch(e){console.warn('perfil',e);window.__semConta=1;abertura('novo')}
 }
+async function abCarregaPerfil(id,pCat){
+ const [m]=await Promise.all([api.perfil(id),carregarCasas(),carregarVagas(),pCat]);window.__entrou=1;
+ if(!m){abertura('novo');if(SERV_ON)abrirProvador();return}
+ if(m.banido){toast('Você foi banido da cidade.',6000);abertura('novo');return}
+ abertura('volta',{m})}
 
 /* ----- bichos, frutas e efeitos da mata ----- */
 const animais=[];
@@ -8690,20 +8725,43 @@ $('zjobs').onclick=()=>{if(!eu)return;const lista=Object.entries(JOBS).filter(([
   const ganho=k==='pescador'?'vende os peixes':k==='policia'?'R$ 150 por ronda + ocorrências':money(Math.round(J.salario/6*(1+.06*Math.max(0,eu.nivel-J.nivel_min))))+' por tarefa';
   d.innerHTML=`<span class="ji">${JOB_IC[k]||'💼'}</span><span class="jt"><b>${esc(J.nome)}</b><small>📍 ${esc(PLACE_NAMES[lug]||lug)}</small><small class="jg">${ok?'💰 '+ganho+' · ⭐ '+Math.round(J.xp/5)+' XP':'🔒 Libera no nível '+J.nivel_min}</small></span><span class="jb">${atual?'Agora':ok?'Ir ›':'🔒'}</span>`;
   d.onclick=()=>{if(!ok){toast('Esse emprego libera no nível '+J.nivel_min+'. Continue trabalhando!',3000);return}$('mLista').classList.add('hidden');irAoLugar(lug)};g.appendChild(d)}};
-async function boasVindas(){if(eu)return;$('join').classList.add('hidden');const el=document.createElement('div');el.id='boasvindas';
- el.innerHTML='<div class="bvL"><div class="bvT">🟢 Online agora</div><div id="bvLista">Carregando…</div></div><div class="bvR"><div style="font-size:40px">🍺</div><b style="font-size:18px">Vila do Tonhão</b><div class="bvS">Crie seu personagem, trabalhe, faça amigos e curta o bar!</div><button class="btn big" id="bvCriar">✨ Criar minha conta</button><button class="btn ghost" id="bvEntrar">Já tenho conta</button><div class="bvS" id="bvTot"></div></div>';
- document.body.appendChild(el);
- $('bvCriar').onclick=()=>{FUN('criar');$('join').click()};
- $('bvEntrar').onclick=()=>{abrirConta(()=>abrirProvador(),false);modoConta('entrar')};
- if(!ONLINE){$('bvEntrar').classList.add('hidden');$('bvLista').innerHTML='<div class="bvS">Entre para ver quem está jogando!</div>';return}
- try{const lim=new Date(Date.now()-6*60e3).toISOString(),[on,tot]=await Promise.all([sb.from('moradores').select('nome,nivel,vip_ate,foto',{count:'exact'}).gt('visto_em',lim).order('nivel',{ascending:false}).limit(12),sb.from('moradores').select('*',{count:'exact',head:true})]);
-  let n=on.count||0,lista=on.data||[];
-  if(n<3){const tp=await sb.from('moradores').select('nome,nivel,vip_ate,foto').order('nivel',{ascending:false}).limit(8);lista=tp.data||[];document.querySelector('#boasvindas .bvT').textContent='🏘️ Moradores da Vila';
-   $('bvLista').innerHTML='<div class="bvN"><b>'+(tot.count||0)+'</b> moradores</div><div class="bvS" style="margin:2px 0 6px">⭐ Os mais experientes:</div>'+lista.map(m=>{const vip=m.vip_ate&&Date.parse(m.vip_ate)>Date.now();return'<div class="bvP">'+(m.foto?'<img src="'+m.foto+'" alt="">':'<span>🙂</span>')+'<div><b style="color:'+(vip?'#ffd700':'#fff')+'">'+(vip?'👑 ':'')+m.nome.replace(/</g,'')+'</b><small>⭐ Nível '+m.nivel+(vip?' · VIP':'')+'</small></div></div>'}).join('');$('bvTot').innerHTML='';return}
-  $('bvLista').innerHTML='<div class="bvN"><b>'+n+'</b> '+(n===1?'jogador':'jogadores')+'</div>'+(lista.length?lista.map(m=>{const vip=m.vip_ate&&Date.parse(m.vip_ate)>Date.now();return'<div class="bvP">'+(m.foto?'<img src="'+m.foto+'" alt="">':'<span>🙂</span>')+'<div><b style="color:'+(vip?'#ffd700':'#fff')+'">'+(vip?'👑 ':'')+m.nome.replace(/</g,'')+'</b><small>⭐ Nível '+m.nivel+(vip?' · VIP':'')+'</small></div></div>'}).join(''):'<div class="bvS">Ninguém agora. Seja o primeiro de hoje!</div>');
-  $('bvTot').innerHTML='🏘️ <b>'+(tot.count||0)+'</b> moradores já vivem aqui'}catch(e){$('bvLista').textContent='—'}}
-setTimeout(boasVindas,1200);
-setInterval(()=>{const el=$('boasvindas');if(el&&eu)el.remove()},1000);
+/* ----- tela de abertura (título do jogo, criar conta / entrar / continuar) ----- */
+const AB={el:null,conta:null,m:null};
+function abUlt(){try{return JSON.parse(localStorage.getItem('vt_ultimo')||'null')}catch(e){return null}}
+function abEmail(){try{return localStorage.getItem('vt_email')||''}catch(e){return ''}}
+function abFechar(){if(AB.el)AB.el.remove();AB.el=null;document.body.classList.remove('abOn')}
+function abertura(modo,d){if(eu)return;$('join').classList.add('hidden');
+ if(!AB.el||!document.body.contains(AB.el)){const el=document.createElement('div');el.id='abertura';AB.el=el;
+  el.innerHTML='<div class="abTopo"><img class="abIco" src="icones/icone-192.png" alt=""><div class="abLogo">Vila do<br>Tonhão</div><div class="abSub">A cidade online brasileira 🇧🇷</div><div class="abStats" id="abStats">🏘️ Bem-vindo(a) à Vila!</div></div><div class="abBaixo" id="abBaixo"></div>';
+  document.body.appendChild(el);document.body.classList.add('abOn');abCamera();abStats()}
+ const bx=$('abBaixo'),ult=abUlt();
+ if(modo==='novo'){const em=abEmail();
+  if(!ONLINE)bx.innerHTML='<button class="abBt p" id="abCriar">🎮 Jogar</button>';
+  else if(em)bx.innerHTML='<button class="abBt p" id="abEntrar">🔑 Entrar na minha conta<small>'+esc(em.replace(/^(.{2}).*(@.*)$/,'$1•••$2'))+'</small></button><button class="abBt s" id="abCriar">✨ Criar conta nova</button>';
+  else bx.innerHTML='<button class="abBt p" id="abCriar">✨ Criar conta<small>É grátis · leva 1 minuto</small></button><button class="abBt s" id="abEntrar">🔑 Já tenho conta</button>';
+  bx.innerHTML+='<div class="abRod">💼 Trabalhe · 🏠 compre casa e carro · 🤝 faça amigos · 🍺 curta o bar</div>';
+  $('abCriar').onclick=()=>{FUN('criar');$('join').click()};
+  if($('abEntrar'))$('abEntrar').onclick=()=>{abrirConta(()=>abrirProvador(),false);modoConta('entrar');setTimeout(()=>{const e=$('contaEmail');(e.value?$('contaSenha'):e).focus()},60)};
+  try{if(sessionStorage.getItem('vila.outra')==='1'){sessionStorage.removeItem('vila.outra');$('contaEmail').value='';abrirConta(()=>abrirProvador(),false);modoConta('entrar');$('contaEmail').value=''}}catch(_){}
+  return}
+ const m=modo==='volta'&&d&&d.m,nome=m?m.nome:ult&&ult.nome,niv=m?(m.nivel||1):ult&&ult.nivel,sv=SERV_ON?SERV:(ult&&ult.serv)||1;AB.m=m||null;
+ bx.innerHTML=(nome?'<button class="abCont'+(m?'':' esp')+'" id="abCont"><canvas width="128" height="160"></canvas><div><small>'+(m?'▶️ Continuar como':'Entrando como…')+'</small><b>'+esc(nome)+'</b><span>⭐ Nível '+(niv||1)+(SERV_ON||ult&&ult.serv>1?' · 🌐 Server '+sv:'')+'</span></div><i>'+(m?'▶':'')+'</i></button>'
+  :'<button class="abCont esp" id="abCont"><div><small>Só um instante…</small><b>Abrindo sua conta</b></div><i></i></button>')
+  +'<div class="abLinks">'+(SERV_ON?'<a id="abTroca">🌐 Trocar servidor</a>':'')+'<a id="abOutra">Entrar com outra conta</a></div>';
+ const cv=bx.querySelector('canvas'),vis=m?decode(m.visual):ult&&ult.v?decode(ult.v):null;if(cv&&vis){try{const g=cv.getContext('2d');drawPerson(g,64,236,vis,{s:5.2,dir:1})}catch(e){}}
+ $('abCont').onclick=()=>{if(!AB.m)return;const mm=AB.m;AB.m=null;try{Som.play('clique')}catch(e){}abFechar();aplicarPerfil(mm,false)};
+ if($('abTroca'))$('abTroca').onclick=async()=>{if(!AB.conta)return;abertura('carregando');let meus=[];try{meus=await sb.rpc('meus_personagens').then(r=>r.data||[])}catch(e){}
+  const n=await telaServidores(meus);SERV=n;try{localStorage.setItem('vila.serv',String(n))}catch(_){}abCarregaPerfil(await idNoServidor(AB.conta,n),Promise.resolve()).catch(()=>abertura('novo'))};
+ $('abOutra').onclick=()=>confirmar('🔑 Entrar com outra conta','Você vai sair desta conta neste celular. Seu progresso continua salvo nela.',async()=>{try{await sb.auth.signOut()}catch(e){}try{sessionStorage.setItem('vila.outra','1')}catch(_){}location.reload()})}
+// câmera passeando devagar pela cidade atrás da tela de título
+function abCamera(){const P=[[24,24,1.5],[23.8,33.8,1.35],[54,25,1.3],[90,22,1.25],[44,71,1.15],[111,67.5,1.3],[46,-9,1.1]],t0=performance.now();follow=null;
+ const f0=P[0];cam.x=T(f0[0]);cam.y=T(f0[1]);
+ const tick=now=>{if(!AB.el||eu)return;const dt=Math.max(0,now-t0),k=Math.floor(dt/10000)%P.length,f=P[k],fr=(dt%10000)/10000,z=Math.min(f[2]*Math.max(.8,cw/700),2.2);
+  const tx=T(f[0]+(fr-.5)*7),ty=T(f[1]);cam.x+=(tx-cam.x)*.025;cam.y+=(ty-cam.y)*.025;cam.z+=(z-cam.z)*.025;requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+async function abStats(){if(!ONLINE)return;try{const [l,tot]=await Promise.all([listaServidores().catch(()=>[]),sb.from('moradores').select('*',{count:'exact',head:true})]);
+ const on=(l||[]).reduce((a,s)=>a+(+s.n||0),0),el=$('abStats');if(!el)return;
+ el.innerHTML='<span>🏘️ <b>'+(tot.count||0).toLocaleString('pt-BR')+'</b> moradores</span>'+(on?'<span class="vd">🟢 <b class="vd">'+on+'</b> jogando agora</span>':'')}catch(e){}}
+setInterval(()=>{if(eu&&AB.el)abFechar()},1000);
 
 /* ----- estacionar em qualquer lugar da rua, carona e botões do carro ----- */
 const parados=new Map();
@@ -9192,24 +9250,23 @@ const ehAdm=id=>id&&(eu&&id===eu.id?!!eu.admin:!!(perfis.get(id)&&perfis.get(id)
 function tagAdm(c,x,y){c.save();c.font='700 6.5px Fredoka, sans-serif';c.textAlign='center';const w=c.measureText('🛡️ ADM').width+8;c.fillStyle='#d63031';rr(c,x-w/2,y-6,w,9,4);c.fill();c.strokeStyle='#ffd23f';c.lineWidth=.8;c.stroke();c.fillStyle='#fff';c.fillText('🛡️ ADM',x,y+.8);c.restore()}
 function avisoGeral(){abrirForm('📢 Aviso para a cidade','<label class="fl">Mensagem (aparece grande na tela de todos da sala)</label><input id="avT" maxlength="90" placeholder="ex.: Evento no bar às 21h!"><div class="grid" style="grid-template-columns:1fr"><button class="btn" id="avE">📢 Enviar aviso</button></div>',()=>{$('avE').onclick=()=>{const t=$('avT').value.trim();if(!t)return;emitEv('anuncio',{t:t.slice(0,90)});bannerGrande('📢 AVISO DO ADMIN',esc(t));$('mForm').classList.add('hidden')}})}
 /* ----- provador / entrar ----- */
-function abrirProvador(){$('enter').textContent='Entrar na cidade';renderProv();$('mProv').classList.remove('hidden');setTimeout(()=>$('provName').focus(),50)}
-let contaModo='nova',contaDepois=null;
-function modoConta(m){contaModo=m;$('ctNova').className=m==='nova'?'on':'';$('ctEntrar').className=m==='entrar'?'on':'';$('contaSenha2').style.display=m==='nova'?'':'none';
+function abrirProvador(){$('provPasso').classList.toggle('hidden',!!eu);$('enter').textContent='Entrar na cidade';renderProv();$('mProv').classList.remove('hidden');setTimeout(()=>$('provName').focus(),50)}
+let contaModo='nova',contaDepois=null,contaVinc=false;
+function modoConta(m){contaModo=m;$('ctNova').className=m==='nova'?'on':'';$('ctEntrar').className=m==='entrar'?'on':'';$('contaPasso').style.display=m==='nova'&&!contaVinc?'':'none';$('contaTit').textContent=m==='nova'?(contaVinc?'Salve seu progresso':'Crie sua conta'):'Entrar na sua conta';
+ if(m==='entrar'&&!$('contaEmail').value)$('contaEmail').value=abEmail();
  $('contaEsqueci').style.display=m==='entrar'?'':'none';$('contaOk').textContent=m==='nova'?'Criar conta':'Entrar';$('contaSenha').autocomplete=m==='nova'?'new-password':'current-password'}
-function abrirConta(depois,vincular){contaDepois=depois;modoConta('nova');
- $('contaTit').textContent=vincular?'Salve seu progresso':'Crie sua conta';
+function abrirConta(depois,vincular){contaDepois=depois;contaVinc=!!vincular;modoConta('nova');
  $('contaSub').textContent=vincular?'Você está jogando sem conta. Se limpar o navegador ou trocar de celular, perde tudo. Crie a conta e continue com tudo que já tem.':'Com a conta, seu morador, dinheiro, casa e carros ficam salvos em qualquer celular.';
- $('mConta').classList.remove('hidden');setTimeout(()=>$('contaEmail').focus(),50)}
+ $('mConta').classList.remove('hidden');setTimeout(()=>{const e=$('contaEmail');(contaModo==='entrar'&&e.value?$('contaSenha'):e).focus()},50)}
+$('contaOlho').onclick=()=>{const i=$('contaSenha'),v=i.type==='password';i.type=v?'text':'password';$('contaOlho').textContent=v?'🙈':'👁️'};
 $('ctNova').onclick=()=>modoConta('nova');$('ctEntrar').onclick=()=>modoConta('entrar');$('contaX').onclick=()=>$('mConta').classList.add('hidden');
 $('contaEsqueci').onclick=()=>{const e=$('contaEmail').value.trim();if(!e){toast('Escreva seu e-mail primeiro.');return}acao(async()=>{await api.esqueci(e);toast('📧 Mandamos um link para trocar a senha no seu e-mail.',5000)})};
 $('contaOk').onclick=()=>{const e=$('contaEmail').value.trim(),p=$('contaSenha').value;
  if(!/^\S+@\S+\.\S+$/.test(e)){toast('Escreva um e-mail válido.');return}if(p.length<6){toast('A senha precisa ter pelo menos 6 caracteres.');return}
- if(contaModo==='nova'&&p!==$('contaSenha2').value){toast('As senhas não são iguais.');return}
- acao(async()=>{const id=contaModo==='nova'?await api.cadastrar(e,p):await api.entrar(e,p);$('mConta').classList.add('hidden');
+ acao(async()=>{const id=contaModo==='nova'?await api.cadastrar(e,p):await api.entrar(e,p);$('mConta').classList.add('hidden');try{localStorage.setItem('vt_email',e)}catch(_){}
   toast(contaModo==='nova'?'✅ Conta criada! Seu progresso está salvo.':'✅ Bem-vindo(a) de volta!',3500);
-  const cid=await escolherServidor(id);if(SERV_ON){await carregarCasas();await carregarVagas()}
-  if(eu&&eu.id===cid){contaDepois=null;return}
-  const m=await api.perfil(cid);if(m){if(m.banido){toast('Você foi banido da cidade.',6000);return}await aplicarPerfil(m,false)}else abrirProvador();contaDepois=null})};
+  const cid=await escolherServidor(id);if(eu&&eu.id===cid){contaDepois=null;return}
+  const [m]=await Promise.all([api.perfil(cid),SERV_ON?carregarCasas():0,SERV_ON?carregarVagas():0]);if(m){abFechar();if(m.banido){toast('Você foi banido da cidade.',6000);return}await aplicarPerfil(m,false)}else abrirProvador();contaDepois=null})};
 $('join').onclick=async()=>{if(ONLINE){let c=null;try{c=await api.conta()}catch(e){}if(!c||c.anon){abrirConta(abrirProvador,false);return}}abrirProvador()};
 /* ----- tutorial ----- */
 const TUTO=[
