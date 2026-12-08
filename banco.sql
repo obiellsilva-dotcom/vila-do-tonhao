@@ -2280,6 +2280,7 @@ declare m public.moradores; multa integer;
 begin
   m := _eu();
   if m.trabalho is null or m.trabalho = 'pescador' then return json_build_object('multa', 0, 'eu', _estado(m.id)); end if;
+  if m.nivel < 5 then return json_build_object('multa', 0, 'eu', _estado(m.id)); end if;  -- iniciante não paga multa
   multa := least(25, m.dinheiro);
   update moradores set dinheiro = dinheiro - multa where id = m.id;
   return json_build_object('multa', multa, 'eu', _estado(m.id));
@@ -2456,6 +2457,8 @@ begin
   extra := greatest(0, m.nivel - t.nivel_min);
   pago  := round(t.salario / 6.0 * (1 + 0.06 * extra));
   ganho := greatest(1, round(t.xp / 5.0 * (1 + 0.04 * extra)));  -- XP por tarefa (era /6, /20, /10, /4)
+  -- começo mais rápido: XP em dobro/triplo nos primeiros níveis
+  ganho := round(ganho * case when m.nivel <= 1 then 3 when m.nivel = 2 then 2.5 when m.nivel <= 4 then 2 else 1 end);
   if t.id = 'pescador' then pago := 0; peixes_ganhos := (random() < 0.6)::integer; end if;
   novo_xp := m.xp + ganho;
   novo_nivel := nivel_de(novo_xp);
