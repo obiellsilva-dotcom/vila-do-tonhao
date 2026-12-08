@@ -8506,6 +8506,8 @@ let PASSE=null;
 async function abrirPasse(){if(!eu)return;closePlace();$('mPasse').classList.remove('hidden');$('psLista').innerHTML='<div class="sub">Carregando…</div>';try{PASSE=await api.meuPasse()}catch(e){$('psLista').innerHTML='<div class="sub">'+esc(e.message||'Erro')+'</div>';return}pintaPasse()}
 // miniatura do prêmio: o próprio boneco do jogador vestindo a peça
 const PS_THUMB=new Map();
+// a foto do carro já chegou? (senão o jogo desenha um carrinho genérico no lugar)
+function carSprPronto(k){const m={natal:[SPR_NATAL,SPR_NATAL_M],fusca_ouro:[SPR_PANTERA,SPR_PANTERA_M],neon:[SPR_LAMBO,SPR_LAMBO_M],gto:[SPR_GTO],kombi_tonhao:[SPR_KT,SPR_KT_M]}[k];if(!m)return true;const r=(RODA_IMG[k]||[]).filter(i=>i&&i.tagName);return m.concat(r).every(i=>{LZP(i);return i.complete&&i.naturalWidth>0})}
 function thumbPremio(p,W){W=W||140;const key=JSON.stringify(p)+'|'+(eu&&eu.v?encode(eu.v):'')+'|'+W;const copia=src=>{const o=document.createElement('canvas');o.width=o.height=W;o.getContext('2d').drawImage(src,0,0);return o};if(PS_THUMB.has(key))return copia(PS_THUMB.get(key));
  const cv=document.createElement('canvas');cv.width=cv.height=W;const g=cv.getContext('2d'),k=W/140;
  try{if(p.dinheiro){g.textAlign='center';g.textBaseline='middle';g.font=`${(p.dinheiro>=10000?38:p.dinheiro>=3000?52:p.dinheiro>=1000?72:62)*k}px sans-serif`;g.fillText(p.dinheiro>=10000?'💰💎💰':p.dinheiro>=3000?'💰💰':'💰',W/2,W*.52);if(p.dinheiro>=10000){g.font=`${40*k}px sans-serif`;g.fillText('✨',W*.8,W*.2)}}
@@ -8515,7 +8517,7 @@ function thumbPremio(p,W){W=W||140;const key=JSON.stringify(p)+'|'+(eu&&eu.v?enc
    if(p.estampa!=null){v.estampa=p.estampa;v.roupa=0}for(const q in dd)if(p[q])v[q]=p[q][s0==='f'?1:0];
    const exN=p.extra?estilo('extra',v):'',peito=/corrente|perolas|cordao|pingente|colar|choker/i.test(exN),foco=p.chapeu||(p.extra&&!peito)?'cab':peito?'peito':p.calcado?'pe':'corpo',_=peito?(v.camisa=9,v.roupa=0,v.estampa=0):0,sc=foco==='cab'?4.4:foco==='peito'?3.6:foco==='pe'?3.2:2.6,oy=foco==='cab'?W*1.95:foco==='peito'?W*1.42:foco==='pe'?W*.72:W*1.04;
    g.save();g.translate(W/2,oy);g.scale(sc*k,sc*k);drawPersonReal(g,0,0,v,{cara:true});g.restore()}}catch(e){}
- if(p.carro&&CARS_PREMIUM[p.carro]){let vazio=true;try{const d=g.getImageData(0,0,W,W).data;for(let i=3;i<d.length;i+=28)if(d[i]>20){vazio=false;break}}catch(e){vazio=false}
+ if(p.carro&&CARS_PREMIUM[p.carro]){let vazio=!carSprPronto(p.carro);if(!vazio){vazio=true;try{const d=g.getImageData(0,0,W,W).data;for(let i=3;i<d.length;i+=28)if(d[i]>20){vazio=false;break}}catch(e){vazio=false}}
   if(vazio){clearTimeout(thumbPremio.t);if((thumbPremio.n=(thumbPremio.n||0)+1)<12)thumbPremio.t=setTimeout(()=>{if(!$('mPasse').classList.contains('hidden')&&PASSE)pintaPasse()},700);return copia(cv)}}
  PS_THUMB.set(key,cv);return copia(cv)}
 function pintaPasse(){const P=PASSE;if(!P||!P.temporada){$('psTit').textContent='Passe da Temporada';$('psTempo').textContent='A próxima temporada começa em breve!';$('psLista').innerHTML='';$('psComprar').innerHTML='';return}
