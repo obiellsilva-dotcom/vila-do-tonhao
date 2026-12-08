@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<!-- VERSAO_JOGO='v20261207a' -->
+<!-- VERSAO_JOGO='v20261208a' -->
 <meta charset="utf-8">
 <script>window.__erroCarga=0;try{addEventListener("error",function(e){var t=e&&e.target;if(t&&t.tagName==="SCRIPT"||e&&e.message)window.__erroCarga=1},true)}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -13,6 +13,26 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23ffc94a%22/%3E%3Ctext x=%2250%22 y=%2276%22 font-size=%2270%22 text-anchor=%22middle%22%3E%F0%9F%8D%BA%3C/text%3E%3C/svg%3E">
 <!-- fonte Fredoka guardada no próprio site (libs/): se a internet não alcança o Google, a tela de carregamento não trava -->
 <style>@font-face{font-family:'Fredoka';font-style:normal;font-weight:300 700;font-display:swap;src:url(libs/fredoka-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}@font-face{font-family:'Fredoka';font-style:normal;font-weight:300 700;font-display:swap;src:url(libs/fredoka-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}#trOps .trL{margin-top:8px;text-align:left}#trOps .trL small{display:block;opacity:.85;margin-bottom:4px}#trOps .trL>div{display:flex;flex-wrap:wrap;gap:6px}#trOps .btn{padding:6px 10px;font-size:13px}#trOps .trS{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;padding:0}#trOps .trS.on{border:3px solid #ffc94a;box-shadow:0 0 0 2px rgba(255,201,74,.35)}
+
+/* festa / moedas / XP */
+#festa{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,rgba(60,20,90,.55),rgba(0,0,0,.78));animation:fsIn .25s ease-out;font-family:Fredoka,sans-serif}
+#festa.sai{animation:fsOut .28s forwards}#festa canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#festa .fc{position:relative;z-index:1;width:min(88vw,420px);text-align:center;padding:26px 22px 22px;border-radius:28px;background:linear-gradient(160deg,#3b1b5c,#2a1240 60%,#1d0d2e);border:3px solid #ffd23f;box-shadow:0 0 0 6px rgba(255,210,63,.18),0 0 60px rgba(255,210,63,.55),0 20px 50px rgba(0,0,0,.6);animation:fcPop .55s cubic-bezier(.2,1.7,.4,1) both;overflow:hidden}
+#festa .fr{position:absolute;left:50%;top:70px;width:560px;height:560px;margin:-280px 0 0 -280px;background:repeating-conic-gradient(rgba(255,210,63,.16) 0 10deg,transparent 10deg 24deg);animation:fRay 9s linear infinite;pointer-events:none;-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%)}
+#festa .fi{position:relative;font-size:76px;line-height:1;animation:fiPop .7s .1s cubic-bezier(.2,1.8,.4,1) both;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+#festa .ft{position:relative;margin-top:8px;font-size:clamp(22px,6.8vw,36px);line-height:1.1;font-weight:700;color:#ffd23f;text-shadow:0 3px 0 #7a3a00,0 0 18px rgba(255,210,63,.6);letter-spacing:.5px}
+#festa .fg{position:relative;margin-top:6px;font-size:clamp(38px,11vw,54px);font-weight:700;color:#7dff6a;text-shadow:0 3px 0 #1d5a10,0 0 22px rgba(125,255,106,.6);animation:fgPulse 1s .5s ease-in-out infinite alternate}
+#festa .fp{position:relative;margin:12px 0 4px;display:flex;flex-direction:column;align-items:center;gap:6px}#festa .fp small{color:#e6d8ff;font-size:13px}
+#festa .ftit{display:inline-block;background:linear-gradient(135deg,#2b6cff,#7a3cff);border:3px solid #9fd0ff;border-radius:18px;padding:8px 22px;font-size:28px;font-weight:700;color:#fff;box-shadow:0 0 26px rgba(120,170,255,.85);animation:fgPulse 1s .5s ease-in-out infinite alternate}
+#festa .fx2{position:relative;margin-top:10px;color:#f3e8ff;font-size:16px;line-height:1.35}#festa .fx2 b{color:#ffd23f}
+#festa .fb{position:relative;margin-top:18px;width:100%;border:0;border-radius:16px;padding:14px;font:700 20px Fredoka,sans-serif;color:#3a1d10;background:linear-gradient(#ffe066,#f4b81c);box-shadow:0 5px 0 #b07a0a;animation:fbPulse 1.2s 1s ease-in-out infinite}
+@keyframes fsIn{from{opacity:0}}@keyframes fsOut{to{opacity:0}}@keyframes fcPop{from{transform:scale(.4);opacity:0}}@keyframes fiPop{from{transform:scale(0) rotate(-30deg)}}@keyframes fRay{to{transform:rotate(360deg)}}
+@keyframes fgPulse{to{transform:scale(1.07)}}@keyframes fbPulse{50%{transform:scale(1.04)}}
+.moedaV{position:fixed;left:0;top:0;z-index:96;font-size:22px;pointer-events:none;margin:-11px 0 0 -11px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+#money.pula{animation:dinPula .3s ease-out}#money.subindo{color:#d9ff7a;text-shadow:0 0 10px rgba(157,255,122,.9)}@keyframes dinPula{40%{transform:scale(1.22)}}
+.lvl{position:relative}.lvl i b{background:linear-gradient(90deg,#ffb020,#ffe066);box-shadow:0 0 6px rgba(255,210,63,.8);transition:width .6s cubic-bezier(.3,1.4,.5,1)}
+#lvl.xpUp{animation:xpUp .6s ease-out}@keyframes xpUp{30%{transform:scale(1.15);box-shadow:0 0 14px rgba(255,210,63,.9)}}
+body.jogando .lvl i{position:absolute;left:5px;right:5px;bottom:2px;width:auto!important;height:4px}body.jogando .lvl{padding-bottom:7px!important}
 </style>
 <style>
 :root{color-scheme:dark;--bg:#2b1a20;--panel:rgba(43,26,32,.9);--ink:#fff3e0;--gold:#ffc94a;--red:#d8432f;--muted:#d9bfae}
@@ -812,6 +832,6 @@ window.CIDADE_CONFIG = {
 };
 </script>
 
-<script>(function(){var f=0;function vai(){if(f)return;f=1;["libs/supabase-2.118.0.js","a/1ef0aca94e042736.js"].forEach(function(u){var e=document.createElement("script");e.src=u;e.async=false;e.onerror=function(){window.__erroCarga=1};document.body.appendChild(e)})}try{requestAnimationFrame(function(){setTimeout(vai,30)})}catch(e){}setTimeout(vai,400)})()</script>
+<script>(function(){var f=0;function vai(){if(f)return;f=1;["libs/supabase-2.118.0.js","a/c40c95550e5865ad.js"].forEach(function(u){var e=document.createElement("script");e.src=u;e.async=false;e.onerror=function(){window.__erroCarga=1};document.body.appendChild(e)})}try{requestAnimationFrame(function(){setTimeout(vai,30)})}catch(e){}setTimeout(vai,400)})()</script>
 </body>
 </html>
