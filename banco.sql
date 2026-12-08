@@ -4561,3 +4561,56 @@ end $$;
 revoke execute on function public._so_vip_compra() from public, anon, authenticated;
 drop trigger if exists so_vip_compra on public.pedidos;
 create trigger so_vip_compra before insert on public.pedidos for each row execute function public._so_vip_compra();
+-- Parte 31: contador ANÔNIMO de etapas (onde os jogadores desistem). Só um código aleatório do aparelho, sem nome, conta ou e-mail.
+create table if not exists public.funil (
+  disp  uuid not null,
+  etapa text not null,
+  em    timestamptz not null default now(),
+  primary key (disp, etapa)
+);
+create index if not exists funil_etapa_em on public.funil (etapa, em);
+alter table public.funil enable row level security;  -- ninguém lê direto; só pelas funções abaixo
+revoke all on public.funil from anon, authenticated;
+
+create or replace function public.funil_marca(p_disp uuid, p_etapa text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if p_disp is null or p_etapa is null
+     or p_etapa !~ '^(abriu|criar|entrou|login|tuto|m1|m2|mpulou|nv(2|3|5|10|20)|t(5|15|30|60)|loja|compra|d([1-9]|[12][0-9]|30))$' then
+    return;
+  end if;
+  -- etapas depois de "abriu" só contam para aparelhos que abriram nos últimos 60 dias (evita lixo)
+  if p_etapa <> 'abriu' and not exists (select 1 from funil where disp = p_disp and etapa = 'abriu' and em > now() - interval '60 days') then
+    return;
+  end if;
+  insert into funil (disp, etapa) values (p_disp, p_etapa) on conflict do nothing;
+  -- apaga registros com mais de 90 dias (de vez em quando, para não pesar)
+  if random() < 0.01 then delete from funil where em < now() - interval '90 days'; end if;
+end $$;
+
+-- relatório para o admin: aparelhos que abriram o jogo nos últimos p_dias dias e quantos chegaram em cada etapa
+create or replace function public.admin_funil(p_dias integer) returns json
+language plpgsql security definer set search_path = public as $$
+declare r json;
+begin
+  perform _adm();
+  with coorte as (
+    select disp, em from funil where etapa = 'abriu' and em > now() - make_interval(days => greatest(1, least(p_dias, 60)))
+  ), e as (
+    select f.etapa, count(*) n from funil f join coorte c using (disp) group by f.etapa
+  ), extra as (
+    select 'volta7' etapa, count(distinct f.disp) n from funil f join coorte c using (disp) where f.etapa ~ '^d[1-7]$'
+    union all
+    select 'volta30', count(distinct f.disp) from funil f join coorte c using (disp) where f.etapa ~ '^d'
+    union all
+    select 'maduros1', count(*) from coorte where em < now() - interval '1 day'
+    union all
+    select 'maduros7', count(*) from coorte where em < now() - interval '7 days'
+  )
+  select coalesce(json_object_agg(etapa, n), '{}'::json) into r from (select * from e union all select * from extra) x;
+  return r;
+end $$;
+
+revoke execute on function public.funil_marca(uuid, text), public.admin_funil(integer) from public;
+grant execute on function public.funil_marca(uuid, text) to anon, authenticated;
+grant execute on function public.admin_funil(integer) to authenticated;

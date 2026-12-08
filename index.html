@@ -5703,6 +5703,7 @@ const api=ONLINE?(()=>{
   admFeedbacks:()=>rpc('admin_feedbacks'),
   admResolver:(tp,id)=>rpc('admin_resolver',{p_tipo:tp,p_id:id}),
   admContagem:()=>rpc('admin_contagem'),
+  admFunil:d=>rpc('admin_funil',{p_dias:d}),
   rpcLivre:(fn,a)=>rpc(fn,a),
   denunciar:(id,m)=>rpc('denunciar',{p_alvo:id,p_motivo:m})
  }})():{
@@ -5850,8 +5851,18 @@ function aplicarEstado(e){
  refreshHud();
 }
 function tratar(r){if(!r)return r;if(r.bonus_hora)toast('⏰ +50 XP por 1 hora jogando!',4000);if(r.eu)aplicarEstado(r.eu);if(r.subiu>0)subiuNivel(r.premio);if(r.morreu)morreu();return r}
+// 📊 contador ANÔNIMO de etapas (onde os jogadores desistem): só um código aleatório do aparelho, sem nome, conta ou e-mail
+const FUN=(()=>{let id=null,d0=null,feito={};const hoje=()=>new Date(Date.now()-3*36e5).toISOString().slice(0,10);
+ try{id=localStorage.getItem('vt_disp');if(!id||!/^[0-9a-f-]{36}$/.test(id)){id=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));localStorage.setItem('vt_disp',id)}
+  d0=localStorage.getItem('vt_d0');if(!d0){d0=hoje();localStorage.setItem('vt_d0',d0)}feito=JSON.parse(localStorage.getItem('vt_fun')||'{}')||{}}catch(e){}
+ const marca=e=>{if(!ONLINE||!sb||!id||feito[e])return Promise.resolve();feito[e]=1;try{localStorage.setItem('vt_fun',JSON.stringify(feito))}catch(_){}
+  return sb.rpc('funil_marca',{p_disp:id,p_etapa:e}).then(r=>{if(r&&r.error){delete feito[e];try{localStorage.setItem('vt_fun',JSON.stringify(feito))}catch(_){}}},()=>{delete feito[e]})};
+ marca('abriu').then(()=>{if(d0){const n=Math.round((Date.parse(hoje())-Date.parse(d0))/864e5);if(n>=1&&n<=30)marca('d'+n)}});
+ // tempo jogando (soma de todos os dias, só com o jogo aberto na tela)
+ setInterval(()=>{if(!eu||document.hidden)return;let m=0;try{m=(+localStorage.getItem('vt_min')||0)+1;localStorage.setItem('vt_min',m)}catch(_){return}if([5,15,30,60].includes(m))marca('t'+m)},60000);
+ return marca})();
 function subiuNivel(premio){
- Som.play('nivel');
+ Som.play('nivel');if([2,3,5,10,20].includes(eu.nivel))FUN('nv'+eu.nivel);
  floatText(eu.x,eu.y-44,'⭐ NÍVEL '+eu.nivel+'!','#ffc94a');say(eu,'🎉 Nível '+eu.nivel+'!',4,true);
  const libera=Object.values(JOBS).filter(j=>j.nivel_min===eu.nivel).map(j=>j.nome);
  festa({ic:'⭐',tit:'NÍVEL '+eu.nivel+'!',grande:premio?'+'+money(premio):'',txt:libera.length?'🔓 Liberou: <b>'+libera.join(', ')+'</b>':'Continue trabalhando para liberar empregos melhores!',bt:'Bora! 🚀',auto:6});
@@ -6162,8 +6173,8 @@ async function aplicarPerfil(m,anunciar){window.__entrou=1;
  await carregarVagas();for(const [id,i] of vagasInfo)if(i.morador===eu.id)eu.parked=id;
  if(m.trabalho&&JOBS[m.trabalho]){const J=JOBS[m.trabalho];iniciarTurno(m.trabalho,Date.parse(m.trabalho_inicio),J.duracao)}
  conectar();if(souVip())later(5,()=>emitEv('chegou',{}));setTimeout(cobrarAluguel,6000);
- if(anunciar){say(eu,'Cheguei! Cadê o bar?',4,true);log(`🏠 ${m.nome} chegou na cidade!`);eu.tutoPend=true;setTimeout(tutorial,1200)}
- else{toast(`Bem-vindo(a) de volta, ${m.nome}! 💰 ${money(m.dinheiro)} · ⭐ nível ${m.nivel}`,3500);}
+ if(anunciar){FUN('entrou');say(eu,'Cheguei! Cadê o bar?',4,true);log(`🏠 ${m.nome} chegou na cidade!`);eu.tutoPend=true;setTimeout(tutorial,1200)}
+ else{FUN('login');toast(`Bem-vindo(a) de volta, ${m.nome}! 💰 ${money(m.dinheiro)} · ⭐ nível ${m.nivel}`,3500);}
  refreshHud();
 }
 function refreshHud(){
@@ -8499,11 +8510,11 @@ function comprarPix(id){if(PRODUTOS[id]&&PRODUTOS[id].vip&&!souVip()){toast('�
   const r=await api.pix(id);closePlace();document.querySelectorAll('.modal:not(.hidden)').forEach(m=>{if(m.id!=='mLoja')m.classList.add('hidden')});$('mLoja').classList.remove('hidden');$('lojaItens').classList.add('hidden');$('lojaTabs').classList.add('hidden');$('lojaPix').classList.remove('hidden');
   $('pixTit').textContent=nome+' · '+reais(P.preco);$('pixQr').src='data:image/png;base64,'+r.qr_base64;$('pixCod').value=r.qr;$('pixStatus').textContent='⏳ Aguardando pagamento… pague no app do banco.';
   clearInterval(pixTimer);const ini=Date.now();pixTimer=setInterval(async()=>{if(Date.now()-ini>30*60e3){clearInterval(pixTimer);$('pixStatus').textContent='⌛ Esse Pix expirou. Gere outro.';return}
-   const pd=await api.pedido(r.pedido).catch(()=>null);if(pd&&pd.status==='entregue'){clearInterval(pixTimer);$('pixStatus').textContent='✅ Pagamento confirmado! Item liberado.';Som.play('nivel');
+   const pd=await api.pedido(r.pedido).catch(()=>null);if(pd&&pd.status==='entregue'){clearInterval(pixTimer);FUN('compra');$('pixStatus').textContent='✅ Pagamento confirmado! Item liberado.';Som.play('nivel');
     const m=await api.perfil(eu.id);if(m){aplicarEstado(m);eu.vip_ate=m.vip_ate;eu.pets=m.pets||[];eu.pet=m.pet}emitEv('perfil',{});toast('🎉 '+nome+' liberado! Obrigado por apoiar a cidade!',6000);setTimeout(abrirLoja,2500)}},4000)}))}
 $('pixCopiar').onclick=()=>copy($('pixCod').value,'Código Pix copiado! Cole no app do banco.');
 $('pixVoltar').onclick=()=>{clearInterval(pixTimer);abrirLoja()};
-$('zloja').onclick=abrirLoja;
+$('zloja').onclick=()=>{FUN('loja');abrirLoja()};
 // ===== Google Play (compras dentro do app da Play Store) =====
 const PLAY={svc:null};const skuDe=id=>id.toLowerCase();
 const PLAY_DIAG=[];
@@ -8523,6 +8534,7 @@ async function iniciarPlay(){if(window.AndroidPlay&&NO_APP){iniciarPlayNativo();
 function diagPlay(){confirmar('🔧 Diagnóstico da loja','<div style="font-size:12px;word-break:break-all;text-align:left">'+PLAY_DIAG.map(esc).join('<br>')+'</div>')}
 async function entregaPlay(sku,token,quieto){const {data,error}=await sb.functions.invoke('swift-api',{body:{sku,token}});let erro=data&&data.erro;if(error){try{erro=(await error.context.json()).erro}catch(_){erro=error.message}}
  if(erro){if(!quieto)throw new Error(erro);return false}
+ FUN('compra');
  if(data.consumir&&PLAY.svc){try{if(PLAY.svc.nativo)window.AndroidPlay.consumir(token);else await PLAY.svc.consume(token)}catch(e){}}
  const m=await api.perfil(eu.id);if(m){aplicarEstado(m);eu.vip_ate=m.vip_ate;eu.pets=m.pets||[];eu.pet=m.pet}emitEv('perfil',{});return true}
 function comprarPlay(id){const P=PRODUTOS[id];if(P&&P.vip&&!souVip()){toast('👑 Os pets VIP são só para quem é VIP.',3000);return}if(!PLAY.svc||P.semPlay){toast('Esse item ainda não está à venda no app.',3000);return}const nome=P.nome||(P.din?money(P.din)+' do jogo':P.pet?PETS[P.pet].nome:CARS_PREMIUM[P.carro].nome);
@@ -8650,7 +8662,7 @@ $('zjobs').onclick=()=>{if(!eu)return;const lista=Object.entries(JOBS).filter(([
 async function boasVindas(){if(eu)return;$('join').classList.add('hidden');const el=document.createElement('div');el.id='boasvindas';
  el.innerHTML='<div class="bvL"><div class="bvT">🟢 Online agora</div><div id="bvLista">Carregando…</div></div><div class="bvR"><div style="font-size:40px">🍺</div><b style="font-size:18px">Vila do Tonhão</b><div class="bvS">Crie seu personagem, trabalhe, faça amigos e curta o bar!</div><button class="btn big" id="bvCriar">✨ Criar minha conta</button><button class="btn ghost" id="bvEntrar">Já tenho conta</button><div class="bvS" id="bvTot"></div></div>';
  document.body.appendChild(el);
- $('bvCriar').onclick=()=>$('join').click();
+ $('bvCriar').onclick=()=>{FUN('criar');$('join').click()};
  $('bvEntrar').onclick=()=>{abrirConta(()=>abrirProvador(),false);modoConta('entrar')};
  if(!ONLINE){$('bvEntrar').classList.add('hidden');$('bvLista').innerHTML='<div class="bvS">Entre para ver quem está jogando!</div>';return}
  try{const lim=new Date(Date.now()-6*60e3).toISOString(),[on,tot]=await Promise.all([sb.from('moradores').select('nome,nivel,vip_ate,foto',{count:'exact'}).gt('visto_em',lim).order('nivel',{ascending:false}).limit(12),sb.from('moradores').select('*',{count:'exact',head:true})]);
@@ -9012,15 +9024,28 @@ async function admFeedbacks(){abrirForm('💬 Ideias e problemas','<div id="admL
   box.appendChild(c)}}
 
 /* ----- painel do administrador ----- */
+async function admFunil(d){let r;try{r=await api.admFunil(d)}catch(e){toast('❌ '+e.message,4000);return}r=r||{};const g=k=>r[k]|0;
+ const novos=Math.max(0,g('abriu')-g('login')),base=Math.max(1,g('entrou'));
+ const L=[['🌐 Abriram o jogo (aparelho novo)',novos,Math.max(1,novos)],['👆 Tocaram em "Criar conta"',g('criar'),Math.max(1,novos)],['🧍 Criaram o personagem e entraram',g('entrou'),Math.max(1,novos)],null,
+  ['📖 Passaram do tutorial',g('tuto'),base],['🎯 Missão 1 (primeiro dinheiro)',g('m1'),base],['🥖 Missão 2 (comer na padaria)',g('m2'),base],['⏭️ Pularam a missão',g('mpulou'),base],null,
+  ['⏱️ Jogaram 5 min',g('t5'),base],['⏱️ Jogaram 15 min',g('t15'),base],['⏱️ Jogaram 30 min',g('t30'),base],['⏱️ Jogaram 1 hora',g('t60'),base],null,
+  ['⭐ Nível 2',g('nv2'),base],['⭐ Nível 3',g('nv3'),base],['⭐ Nível 5',g('nv5'),base],['⭐ Nível 10',g('nv10'),base],null,
+  ['🔁 Voltaram no dia seguinte',g('d1'),Math.max(1,g('maduros1'))],['🔁 Voltaram em até 7 dias',g('volta7'),Math.max(1,g('maduros1'))],null,
+  ['💎 Abriram a loja VIP',g('loja'),Math.max(1,g('abriu'))],['💳 Compraram',g('compra'),Math.max(1,g('abriu'))]];
+ const linha=x=>{if(!x)return'<div style="height:6px"></div>';const p=Math.min(100,Math.round(x[1]*100/x[2]));const cor=p>=60?'#2ecc71':p>=30?'#ffd23f':'#ff6b6b';
+  return`<div style="margin:3px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${x[0]}</span><b>${x[1]} <small style="opacity:.7">(${p}%)</small></b></div><div style="height:7px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden"><div style="height:100%;width:${p}%;background:${cor}"></div></div></div>`};
+ abrirForm('📊 Onde os jogadores desistem',`<div class="grid" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:8px">${[1,7,30].map(n=>`<button class="btn${n===d?'':' ghost'}" data-fd="${n}">${n===1?'Hoje':n+' dias'}</button>`).join('')}</div>
+  <p class="hint" style="margin:0 0 6px">Aparelhos que abriram o jogo ${d===1?'nas últimas 24 h':'nos últimos '+d+' dias'}. É anônimo: não guarda nome nem conta. Quem já tinha conta: <b>${g('login')}</b>. As % depois do personagem são sobre quem entrou.</p>${L.map(linha).join('')}
+  <p class="hint" style="margin:8px 0 0">A etapa com a <b>maior queda</b> é onde mais gente desiste.</p>`,box=>{box.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>admFunil(+b.dataset.fd))})}
 function painelAdmin(){if(!eu||!eu.admin)return;
  const nomes=[...others.values()].filter(o=>o.seen).map(o=>o.nome);
- abrirForm('🛡️ Painel do Admin',`<div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:8px"><button class="btn" id="aDen" style="background:#d63031;color:#fff">🚨 Denúncias (${ADM.den})</button><button class="btn" id="aFb">💬 Ideias (${ADM.fb})</button></div>${SERV_ON?'<button class="btn" id="aServ" style="width:100%;margin-bottom:8px">🌐 Servidores (resumo do mês e abrir novos)</button>':''}<label class="fl">Jogador (nome exato)</label><input id="aNome" list="aLista" placeholder="Nome do jogador"><datalist id="aLista">${nomes.map(n=>'<option value="'+esc(n)+'">').join('')}</datalist>
+ abrirForm('🛡️ Painel do Admin',`<div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:8px"><button class="btn" id="aDen" style="background:#d63031;color:#fff">🚨 Denúncias (${ADM.den})</button><button class="btn" id="aFb">💬 Ideias (${ADM.fb})</button></div><button class="btn" id="aFun" style="width:100%;margin-bottom:8px;background:#2b6cff;color:#fff">📊 Onde os jogadores desistem</button>${SERV_ON?'<button class="btn" id="aServ" style="width:100%;margin-bottom:8px">🌐 Servidores (resumo do mês e abrir novos)</button>':''}<label class="fl">Jogador (nome exato)</label><input id="aNome" list="aLista" placeholder="Nome do jogador"><datalist id="aLista">${nomes.map(n=>'<option value="'+esc(n)+'">').join('')}</datalist>
  <label class="fl">Valor (dinheiro, dias de VIP, nível, nº da casa ou minutos de silêncio)</label><input id="aVal" inputmode="numeric" placeholder="ex.: 5000">
  <div class="fx"><div><label class="fl">Pet</label><select id="aPet">${Object.keys(PETS).filter(k=>!PETS[k].vip).map(k=>'<option value="'+k+'">'+PETS[k].ic+' '+PETS[k].nome+'</option>').join('')}</select></div><div><label class="fl">Carro</label><select id="aCar">${Object.keys(CARS_PREMIUM).concat(Object.keys(CARS).filter(k=>!CARS_PREMIUM[k])).filter((v,i,a)=>a.indexOf(v)===i).map(k=>'<option value="'+k+'">'+(CARS[k]||CARS_PREMIUM[k]).nome+'</option>').join('')}</select></div></div>
  <div class="grid"><button class="btn" data-a="dinheiro">💰 Dar dinheiro</button><button class="btn" data-a="tirar">💸 Tirar dinheiro</button><button class="btn" data-a="vip">👑 Dar VIP (dias)</button><button class="btn" data-a="nivel">⭐ Definir nível</button><button class="btn" data-a="pet">🐾 Dar pet</button>
  <button class="btn" data-a="carro">🚗 Dar carro</button><button class="btn" data-a="casa">🏠 Dar casa (nº)</button><button class="btn ghost" data-a="tirar_casa">🏚️ Tirar casa</button><button class="btn ghost" data-a="expulsar">👢 Expulsar</button>
  <button class="btn ghost" data-a="silenciar">🔇 Silenciar (min)</button><button class="btn ghost" data-a="dessilenciar">🔈 Tirar silêncio</button><button class="btn ghost" data-a="banir" style="color:#ff6b6b">🚫 Banir</button><button class="btn ghost" data-a="desbanir">✅ Desbanir</button></div><div class="grid" style="grid-template-columns:1fr"><button class="btn" id="aAviso" style="background:#d63031;color:#fff">📢 Aviso para toda a cidade</button></div>`,
- box=>{$('aAviso').onclick=avisoGeral;$('aDen').onclick=()=>admDenuncias(false);$('aFb').onclick=admFeedbacks;{const b=$('aServ');if(b)b.onclick=admServidores}admContagem().then(()=>{if($('aDen'))$('aDen').textContent='🚨 Denúncias ('+ADM.den+')';if($('aFb'))$('aFb').textContent='💬 Ideias ('+ADM.fb+')'});box.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const n=$('aNome').value.trim(),v=$('aVal').value.trim(),a=b.dataset.a;if(!n){toast('Escreva o nome do jogador.');return}
+ box=>{$('aAviso').onclick=avisoGeral;$('aFun').onclick=()=>admFunil(7);$('aDen').onclick=()=>admDenuncias(false);$('aFb').onclick=admFeedbacks;{const b=$('aServ');if(b)b.onclick=admServidores}admContagem().then(()=>{if($('aDen'))$('aDen').textContent='🚨 Denúncias ('+ADM.den+')';if($('aFb'))$('aFb').textContent='💬 Ideias ('+ADM.fb+')'});box.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const n=$('aNome').value.trim(),v=$('aVal').value.trim(),a=b.dataset.a;if(!n){toast('Escreva o nome do jogador.');return}
   const alvo=[...others.values()].find(o=>o.nome.toLowerCase()===n.toLowerCase());
   if(a==='expulsar'){if(!alvo){toast(n+' não está na sua sala agora.');return}emitEv('kick',{para:alvo.id});toast('👢 '+n+' foi expulso(a).');return}
   const acaoS=a==='tirar'?'dinheiro':a,val=a==='tirar'?-Math.abs(+v||0):a==='pet'?$('aPet').value:a==='carro'?$('aCar').value:a==='silenciar'?(+v||60):v;
@@ -9164,7 +9189,7 @@ const TUTO=[
 let tutoI=0;
 function tutoMostra(){const st=TUTO[tutoI];$('tutoTxt').innerHTML=st[1];$('tutoImg').innerHTML=st[2]||'';$('tutoDots').innerHTML=TUTO.map((_,i)=>'<i class="'+(i===tutoI?'on':'')+'"></i>').join('');$('tutoProx').textContent=tutoI===0?'Começar tour ›':tutoI===TUTO.length-1?'Bora jogar! ✓':'Próximo ›';$('tutoPular').classList.toggle('hidden',tutoI===TUTO.length-1);
  if(st[0]&&FOCUS[st[0]]){follow=null;const f=FOCUS[st[0]];cam.x=T(f[0]);cam.y=T(f[1]);cam.z=Math.min(f[2]*Math.max(.8,cw/700),2.2)}else if(eu){follow=eu}}
-function tutoFim(){$('tuto').classList.add('hidden');if(eu&&eu.tutoPend){eu.tutoPend=false;if(msAtiva())later(.6,()=>{bannerGrande('🎯 SUA PRIMEIRA MISSÃO!','Siga o cartão dourado e a seta. Bônus de R$ 100!');Som.play('clique')})}if(eu)follow=eu;try{localStorage.setItem('cidadeTonhao.tuto','1')}catch(e){}}
+function tutoFim(){$('tuto').classList.add('hidden');if(eu&&eu.tutoPend){FUN('tuto');eu.tutoPend=false;if(msAtiva())later(.6,()=>{bannerGrande('🎯 SUA PRIMEIRA MISSÃO!','Siga o cartão dourado e a seta. Bônus de R$ 100!');Som.play('clique')})}if(eu)follow=eu;try{localStorage.setItem('cidadeTonhao.tuto','1')}catch(e){}}
 function tutorial(){tutoI=0;$('tuto').classList.remove('hidden');tutoMostra()}
 $('tutoProx').onclick=()=>{if(++tutoI>=TUTO.length)tutoFim();else tutoMostra()};$('tutoPular').onclick=()=>{tutoFim()};
 /* ----- primeira missão: guia quem acabou de chegar até o primeiro dinheiro ----- */
@@ -9215,7 +9240,7 @@ function tourCidade(forcar){if(!eu||tourOn)return;const kk='cidadeTonhao.tour.'+
  pr();requestAnimationFrame(passo)}
 function msTarefa(){if(!eu||eu.missao!==0)return;msTar++;try{localStorage.setItem('cidadeTonhao.msTar',msTar)}catch(e){}msRender()}
 function msComprou(it){if(eu&&eu.missao===1&&it&&it.fome>0&&!msBusy)msPasso(2)}
-function msPasso(p,pulou){msBusy=true;api.missao(p).then(r=>{if(r&&r.eu)aplicarEstado(r.eu);eu.missao=r&&r.missao!=null?+r.missao:2;
+function msPasso(p,pulou){msBusy=true;api.missao(p).then(r=>{FUN(p===1?'m1':pulou?'mpulou':'m2');if(r&&r.eu)aplicarEstado(r.eu);eu.missao=r&&r.missao!=null?+r.missao:2;
   if(p===1){if(trabalho){api.largar().catch(()=>{});fecharTarefa();fimTurno()}Som.play('compra');festa({ic:'🎁',tit:'MISSÃO 1 COMPLETA!',grande:'+'+money(r.bonus||100),txt:'Bônus de boas-vindas! Agora vá comer alguma coisa na <b>Padaria</b>.',bt:'Bora! 🥖',auto:5})}
   else if(!pulou){closePlace();msPremioFinal()}
   if(eu.missao>=2)try{localStorage.removeItem('cidadeTonhao.msTar')}catch(e){}})
