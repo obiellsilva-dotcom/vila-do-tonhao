@@ -4639,3 +4639,20 @@ begin
 end $$;
 revoke execute on function public._happy() from public, anon;
 grant execute on function public._happy() to authenticated;
+
+-- Parte 33: contador anônimo aceita as etapas do tour (começou, terminou, pulou, deixou para depois)
+create or replace function public.funil_marca(p_disp uuid, p_etapa text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if p_disp is null or p_etapa is null
+     or p_etapa !~ '^(abriu|criar|entrou|login|tuto|m1|m2|mpulou|nv(2|3|5|10|20)|t(5|15|30|60)|loja|compra|tour_(ini|ok|pulou|depois)|d([1-9]|[12][0-9]|30))$' then
+    return;
+  end if;
+  -- etapas depois de "abriu" só contam para aparelhos que abriram nos últimos 60 dias (evita lixo)
+  if p_etapa <> 'abriu' and not exists (select 1 from funil where disp = p_disp and etapa = 'abriu' and em > now() - interval '60 days') then
+    return;
+  end if;
+  insert into funil (disp, etapa) values (p_disp, p_etapa) on conflict do nothing;
+  -- apaga registros com mais de 90 dias (de vez em quando, para não pesar)
+  if random() < 0.01 then delete from funil where em < now() - interval '90 days'; end if;
+end $$;
