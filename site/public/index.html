@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<!-- VERSAO_JOGO='v20261210b' -->
+<!-- VERSAO_JOGO='v20261210c' -->
 <meta charset="utf-8">
 <script>window.__erroCarga=0;try{addEventListener("error",function(e){var t=e&&e.target;if(t&&t.tagName==="SCRIPT"||e&&e.message)window.__erroCarga=1},true)}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -218,6 +218,14 @@ body:has(#zoom:not(.min)) #joy{display:none!important}
 .abCont.esp{opacity:.85}
 .abLinks{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;font-size:14px}.abLinks a{color:#ffe7a8;text-decoration:underline;cursor:pointer;padding:4px}
 .abRod{font-size:12px;opacity:.6;text-align:center}
+.abCar{width:100%;position:relative;overflow:hidden;border-radius:18px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.abTrilho{display:flex;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.abCard{flex:0 0 100%;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 6px;box-sizing:border-box;border-radius:18px;background:linear-gradient(135deg,var(--a),var(--b));border:2px solid rgba(255,255,255,.28);min-height:108px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.abCard canvas{width:96px;height:96px;flex:none}
+.abCard div{flex:1;min-width:0;text-align:left}.abCard b{display:block;font-size:20px;line-height:1.1;text-shadow:0 2px 0 rgba(0,0,0,.28)}.abCard span{display:block;font-size:13.5px;line-height:1.28;margin-top:4px;opacity:.95}
+.abCard em{display:inline-block;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.6px;background:rgba(0,0,0,.28);border-radius:999px;padding:2px 8px;margin-bottom:4px}
+.abDots{display:flex;justify-content:center;gap:6px;margin-top:7px}.abDots i{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.35);transition:all .3s}.abDots i.on{width:20px;background:#ffd23f}
+@media (max-height:700px){.abIco{display:none}.abCard{min-height:92px}.abCard canvas{width:80px;height:80px}}
 body.abOn #top,body.abOn #zoom,body.abOn #farolBtn,body.abOn #hhPill{visibility:hidden}
 .passo{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--gold);letter-spacing:.5px;margin:-2px 0 6px}.passo i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.15)}.passo i.on{background:var(--gold)}
 .senhaW{position:relative}.senhaW input{width:100%;padding-right:46px}.senhaW button{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:20px;cursor:pointer;padding:6px;opacity:.8}
@@ -879,6 +887,6 @@ window.CIDADE_CONFIG = {
 };
 </script>
 
-<script>(function(){var f=0;function vai(){if(f)return;f=1;["libs/supabase-2.118.0.js","a/93f2b75cb517c9d6.js"].forEach(function(u){var e=document.createElement("script");e.src=u;e.async=false;e.onerror=function(){window.__erroCarga=1};document.body.appendChild(e)})}try{requestAnimationFrame(function(){setTimeout(vai,30)})}catch(e){}setTimeout(vai,400)})()</script>
+<script>(function(){var f=0;function vai(){if(f)return;f=1;["libs/supabase-2.118.0.js","a/ed7e3a44fe90eb4f.js"].forEach(function(u){var e=document.createElement("script");e.src=u;e.async=false;e.onerror=function(){window.__erroCarga=1};document.body.appendChild(e)})}try{requestAnimationFrame(function(){setTimeout(vai,30)})}catch(e){}setTimeout(vai,400)})()</script>
 </body>
 </html>
