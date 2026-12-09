@@ -103,6 +103,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:26px;background-ima
 .code b{color:var(--gold);letter-spacing:1px;flex:1}
 .code .btn{font-size:13px;padding:5px 10px}
 .hint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.cfgChk{display:flex!important;align-items:center;gap:8px;font-size:13.5px;margin:8px 0 2px;cursor:pointer}.cfgChk input{width:20px;height:20px;accent-color:#ffc94a;flex:none;margin:0}
 .rowbtns{display:flex;gap:8px;margin-top:12px}
 .rowbtns .btn{flex:1}
 #storyImg{width:100%;max-width:300px;display:block;margin:0 auto;border-radius:14px;-webkit-touch-callout:default;user-select:auto}
@@ -574,7 +575,7 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
 <label>🎵 Volume da música <b id="cfgMusV"></b><input type="range" id="cfgMus" min="0" max="100"></label>
 <label>🔊 Volume dos efeitos <b id="cfgSfxV"></b><input type="range" id="cfgSfx" min="0" max="100"></label>
 <div>🖥️ Gráficos</div><div class="cfgg"><button data-g="baixo">Leve</button><button data-g="medio">Médio</button><button data-g="alto">Alto</button></div>
-<p class="hint">Leve: menos detalhe e 30 quadros por segundo, bom para celular fraco ou economizar bateria.</p>
+<p class="hint">Leve: menos detalhe na tela, bom para celular fraco ou para economizar bateria.</p><label class="cfgChk"><input type="checkbox" id="cfgGrafAuto"> Diminuir o gráfico automaticamente se o jogo ficar lento</label>
 <div>🕹️ Joystick</div><div class="cfgg cfgj"><button data-j="esq">⬅️ Esquerda</button><button data-j="dir">Direita ➡️</button></div>
 <label style="display:flex;flex-direction:row;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" id="cfgPerf" style="width:22px;height:22px;margin:0;flex:none;accent-color:#ffc94a"><span>📊 Mostrar desempenho</span></label>
 <button class="btn ghost hidden" id="cfgAdm" style="color:#ff6b6b">🛡️ Painel do Admin</button>
@@ -2919,6 +2920,8 @@ const cam={x:T(24),y:T(22.3),z:1};
 let follow=null,selected=null;
 const CFG={mus:60,sfx:50,graf:'medio'};try{Object.assign(CFG,JSON.parse(localStorage.getItem('cidadeTonhao.cfg')||'{}'))}catch(e){}
 if(CFG.graf==='auto')CFG.graf='medio';
+// o jogo não baixa mais o gráfico sozinho (só com a caixinha marcada): quem tinha sido baixado automaticamente volta para o Médio
+if(!CFG.grafMig){CFG.grafMig=1;if(!CFG.grafMao&&CFG.graf!=='medio')CFG.graf='medio';try{localStorage.setItem('cidadeTonhao.cfg',JSON.stringify(CFG))}catch(e){}}
 function salvaCfg(){try{localStorage.setItem('cidadeTonhao.cfg',JSON.stringify(CFG))}catch(e){}}
 // carimbo de luz (degradê redondo pronto): desenhar uma imagem é bem mais leve que criar um degradê novo para cada luz em todo quadro
 const LUZ_C={};function luzCarimbo(k='p'){if(LUZ_C[k])return LUZ_C[k];const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64),cor=k==='q'?'255,170,70':'0,0,0';gr.addColorStop(0,`rgba(${cor},1)`);gr.addColorStop(1,`rgba(${cor},0)`);g.fillStyle=gr;g.fillRect(0,0,128,128);return LUZ_C[k]=c}
@@ -5819,7 +5822,7 @@ const api=ONLINE?(()=>{
   async comercios(){return comLocal.lista()},async comprarComercio(id){return comLocal.comprarPonto(id)},async comRepor(id,it,n){return comLocal.repor(id,it,n)},async comPreco(id,it,v){return comLocal.preco(id,it,v)},
   async comRecolher(id){return comLocal.recolher(id)},async comNome(id,n){return comLocal.nome(id,n)},async comComprar(id,it){return comLocal.comprar(id,it)},
   async admin(){fail('Painel só funciona online.')},async roupas(){return(lme().roupas||[]).slice()},async comprarRoupa(p,i){const m=lme(),pr=precoRoupa(p.split('_')[0],i);if(m.dinheiro<pr)fail('Dinheiro insuficiente.');m.roupas=m.roupas||[];if(!m.roupas.includes(p+':'+i)){m.roupas.push(p+':'+i);m.dinheiro-=pr}lsave();return{eu:lest()}},async venderLoja(c){const m=lme();if(!CARS[c]||CARS[c].premium)fail('A concessionária não compra esse carro.');m.carros=m.carros.filter(x=>x!==c);if(m.carro===c)m.carro=null;const v=Math.floor(CARS[c].preco/2);m.dinheiro+=v;lsave();return{recebido:v,eu:lest()}},async propor(){fail('Venda entre jogadores só funciona online.')},async responder(){fail('Só online.')},
-  async missao(p){const m=lme();m.missao=m.missao||0;let bonus=0;if(p===1){if(m.missao!==0)fail('Essa missão já foi feita.');m.dinheiro+=100;bonus=100;m.missao=1}else m.missao=2;lsave();return{missao:m.missao,bonus,eu:lest()}},
+  async missao(p){const m=lme();m.missao=m.missao||0;let bonus=0;const k=Math.abs(p);if(p===1){if(m.missao!==0)fail('Essa missão já foi feita.');m.dinheiro+=100;bonus=100;m.missao=1}else if(k<=2)m.missao=2;else{if(m.missao!==k-1)fail('Faça a missão anterior primeiro.');if(p>0){bonus=[200,200,300,300,500,800,1500][k-3];m.dinheiro+=bonus}m.missao=k}lsave();return{missao:m.missao,bonus,eu:lest()}},
   async guardar(i){const m=lme(),it=LOJA[i];if(m.dinheiro<it.preco)fail('Dinheiro insuficiente. Vai trabalhar! 😅');m.mochila=m.mochila||{};if((m.mochila[i]||0)>=20)fail('Sua mochila já tem 20 desse item.');m.dinheiro-=it.preco;m.mochila[i]=(m.mochila[i]||0)+1;lsave();return{item:i,mochila:m.mochila,eu:lest()}},
   async abastecer(g){const m=lme();if(!m.carros.length)fail('Você não tem carro.');const c=Math.max(2,Math.ceil(precoTanque(m.carro||m.carros[0])*(100-g)/100));if(m.dinheiro<c)fail('Dinheiro insuficiente. Precisa de '+money(c)+'.');m.dinheiro-=c;m.gasolina=100;lsave();return{custo:c,eu:lest()}},
   async salvarGas(g){const m=lme();m.gasolina=g;lsave()},
@@ -5895,7 +5898,7 @@ function aplicarEstado(e){
  Object.assign(eu,{dinheiro:e.dinheiro,xp:e.xp,nivel:e.nivel,fome:+e.fome,sede:e.sede!=null?+e.sede:100,gas:e.gasolina!=null?+e.gasolina:(eu.gas??100),peixes:e.peixes,carros:(e.carros||[]).concat(e.vip_ate&&Date.parse(e.vip_ate)>Date.now()&&!(e.carros||[]).includes('neon')?['neon']:[]),carro:(()=>{const cs=(e.carros||[]).concat(e.vip_ate&&Date.parse(e.vip_ate)>Date.now()?['neon']:[]);if(eu.carro&&cs.includes(eu.carro)&&(eu.driving||!e.carro||!cs.includes(e.carro)))return eu.carro;return e.carro&&cs.includes(e.carro)?e.carro:(eu.carro&&cs.includes(eu.carro)?eu.carro:(cs[0]||null))})(),casa_id:e.casa_id,mortes:e.mortes||0,foto:e.foto||null,frase:e.frase||null,relacionamento:e.relacionamento||null,time_coracao:e.time_coracao||null,insta:e.insta||null,titulo:('titulo' in e)?(e.titulo||null):(eu.titulo||null)});
  refreshHud();
 }
-function tratar(r){if(!r)return r;if(r.bonus_hora)toast('⏰ +50 XP por 1 hora jogando!',4000);if(r.eu)aplicarEstado(r.eu);if(r.subiu>0)subiuNivel(r.premio);if(r.morreu)morreu();return r}
+function tratar(r){if(!r)return r;if(r.bonus_hora)toast('⏰ +50 XP por 1 hora jogando!',4000);if(r.eu)aplicarEstado(r.eu);if(r.subiu>0)subiuNivel(r.premio,r.subiu);if(r.morreu)morreu();return r}
 // 🍻 HAPPY HOUR no Bar do Tonhão: todo dia das 20h às 21h (horário de Brasília), tudo do bar pela metade (o servidor confere a hora)
 const HH={ini:20,fim:21};const hhAgora=()=>new Date(Date.now()-3*36e5);const happyOn=()=>{const h=hhAgora().getUTCHours();return h>=HH.ini&&h<HH.fim};
 const hhMinFalta=()=>{const d=hhAgora(),m=d.getUTCHours()*60+d.getUTCMinutes();return happyOn()?HH.fim*60-m:((HH.ini*60-m)+1440)%1440};
@@ -5931,8 +5934,8 @@ const FUN=(()=>{let id=null,d0=null,feito={};const hoje=()=>new Date(Date.now()-
  // tempo jogando (soma de todos os dias, só com o jogo aberto na tela)
  setInterval(()=>{if(!eu||document.hidden)return;let m=0;try{m=(+localStorage.getItem('vt_min')||0)+1;localStorage.setItem('vt_min',m)}catch(_){return}if([5,15,30,60].includes(m))marca('t'+m)},60000);
  return marca})();
-function subiuNivel(premio){
- Som.play('nivel');if([2,3,5,10,20].includes(eu.nivel))FUN('nv'+eu.nivel);
+function subiuNivel(premio,qt){
+ Som.play('nivel');{const de=eu.nivel-Math.max(1,qt|0);[2,3,5,10,20].forEach(n=>{if(n>de&&n<=eu.nivel)FUN('nv'+n)})}
  floatText(eu.x,eu.y-44,'⭐ NÍVEL '+eu.nivel+'!','#ffc94a');say(eu,'🎉 Nível '+eu.nivel+'!',4,true);
  const libera=Object.values(JOBS).filter(j=>j.nivel_min===eu.nivel).map(j=>j.nome);
  festa({ic:'⭐',tit:'NÍVEL '+eu.nivel+'!',grande:premio?'+'+money(premio):'',txt:libera.length?'🔓 Liberou: <b>'+libera.join(', ')+'</b>':'Continue trabalhando para liberar empregos melhores!',bt:'Bora! 🚀',auto:6});
@@ -6893,7 +6896,7 @@ function proxTarefa(){cancelAnimationFrame(tarAnim);if(trabalho&&trabalho.socorr
   const lim=document.createElement('button');lim.className='op';lim.textContent='↩️ Recomeçar';lim.onclick=()=>{tot=0;sp.textContent='R$ 0'};ops.append(lim,ent)}
 }
 // painel de trabalho enxuto: nome em cima, números em "pílulas", e a missão junto (sem caixa separada)
-function wkHtml(tit,chips){let ms='';if(msAtiva()&&!eu.tutoPend){ms=eu.missao===0?(trabalho&&trabalho.job==='policia'?'🎯 Missão: 1º pagamento 🎁':`🎯 Missão <b>${Math.min(msTar,MS_META)}/${MS_META}</b> → 🎁 R$ 100`):'🎯 Depois: encerre e vá comer 🥖'}
+function wkHtml(tit,chips){let ms='';const m2w=!msAtiva()&&msAtual2();if(m2w&&!m2w.alvo)ms=m2w.ic+' Missão: '+m2w.tit+' → 🎁 R$ '+m2w.b.toLocaleString('pt-BR');if(msAtiva()&&!eu.tutoPend){ms=eu.missao===0?(trabalho&&trabalho.job==='policia'?'🎯 Missão: 1º pagamento 🎁':`🎯 Missão <b>${Math.min(msTar,MS_META)}/${MS_META}</b> → 🎁 R$ 100`):'🎯 Depois: encerre e vá comer 🥖'}
  return `<div class="wkT">${tit}</div><div class="wkC">${chips.map(c=>'<span>'+c+'</span>').join('')}</div>`+(ms?`<div class="wkM">${ms}</div>`:'')}
 function wkSet(h){if(renderWork.h!==h){renderWork.h=h;$('workTxt').innerHTML=h}}
 function renderWork(){
@@ -8259,7 +8262,7 @@ addEventListener('keydown',()=>Som.iniciarMusica(),{once:true});
 const pintaSom=()=>{$('zsom').textContent=Som.on?'🔊':'🔇';$('zsom').setAttribute('aria-label',Som.on?'desligar todos os sons':'ligar os sons');
  $('zmus').textContent='🎵';$('zmus').classList.toggle('off',!Som.musica);$('zmus').setAttribute('aria-label',Som.musica?'desligar só a música':'ligar a música')};
 $('zsom').onclick=()=>{Som.toggle();pintaSom();Som.play('clique');toast(Som.on?'🔊 Sons ligados':'🔇 Todos os sons desligados',1500)};
-(()=>{const pinta=()=>{$('cfgMus').value=CFG.mus;$('cfgSfx').value=CFG.sfx;$('cfgMusV').textContent=CFG.mus+'%';$('cfgSfxV').textContent=CFG.sfx+'%';document.querySelectorAll('.cfgg button[data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===CFG.graf));document.querySelectorAll('.cfgj button').forEach(b=>b.classList.toggle('on',b.dataset.j===(CFG.joy||'dir')));$('cfgAdm').classList.toggle('hidden',!(eu&&eu.admin));$('cfgPerf').checked=!!CFG.perf};
+(()=>{const pinta=()=>{$('cfgMus').value=CFG.mus;$('cfgSfx').value=CFG.sfx;$('cfgMusV').textContent=CFG.mus+'%';$('cfgSfxV').textContent=CFG.sfx+'%';document.querySelectorAll('.cfgg button[data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===CFG.graf));$('cfgGrafAuto').checked=!!CFG.grafAuto;document.querySelectorAll('.cfgj button').forEach(b=>b.classList.toggle('on',b.dataset.j===(CFG.joy||'dir')));$('cfgAdm').classList.toggle('hidden',!(eu&&eu.admin));$('cfgPerf').checked=!!CFG.perf};
  $('zcfg').onclick=()=>{pinta();{const b=$('cfgServ');if(b){b.classList.toggle('hidden',!SERV_ON);b.textContent='🌐 Trocar de servidor (você está no Server '+SERV+')';b.onclick=trocarServidor}}$('cfgVip').innerHTML=souVip()?`👑 <b>Você é VIP</b> até ${new Date(eu.vip_ate).toLocaleDateString('pt-BR')}. Pegue o 🎁 presente do mês, vá para casa num toque e ganhe +50% de pontos no 🎟️ passe!`:'👑 <b>Seja VIP</b>: coroa azul, roupas e cores exclusivas, Lambordini, 🎁 presente todo mês, 🏠 ir para casa num toque e +50% de pontos no 🎟️ passe.'+(NO_APP?'':' Na 💎 Loja.');$('cfg').classList.remove('hidden')};$('cfgX').onclick=()=>$('cfg').classList.add('hidden');$('cfg').onclick=e=>{if(e.target.id==='cfg')$('cfg').classList.add('hidden')};
  $('cfgTuto').onclick=()=>{$('cfg').classList.add('hidden');tutorial()};
  $('cfgConta').onclick=async()=>{$('cfg').classList.add('hidden');if(!ONLINE){toast('Modo local: não precisa de conta.');return}const c=await api.conta();
@@ -8267,6 +8270,7 @@ $('zsom').onclick=()=>{Som.toggle();pintaSom();Som.play('clique');toast(Som.on?'
  $('cfgMus').oninput=e=>{CFG.mus=+e.target.value;salvaCfg();pinta()};
  $('cfgSfx').oninput=e=>{CFG.sfx=+e.target.value;Som.volSfx();salvaCfg();pinta()};
  document.querySelectorAll('.cfgg button[data-g]').forEach(b=>b.onclick=()=>{CFG.graf=b.dataset.g;CFG.grafMao=1;salvaCfg();resize();pinta()});
+ $('cfgGrafAuto').onchange=e=>{CFG.grafAuto=e.target.checked?1:0;salvaCfg();toast(CFG.grafAuto?'⚙️ O jogo vai diminuir o gráfico sozinho se ficar lento.':'⚙️ O gráfico fica do jeito que você escolher.',2800)};
  const joyLado=()=>document.body.classList.toggle('joyEsq',CFG.joy==='esq');joyLado();
  document.querySelectorAll('.cfgj button').forEach(b=>b.onclick=()=>{CFG.joy=b.dataset.j;salvaCfg();joyLado();pinta()});
  $('cfgExcluir').onclick=()=>{if(!eu){toast('Você ainda não tem conta.');return}$('cfg').classList.add('hidden');
@@ -9168,7 +9172,7 @@ async function admFeedbacks(){abrirForm('💬 Ideias e problemas','<div id="admL
 async function admFunil(d){let r;try{r=await api.admFunil(d)}catch(e){toast('❌ '+e.message,4000);return}r=r||{};const g=k=>r[k]|0;
  const novos=Math.max(0,g('abriu')-g('login')),base=Math.max(1,g('entrou'));
  const L=[['🌐 Abriram o jogo (aparelho novo)',novos,Math.max(1,novos)],['👆 Tocaram em "Criar conta"',g('criar'),Math.max(1,novos)],['🧍 Criaram o personagem e entraram',g('entrou'),Math.max(1,novos)],null,
-  ['📖 Passaram do tutorial',g('tuto'),base],['🎯 Missão 1 (primeiro dinheiro)',g('m1'),base],['🥖 Missão 2 (comer na padaria)',g('m2'),base],['⏭️ Pularam a missão',g('mpulou'),base],null,
+  ['📖 Passaram do tutorial',g('tuto'),base],['🎯 Missão 1 (primeiro dinheiro)',g('m1'),base],['🥖 Missão 2 (comer na padaria)',g('m2'),base],['⏭️ Pularam a missão',g('mpulou'),base],['⭐ Missão 3 (nível 3)',g('m3'),base],['💰 Missão 4 (juntar R$ 1.000)',g('m4'),base],['⭐ Missão 5 (nível 5)',g('m5'),base],['🤝 Missão 6 (fazer amigo)',g('m6'),base],['🛵 Missão 7 (1º veículo)',g('m7'),base],['🏠 Missão 8 (ter casa)',g('m8'),base],['⭐ Missão 9 (nível 10)',g('m9'),base],null,
   ['⏱️ Jogaram 5 min',g('t5'),base],['⏱️ Jogaram 15 min',g('t15'),base],['⏱️ Jogaram 30 min',g('t30'),base],['⏱️ Jogaram 1 hora',g('t60'),base],null,
   ['⭐ Nível 2',g('nv2'),base],['⭐ Nível 3',g('nv3'),base],['⭐ Nível 5',g('nv5'),base],['⭐ Nível 10',g('nv10'),base],null,
   ['🔁 Voltaram no dia seguinte',g('d1'),Math.max(1,g('maduros1'))],['🔁 Voltaram em até 7 dias',g('volta7'),Math.max(1,g('maduros1'))],null,
@@ -9336,13 +9340,30 @@ $('tutoProx').onclick=()=>{if(++tutoI>=TUTO.length)tutoFim();else tutoMostra()};
 /* ----- primeira missão: guia quem acabou de chegar até o primeiro dinheiro ----- */
 const MS_META=3;let msTar=0,msBusy=false;try{msTar=+localStorage.getItem('cidadeTonhao.msTar')||0}catch(e){}
 function msAtiva(){return !!eu&&(eu.missao===0||eu.missao===1)}
+// missões 3 a 9: guiam a pessoa pelos primeiros dias. O banco (missao_passo) confere e paga o prêmio.
+const MS2=[
+ {k:3,ic:'⭐',tit:'chegue ao nível 3',txt:'Trabalhe para ganhar <b>XP</b>. No nível 3 libera o emprego de <b>Padeiro</b>, que paga mais.',ok:()=>eu.nivel>=3,pct:()=>(eu.nivel-1)/2,b:200},
+ {k:4,ic:'💰',tit:'junte R$ 1.000',txt:'Continue trabalhando e guarde dinheiro: ele vai servir para o seu primeiro veículo!',ok:()=>(eu.dinheiro|0)>=1000,pct:()=>(eu.dinheiro|0)/1000,b:200},
+ {k:5,ic:'⭐',tit:'chegue ao nível 5',txt:'No nível 5 libera o emprego de <b>Servidor público</b> na Prefeitura.',ok:()=>eu.nivel>=5,pct:()=>(eu.nivel-3)/2,b:300},
+ {k:6,ic:'🤝',tit:'faça um amigo',txt:'Toque em outro jogador e depois em <b>🤝 Amizade</b>. Quando a pessoa aceitar, a missão completa.',ok:()=>[...CEL_AMIGOS.values()].includes('amigo'),b:300},
+ {k:7,ic:'🛵',tit:'compre seu primeiro veículo',txt:'Na <b>Concessionária Carros do Zé</b> tem moto a partir de <b>R$ 1.800</b>.',ok:()=>(eu.carros||[]).some(c=>c!=='neon'),alvo:()=>SHOPS.concessionaria,rot:'🚗 Concessionária',b:500},
+ {k:8,ic:'🏠',tit:'tenha a sua casa',txt:'Na <b>Imobiliária</b> dá para <b>comprar ou alugar</b> casa ou apartamento.',ok:()=>!!eu.casa_id,alvo:()=>IMOB,rot:'🏢 Imobiliária',b:800},
+ {k:9,ic:'⭐',tit:'chegue ao nível 10',txt:'No nível 10 libera <b>Vendedor de carros</b>. Falta pouco!',ok:()=>eu.nivel>=10,pct:()=>(eu.nivel-5)/5,b:1500}];
+let msEspera=0;
+// só para quem está começando (quem já é veterano não vê essas missões)
+function msAtual2(){if(!eu||eu.missao==null||eu.missao<2||eu.missao>=9||eu.nivel>=15||eu.tutoPend)return null;return MS2[eu.missao-2]||null}
 function inicioCalmo(){return !!eu&&(msAtiva()||!!eu.tutoPend||!$('tuto').classList.contains('hidden')||(typeof tourOn!=='undefined'&&tourOn)||!!document.getElementById('festa'))}
-function msAlvo(){if(!msAtiva())return null;const b=eu.missao===0?SHOPS.mercadinho:SHOPS.padaria,x=(b.front[0]+.5)*TILE,y=(b.front[1]+.5)*TILE-2;
+function msAlvo(){const m2=msAtual2();if(m2&&!msAtiva()){if(!m2.alvo)return null;const b=m2.alvo(),x=(b.front[0]+.5)*TILE,y=(b.front[1]+.5)*TILE-2;return{b,x,y,rotulo:m2.rot,perto:Math.hypot(eu.x-x,eu.y-y)<T(3),seta:!trabalho&&!emCasa&&!m2.ok()}}
+ if(!msAtiva())return null;const b=eu.missao===0?SHOPS.mercadinho:SHOPS.padaria,x=(b.front[0]+.5)*TILE,y=(b.front[1]+.5)*TILE-2;
  return{b,x,y,rotulo:eu.missao===0?'💼 Trabalhe aqui':'🥖 Coma aqui',perto:Math.hypot(eu.x-x,eu.y-y)<T(3),seta:!trabalho&&!emCasa&&!(eu.missao===0&&msTar>=MS_META)}}
-function msRender(){const el=$('missao'),on=msAtiva()&&!eu.tutoPend&&$('tuto').classList.contains('hidden')&&!sinucaAberta;el.classList.toggle('hidden',!on);if(!on){$('perto').style.top='';return}
+function msRender(){const el=$('missao'),m2=eu&&!msAtiva()?msAtual2():null,on=(msAtiva()||!!m2)&&!eu.tutoPend&&$('tuto').classList.contains('hidden')&&!sinucaAberta;el.classList.toggle('hidden',!on);if(!on){$('perto').style.top='';return}
  const a=msAlvo(),w=$('work'),wOn=!w.classList.contains('hidden');el.style.top='';
  let tit,txt,ir=false,pct;
- if(eu.missao===0){tit='🎯 MISSÃO 1: ganhe seu primeiro dinheiro';pct=Math.min(1,msTar/MS_META);
+ if(m2){tit=m2.ic+' MISSÃO '+m2.k+': '+m2.tit;const feito=m2.ok();pct=feito?1:m2.pct?Math.max(0,Math.min(1,m2.pct())):0;
+  txt=feito?'Pronto! Recebendo seu prêmio… 🎁':m2.txt+' · 🎁 <b>R$ '+m2.b.toLocaleString('pt-BR')+'</b>';
+  if(a&&!feito){if(a.perto)txt='Chegou! Toque na <b>'+m2.rot.replace(/^\S+\s/,'')+'</b>. · 🎁 <b>R$ '+m2.b.toLocaleString('pt-BR')+'</b>';else ir=true}
+  if(feito&&!msBusy&&Date.now()>msEspera&&!document.getElementById('festa'))msPasso2(m2)}
+ else if(eu.missao===0){tit='🎯 MISSÃO 1: ganhe seu primeiro dinheiro';pct=Math.min(1,msTar/MS_META);
   if(msTar>=MS_META)txt='Recebendo seu bônus…';
   else if(trabalho)txt=trabalho.job==='policia'?'Patrulhe: a cada 1 min e meio você ganha R$ 50 e 20 XP.':`Acerte <b>${MS_META} tarefas</b>: <b>${msTar}/${MS_META}</b> · 🎁 bônus de R$ 100`;
   else if(a.perto)txt='Chegou! Toque no <b>🛒 Mercadinho</b> e depois em <b>💼 Trabalhar de Repositor</b>.';
@@ -9353,7 +9374,7 @@ function msRender(){const el=$('missao'),on=msAtiva()&&!eu.tutoPend&&$('tuto').c
   else if(a.perto)txt='Chegou! Toque na <b>Padaria</b> e compre um <b>🥖 pão na chapa</b> (R$ 5).';
   else{txt='Dinheiro serve para comer! Compre um <b>🥖 pão na chapa</b> na <b>Padaria</b> (R$ 5).';ir=true}}
  if($('msTit').textContent!==tit)$('msTit').textContent=tit;if(msRender.t!==txt){msRender.t=txt;$('msTxt').innerHTML=txt}
- $('msBar').style.display=eu.missao===0?'':'none';$('msBar').firstChild.style.width=(pct*100)+'%';$('msIr').style.display=ir&&livre()?'':'none';if(wOn&&trabalho){el.classList.add('hidden');$('perto').style.top='';return}$('perto').style.top=Math.round(el.getBoundingClientRect().bottom+8)+'px'}
+ $('msBar').style.display=eu.missao===0||(m2&&m2.pct)?'':'none';$('msBar').firstChild.style.width=(pct*100)+'%';$('msIr').style.display=ir&&livre()?'':'none';if(wOn&&trabalho){el.classList.add('hidden');$('perto').style.top='';return}$('perto').style.top=Math.round(el.getBoundingClientRect().bottom+8)+'px'}
 setInterval(msRender,400);
 /* ----- tour obrigatório pela cidade (depois da 1ª missão ou ao pular o tutorial; 1 vez por pessoa) ----- */
 const TOUR=[[24,22.5,1.35,'🍺 Bar do Tonhão','O coração da cidade: bebida, comida, sinuca e conversa. O <b>garçom</b> é o primeiro emprego.'],
@@ -9395,8 +9416,11 @@ function msPasso(p,pulou){msBusy=true;api.missao(p).then(r=>{FUN(p===1?'m1':pulo
   else if(!pulou){closePlace();msPremioFinal()}
   if(eu.missao>=2)try{localStorage.removeItem('cidadeTonhao.msTar')}catch(e){}})
  .catch(()=>{eu.missao=2}).finally(()=>{msBusy=false;msRender()})}
+function msPasso2(m,pulou){msBusy=true;api.missao(pulou?-m.k:m.k).then(r=>{if(r&&r.eu)aplicarEstado(r.eu);eu.missao=r&&r.missao!=null?+r.missao:m.k;if(!pulou){FUN('m'+m.k);
+  const prox=MS2.find(x=>x.k===m.k+1);Som.play('compra');festa({ic:'🏆',tit:'MISSÃO '+m.k+' COMPLETA!',grande:'+'+money(r.bonus||m.b),txt:prox?'Próxima: <b>'+prox.ic+' '+prox.tit+'</b> · 🎁 R$ '+prox.b.toLocaleString('pt-BR'):'Você completou <b>todas as missões</b> de iniciante! Agora a cidade é sua. 🏙️',bt:prox?'Bora! 💪':'Show! 🤩',auto:6})}})
+ .catch(e=>{msEspera=Date.now()+30000;if(pulou)toast(e.message||'Não deu agora.',3000)}).finally(()=>{msBusy=false;msRender()})}
 $('msIr').onclick=()=>{const a=msAlvo();if(!a||!livre())return;Som.play('clique');irPara(a.x,a.y,()=>abrirLugar(a.b))};
-$('msX').onclick=()=>confirmar('Pular a missão?',eu.missao===0?'Você fica <b>sem o bônus de R$ 100</b>.':'A missão some da tela.',()=>{msPasso(2,true);setTimeout(()=>tourCidade(),900)});
+$('msX').onclick=()=>{const m2=!msAtiva()&&msAtual2();if(m2){confirmar('Pular esta missão?','Você fica <b>sem o prêmio de R$ '+m2.b.toLocaleString('pt-BR')+'</b> e vai para a próxima.',()=>msPasso2(m2,true));return}confirmar('Pular a missão?',eu.missao===0?'Você fica <b>sem o bônus de R$ 100</b>.':'A missão some da tela.',()=>{msPasso(2,true);setTimeout(()=>tourCidade(),900)})};
 $('shuffle').onclick=()=>{prov=randomVis();renderProv()};
 $('copyCode').onclick=()=>copy(encode(prov),'Código do visual copiado!');
 $('enter').onclick=()=>{
@@ -9462,8 +9486,8 @@ let last=performance.now();
 let mediaQ=16,contaQ=0;
 let ERRO_TELA=null;function erroTela(e,onde){const m=onde+': '+((e&&e.message)||e);if(ERRO_TELA!==m){ERRO_TELA=m;console.error(m,e);try{toast('⚠️ Erro na tela ('+m.slice(0,90)+'). Tire um print e mande ao admin.',6000)}catch(_){}}}
 // (o Leve não limita mais a 30 quadros/s: o limite deixava o jogo mais travado que o Médio)
-// gráfico automático: se o celular fica abaixo de 25 quadros/s por ~8 s seguidos, baixa um nível (Alto→Médio→Leve) e avisa. Só se a pessoa nunca escolheu na mão.
-const AUTO_G={t0:0,n:0,lentos:0,ult:0};function autoGraf(t){if(CFG.grafMao||CFG.graf==='baixo'||document.hidden||!window.__cargaFim||!eu){AUTO_G.t0=t;AUTO_G.n=0;return}
+// gráfico automático: só com a caixinha 'Diminuir automaticamente' marcada (CFG.grafAuto). Abaixo de 25 quadros/s por ~8 s seguidos, baixa um nível e avisa.
+const AUTO_G={t0:0,n:0,lentos:0,ult:0};function autoGraf(t){if(!CFG.grafAuto||CFG.graf==='baixo'||document.hidden||!window.__cargaFim||!eu){AUTO_G.t0=t;AUTO_G.n=0;return}
  AUTO_G.n++;if(t-AUTO_G.t0<1000)return;const fps=AUTO_G.n*1000/(t-AUTO_G.t0);AUTO_G.t0=t;AUTO_G.n=0;if(fps>200)return;AUTO_G.lentos=fps<25?AUTO_G.lentos+1:Math.max(0,AUTO_G.lentos-2);
  if(AUTO_G.lentos>=8&&t-AUTO_G.ult>20000){AUTO_G.lentos=0;AUTO_G.ult=t;CFG.graf=CFG.graf==='alto'?'medio':'baixo';salvaCfg();resize();toast('⚙️ Gráfico ajustado para '+(CFG.graf==='baixo'?'Leve':'Médio')+' para o jogo rodar mais liso no seu celular. Dá para mudar em ⚙️ Configurações.',5000)}}
 function frame(t){requestAnimationFrame(frame);perfTick(t);autoGraf(t);const dt=Math.min(.1,(t-last)/1000);last=t;if(eu&&!(isFinite(eu.x)&&isFinite(eu.y))){eu.rm=null;eu.path=[];eu.x=T(25);eu.y=T(29.5)}if(!(isFinite(cam.x)&&isFinite(cam.y)&&isFinite(cam.z)&&cam.z>0)){cam.x=eu?eu.x:T(25);cam.y=eu?eu.y:T(29.5);cam.z=1.5}for(const o of others.values())if(!(isFinite(o.x)&&isFinite(o.y))){o.x=T(25);o.y=T(29.5);o.hidden=true}if(eu&&eu.rm){const R=eu.rm.R;if(!R||eu.x<T(R.x0-3)||eu.x>T(R.x1+4)||eu.y<T(R.y0-3)||eu.y>T(R.y1+4)){eu.rm=null;eu.placing=null;try{levantarCasa()}catch(_){}}}try{update(dt)}catch(e){erroTela(e,'update')}try{casTick()}catch(e){CAS=null}

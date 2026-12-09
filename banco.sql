@@ -4656,3 +4656,60 @@ begin
   -- apaga registros com mais de 90 dias (de vez em quando, para não pesar)
   if random() < 0.01 then delete from funil where em < now() - interval '90 days'; end if;
 end $$;
+
+-- ===================== ETAPA 34: missões 3 a 9 (entrega/sql-parte34.sql) =====================
+-- Parte 34: missões 3 a 9 (depois da Missão 2). O banco confere se a missão foi feita e paga o prêmio.
+-- p_passo positivo = completar (com prêmio); negativo = pular aquela missão (sem prêmio). Só avança uma por vez.
+create or replace function public.missao_passo(p_passo integer) returns json
+language plpgsql security definer set search_path = public as $$
+declare m public.moradores; bonus integer := 0; k integer := abs(p_passo); ok boolean;
+begin
+  m := _eu();
+  if p_passo = 1 then
+    if m.missao <> 0 then raise exception 'Essa missão já foi feita.'; end if;
+    if m.xp <= 0 then raise exception 'Faça uma tarefa de trabalho primeiro.'; end if;
+    bonus := 100;
+    update moradores set dinheiro = dinheiro + bonus, missao = 1 where id = m.id;
+  elsif p_passo = 2 then
+    if m.missao >= 2 then raise exception 'Essa missão já foi feita.'; end if;
+    update moradores set missao = 2 where id = m.id;
+  elsif k between 3 and 9 then
+    if m.missao <> k - 1 then raise exception 'Faça a missão anterior primeiro.'; end if;
+    if p_passo > 0 then
+      ok := case k
+        when 3 then m.nivel >= 3
+        when 4 then m.dinheiro >= 1000
+        when 5 then m.nivel >= 5
+        when 6 then exists (select 1 from amizades a where a.aceita and (a.de = m.id or a.para = m.id))
+        when 7 then exists (select 1 from unnest(m.carros) c where c <> 'neon')
+        when 8 then m.casa_id is not null
+        when 9 then m.nivel >= 10
+      end;
+      if not coalesce(ok, false) then raise exception 'Essa missão ainda não foi completada.'; end if;
+      bonus := (array[200, 200, 300, 300, 500, 800, 1500])[k - 2];
+      update moradores set dinheiro = dinheiro + bonus, missao = k where id = m.id;
+    else
+      update moradores set missao = k where id = m.id;
+    end if;
+  else
+    raise exception 'Missão inválida.';
+  end if;
+  return json_build_object('missao', (select missao from moradores where id = m.id), 'bonus', bonus, 'eu', _estado(m.id));
+end $$;
+grant execute on function public.missao_passo(integer) to authenticated;
+revoke execute on function public.missao_passo(integer) from anon;
+
+-- contador anônimo aceita as missões 3 a 9 (m3..m9)
+create or replace function public.funil_marca(p_disp uuid, p_etapa text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if p_disp is null or p_etapa is null
+     or p_etapa !~ '^(abriu|criar|entrou|login|tuto|m[1-9]|mpulou|nv(2|3|5|10|20)|t(5|15|30|60)|loja|compra|tour_(ini|ok|pulou|depois)|d([1-9]|[12][0-9]|30))$' then
+    return;
+  end if;
+  if p_etapa <> 'abriu' and not exists (select 1 from funil where disp = p_disp and etapa = 'abriu' and em > now() - interval '60 days') then
+    return;
+  end if;
+  insert into funil (disp, etapa) values (p_disp, p_etapa) on conflict do nothing;
+  if random() < 0.01 then delete from funil where em < now() - interval '90 days'; end if;
+end $$;
