@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<!-- VERSAO_JOGO='v20261210c' -->
+<!-- VERSAO_JOGO='v20261210g' -->
 <meta charset="utf-8">
 <script>window.__erroCarga=0;try{addEventListener("error",function(e){var t=e&&e.target;if(t&&t.tagName==="SCRIPT"||e&&e.message)window.__erroCarga=1},true)}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -444,6 +444,174 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
 .grGrade{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}.grItem{position:relative;border-radius:12px;background:rgba(255,255,255,.06);border:2px solid transparent;padding:3px;display:flex;flex-direction:column;align-items:center;cursor:pointer}.grItem canvas{width:64px;height:64px}.grItem span{font:600 10.5px Fredoka,sans-serif;color:#fff;text-align:center;line-height:1.1;height:24px;overflow:hidden}.grItem.on{border-color:#ffc94a;background:rgba(255,201,74,.16)}.grItem .tg{position:absolute;top:2px;right:4px;font-size:11px}
 .mcGrade{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.mcSlot{aspect-ratio:1;border-radius:12px;background:rgba(0,0,0,.28);border:1.5px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:28px;position:relative;cursor:pointer}.mcSlot b{position:absolute;right:4px;bottom:2px;font:700 12px Fredoka,sans-serif;color:#fff;text-shadow:0 1px 2px #000}.mcSlot.on{border-color:#ffc94a;background:rgba(255,201,74,.18)}
 .mcInfo{margin-top:10px;background:rgba(255,255,255,.06);border-radius:12px;padding:10px;display:flex;gap:10px;align-items:center}.mcInfo .ic{font-size:34px}.mcLista{display:flex;flex-direction:column;gap:6px}.mcLin{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border-radius:12px;padding:8px}.mcLin canvas{width:72px;height:48px;flex:none}.mcLin .tx{flex:1;font-size:13px}
+
+/* ===== tema "cara de jogo" para todas as janelas ===== */
+.modal{background:radial-gradient(ellipse at 50% 40%,rgba(40,18,40,.55),rgba(8,4,10,.82));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.box,.cfgbox{background:linear-gradient(180deg,#4b2b3d 0%,#36202d 38%,#2a1822 100%);border:2px solid rgba(255,201,74,.6);border-radius:24px;box-shadow:0 0 0 4px rgba(0,0,0,.28),0 22px 50px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.14),inset 0 -3px 0 rgba(0,0,0,.25)}
+.box h2,.cfgbox h3{font-family:Fredoka,sans-serif;font-weight:700;letter-spacing:.3px;background:linear-gradient(180deg,#fff2b0,#ffc94a 55%,#f39c12);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(90,40,0,.9))}
+.btn{background:linear-gradient(180deg,#ffe57a,#ffc21f 60%,#f5a913);border-radius:14px;font-weight:700;box-shadow:0 4px 0 #a8700c,0 6px 14px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.6);text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.btn:active{box-shadow:0 1px 0 #a8700c,inset 0 1px 0 rgba(255,255,255,.6)}
+.btn.ghost{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.05));border:1.5px solid rgba(255,201,74,.38);box-shadow:0 3px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1);text-shadow:none}
+.btn.ghost:active{box-shadow:0 1px 0 rgba(0,0,0,.35)}
+input,select,textarea{background:rgba(0,0,0,.32);border:1.5px solid rgba(255,201,74,.28);border-radius:14px;box-shadow:inset 0 2px 6px rgba(0,0,0,.35);transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:#ffc94a;box-shadow:inset 0 2px 6px rgba(0,0,0,.35),0 0 0 3px rgba(255,201,74,.22)}
+.box>.x,.cfgbox>.x,.gHead .x{width:38px!important;height:38px!important;top:10px!important;right:10px!important;border-radius:50%!important;background:linear-gradient(180deg,#ff8a7a,#d8432f)!important;color:#fff!important;font-size:22px!important;line-height:1;box-shadow:0 3px 0 #8e2316,inset 0 1px 0 rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;padding:0}
+/* interruptor (liga/desliga) no lugar da caixinha */
+input.gSw{appearance:none;-webkit-appearance:none;width:46px!important;height:26px!important;border-radius:999px;background:rgba(0,0,0,.45);border:1.5px solid rgba(255,255,255,.18);position:relative;cursor:pointer;flex:none;margin:0;padding:0;transition:background .2s}
+input.gSw:after{content:'';position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#d9c9b9;box-shadow:0 2px 4px rgba(0,0,0,.4);transition:left .2s,background .2s}
+input.gSw:checked{background:linear-gradient(180deg,#6fe08a,#2fa652);border-color:#2fa652}input.gSw:checked:after{left:22px;background:#fff}
+/* configurações */
+.cfgbox{width:min(380px,94vw)!important;max-height:calc(100dvh - 24px);overflow-y:auto;padding:16px!important;gap:10px!important}
+.gHead{display:flex;align-items:center;gap:10px;padding-right:44px}.gHead .gIco{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;background:linear-gradient(180deg,#ffe57a,#f5a913);box-shadow:0 3px 0 #a8700c;flex:none}
+.gSec{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.gSecT{font:700 13px Fredoka,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#ffc94a;opacity:.9}
+.cfgbox label.gRow{display:grid!important;grid-template-columns:96px 1fr 38px;align-items:center;gap:8px;flex-direction:row!important;font-size:14px}.gRow b{text-align:right;color:#ffe7a8;font-size:13px}
+.cfgbox input[type=range]{appearance:none;-webkit-appearance:none;height:10px;border-radius:999px;background:linear-gradient(90deg,#ffc94a var(--p,50%),rgba(0,0,0,.45) var(--p,50%));border:0;box-shadow:inset 0 1px 3px rgba(0,0,0,.5);padding:0}
+.cfgbox input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffd23f 55%,#d08a0a);box-shadow:0 2px 4px rgba(0,0,0,.5);border:0}
+.cfgbox input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#ffd23f;border:0}
+.cfgbox label.gLin{display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;gap:10px;font-size:14px;cursor:pointer}
+.cfgg{display:grid!important;grid-template-columns:repeat(3,1fr);gap:4px;background:rgba(0,0,0,.35);border-radius:14px;padding:4px}.cfgg.cfgj{grid-template-columns:1fr 1fr}
+.cfgg button{border:0!important;border-radius:11px!important;padding:9px 4px!important;background:transparent!important;color:#e9d6c6!important;font:600 14px Fredoka,sans-serif!important;box-shadow:none!important}
+.cfgg button.on{background:linear-gradient(180deg,#ffe57a,#f5a913)!important;color:#3a1d10!important;box-shadow:0 2px 0 #a8700c!important}
+.gTiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gTiles .gT,.gTiles a.gT{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:74px;padding:8px 4px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1.5px solid rgba(255,201,74,.25);color:#fff3e0;font:600 12px Fredoka,sans-serif;text-align:center;text-decoration:none;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.35);line-height:1.15}
+.gTiles .gT i{font-style:normal;font-size:24px}.gTiles .gT:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.35)}.gTiles .gT.perigo{color:#ff9b8f;border-color:rgba(255,107,107,.35)}
+/* perfil do jogador: cartão de herói */
+.box.pv{padding-top:0}
+.pvTopo{position:relative;flex-direction:column;align-items:center;text-align:center;gap:6px;margin:0 -16px;padding:18px 16px 14px;border-radius:22px 22px 0 0;overflow:hidden;background:radial-gradient(ellipse at 50% 108%,rgba(255,201,74,.55) 0 18%,transparent 46%),radial-gradient(circle at 20% 10%,rgba(255,120,200,.35),transparent 40%),radial-gradient(circle at 85% 20%,rgba(90,160,255,.35),transparent 42%),linear-gradient(180deg,#5d2f6e,#3a2240 70%,#2e1a26)}
+.pvTopo:before{content:'';position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 62%,rgba(255,255,255,.06) 0 6deg,transparent 6deg 18deg);pointer-events:none}
+.pvPalco{position:relative;width:150px!important;height:180px!important;border:0!important;background:none!important;border-radius:0!important;overflow:visible!important}
+.pvPalco:after{content:'';position:absolute;left:50%;bottom:4px;width:110px;height:18px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.45),transparent 70%)}
+.pvPalco canvas{position:relative;z-index:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.pvNv{position:absolute;z-index:2;right:-18px;top:8px;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc94a 50%,#c27c0e);box-shadow:0 3px 0 #8a5a08,0 6px 14px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#3a1d10;font:700 20px/1 Fredoka,sans-serif;border:3px solid #fff2c4}.pvNv small{font-size:9px;letter-spacing:.5px}
+.pvId{position:relative;align-items:center;width:100%;padding:0!important}.pvNome{font-size:26px!important;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.pvXp{width:min(260px,90%);height:10px;border-radius:999px;background:rgba(0,0,0,.45);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}.pvXp i{display:block;height:100%;background:linear-gradient(90deg,#6fe08a,#ffd23f);border-radius:999px}
+.pvNivel{justify-content:center}.pvFrase{max-width:300px}
+.pvNums{grid-template-columns:repeat(3,1fr)!important;margin:12px 0 10px!important}.pvNums div{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03))!important;border:1px solid rgba(255,255,255,.08);border-radius:16px!important;padding:8px 4px!important}
+.pvNums div i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
+.pvAcoes{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))!important}.pvAcoes .btn{min-height:48px!important;font-size:14px!important}
+.pvTabs{display:flex;gap:4px;margin:14px 0 2px;background:rgba(0,0,0,.3);border-radius:16px;padding:4px}.pvTabs button{flex:1;border:0;border-radius:12px;padding:9px 4px;background:transparent;color:#e9d6c6;font:600 14px Fredoka,sans-serif;cursor:pointer}.pvTabs button.on{background:linear-gradient(180deg,#ffe57a,#f5a913);color:#3a1d10;box-shadow:0 2px 0 #a8700c}
+.pvSec h4{display:flex;align-items:center;gap:6px}
+.pvEmb div{border-radius:16px!important;padding:10px 4px 8px!important;background:radial-gradient(circle at 50% 30%,rgba(255,201,74,.22),rgba(255,255,255,.04) 70%)!important}.pvEmb div i{font-size:26px!important}.pvEmb div.off{filter:grayscale(1);opacity:.45}
+/* editar perfil */
+.pfCampo{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:6px 6px 6px 12px;margin-top:8px}.pfCampo>i{font-style:normal;font-size:20px;width:26px;text-align:center;flex:none}
+.pfCampo div{flex:1;min-width:0;display:flex;flex-direction:column}.pfCampo label{font:600 11.5px Fredoka,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#ffc94a;opacity:.85;margin:0 0 2px 2px}
+.pfCampo input,.pfCampo select{width:100%;background:transparent;border:0;box-shadow:none;padding:4px 2px;font-size:16px}.pfCampo:focus-within{border-color:#ffc94a;box-shadow:0 0 0 3px rgba(255,201,74,.2)}
+.pfCampo .pfChips,.pfChips{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;padding:4px 0 2px}.pfChips button{width:auto;flex:none;border:1.5px solid rgba(255,201,74,.3);background:rgba(255,255,255,.06);color:#fff3e0;border-radius:999px;padding:6px 11px;font:600 13px Fredoka,sans-serif;cursor:pointer}.pfChips button.on{background:linear-gradient(180deg,#ffe57a,#f5a913);color:#3a1d10;border-color:#f5a913}
+
+/* menu em grade (cara de jogo) */
+@keyframes menuSobe{from{transform:translateY(16px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+#zoom:not(.min){left:10px!important;right:10px!important;top:auto!important;bottom:calc(74px + env(safe-area-inset-bottom,0px))!important;max-width:460px;margin:0 0 0 auto!important;max-height:none!important;overflow:visible!important;padding:50px 12px 14px!important;display:grid!important;grid-template-columns:repeat(4,1fr);gap:9px;background:radial-gradient(circle at 50% 0,rgba(255,201,74,.16),transparent 60%),linear-gradient(180deg,#4b2b3d,#26151f);border:2px solid #c99a3a;border-radius:22px;box-shadow:0 14px 44px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.12);z-index:30;animation:menuSobe .18s ease-out;transform:none!important}
+#zoom:not(.min)::before{content:'🎮 Menu';position:absolute;left:16px;top:13px;font:700 20px Fredoka,sans-serif;background:linear-gradient(180deg,#fff2b0,#ffc94a 55%,#e8901a);-webkit-background-clip:text;background-clip:text;color:transparent}
+#zoom:not(.min) button{width:auto!important;height:auto!important;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:9px 3px 7px;border-radius:16px;font-size:28px;line-height:1;background:linear-gradient(180deg,#5c3b4c,#3a2230);border:1px solid rgba(255,201,74,.32);box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1)}
+#zoom:not(.min) button:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+#zoom:not(.min) button[data-l]::after{position:static!important;transform:none!important;background:none!important;border:0!important;padding:0!important;font:600 11.5px Fredoka,sans-serif;white-space:normal;line-height:1.1;text-align:center;color:#fff3e0}
+#zoom:not(.min) #zmenu{position:absolute;top:9px;right:10px;width:36px!important;height:36px!important;min-height:0;padding:0;border-radius:50%;background:linear-gradient(180deg,#ff7a6b,#d63a2c);border:2px solid #fff3;color:#fff;font-size:17px;box-shadow:0 3px 0 #8a2018}
+#zoom:not(.min) #zmenu::after{display:none}
+#zoom:not(.min) #zloja{background:linear-gradient(180deg,#ffe57a,#f5a913)!important;border-color:#f5a913}#zoom:not(.min) #zloja::after{color:#3a1d10}
+/* guarda-roupa */
+.grTopo canvas{width:132px;height:165px;background:radial-gradient(ellipse at 50% 88%,rgba(255,201,74,.35),transparent 45%),repeating-conic-gradient(from 0deg at 50% 40%,rgba(255,255,255,.05) 0 10deg,transparent 10deg 20deg),radial-gradient(circle at 50% 35%,#6a3d6e,#2a1630);border:2px solid rgba(255,201,74,.45);box-shadow:inset 0 0 24px rgba(0,0,0,.5)}
+.grTabs button{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:62px;padding:6px 8px 5px;border-radius:14px;font-size:11.5px;background:linear-gradient(180deg,#4d2f3f,#33202b);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.grTabs button i{font-style:normal;font-size:22px;line-height:1.1}
+.grTabs button.on{background:linear-gradient(180deg,#ffe57a,#f5a913);border-color:#f5a913;color:#3a1d10}
+.grGrade{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.grItem{background:linear-gradient(180deg,#4a2e3e,#2e1c27);border:2px solid rgba(255,255,255,.08);border-radius:16px;padding:4px 4px 6px;box-shadow:0 3px 0 rgba(0,0,0,.3);overflow:hidden}
+.grItem canvas{width:100%;height:auto;aspect-ratio:1;border-radius:12px;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.1),transparent 70%)}
+.grItem span{font-size:11.5px;height:26px;display:flex;align-items:center;justify-content:center}
+.grItem.r-col{border-color:rgba(90,170,255,.55);background:linear-gradient(180deg,#2f3a5a,#1f2438)}
+.grItem.r-exc{border-color:rgba(255,110,110,.55);background:linear-gradient(180deg,#5a2a33,#331a20)}
+.grItem.r-lux{border-color:rgba(200,120,255,.65);background:linear-gradient(180deg,#4a2a63,#2a1a3a)}
+.grItem.r-vip{border-color:rgba(255,215,0,.7);background:linear-gradient(180deg,#5e4a1c,#33280f)}
+.grItem.on{border-color:#ffc94a;box-shadow:0 0 0 2px rgba(255,201,74,.35),0 3px 0 rgba(0,0,0,.3)}
+.grItem.on::after{content:'✔';position:absolute;left:6px;top:6px;width:20px;height:20px;border-radius:50%;background:#2ecc71;color:#fff;font:700 12px/20px Fredoka,sans-serif;text-align:center;box-shadow:0 2px 0 #1a7a44}
+.grItem .tg{top:6px;right:7px;font-size:14px;filter:drop-shadow(0 1px 1px #000)}
+
+/* provador em grade */
+.prov2 canvas{background:radial-gradient(ellipse at 50% 90%,rgba(255,201,74,.35),transparent 45%),repeating-conic-gradient(from 0deg at 50% 40%,rgba(255,255,255,.05) 0 10deg,transparent 10deg 20deg),radial-gradient(circle at 50% 35%,#6a3d6e,#2a1630)!important;border:2px solid rgba(255,201,74,.45)}
+#provSel{gap:8px}
+.pBloco{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:7px 8px 8px}
+.pTit{display:flex;align-items:center;gap:6px;font:600 12px Fredoka,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:#ffc94a;margin:0 2px 6px}
+.pTit i{font-style:normal;font-size:16px}.pTit b{margin-left:auto;text-transform:none;letter-spacing:0;color:#fff;font-size:13.5px;max-width:58%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pStrip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 1px 4px;scroll-behavior:smooth}
+.pStrip button{position:relative;flex:none;width:76px;border-radius:14px;border:2px solid rgba(255,255,255,.08);background:linear-gradient(180deg,#4a2e3e,#2e1c27);padding:3px 3px 4px;color:#fff;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.pStrip button canvas{width:66px!important;height:66px!important;display:block;margin:0 auto;border-radius:10px;border:0!important;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.1),transparent 70%)!important}
+.pStrip button span{display:block;font:600 10.5px Fredoka,sans-serif;line-height:1.1;height:23px;overflow:hidden;text-align:center;margin-top:2px}
+.pStrip button.on{border-color:#ffc94a;background:linear-gradient(180deg,#6a4a2a,#3a2818);box-shadow:0 0 0 2px rgba(255,201,74,.3),0 3px 0 rgba(0,0,0,.3)}
+.pStrip button.lux{border-color:rgba(200,120,255,.6)}.pStrip button.vip{border-color:rgba(255,215,0,.65)}
+.pStrip button .tg{position:absolute;top:3px;right:4px;font-style:normal;font-size:12px}
+.pCores{display:flex;flex-wrap:wrap;gap:8px;padding:2px}
+.pCores button{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.18);cursor:pointer;box-shadow:inset 0 -4px 6px rgba(0,0,0,.25),0 2px 0 rgba(0,0,0,.35);position:relative}
+.pCores button.on{border-color:#fff;box-shadow:0 0 0 3px #ffc94a,inset 0 -4px 6px rgba(0,0,0,.25)}
+.pCores button.vip::after{content:'👑';position:absolute;top:-9px;right:-7px;font-size:11px}.pCores button .tg{display:none}
+.pSexo{display:flex;gap:8px}.pSexo button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font:700 15px Fredoka,sans-serif;color:#fff;padding:10px;border-radius:14px;border:2px solid rgba(255,255,255,.1);background:linear-gradient(180deg,#4a2e3e,#2e1c27);font-size:26px;box-shadow:0 3px 0 rgba(0,0,0,.3)}.pSexo button span{font-size:15px}
+.pSexo button.on{border-color:#ffc94a;background:linear-gradient(180deg,#ffe57a,#f5a913);color:#3a1d10}
+.pcats button{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:64px;padding:6px 8px 5px!important;border-radius:14px!important;font:600 11.5px Fredoka,sans-serif!important;background:linear-gradient(180deg,#4d2f3f,#33202b)!important;box-shadow:0 3px 0 rgba(0,0,0,.3)}.pcats button i{font-style:normal;font-size:22px;line-height:1.1}.pcats button.on{background:linear-gradient(180deg,#ffe57a,#f5a913)!important;color:#3a1d10;border-color:#f5a913!important}
+
+/* loja de roupas */
+.lrTopo{display:flex;gap:10px;align-items:stretch}
+.lrTopo canvas{width:132px;height:165px;flex:none;border-radius:14px;background:radial-gradient(ellipse at 50% 88%,rgba(255,201,74,.35),transparent 45%),repeating-conic-gradient(from 0deg at 50% 40%,rgba(255,255,255,.05) 0 10deg,transparent 10deg 20deg),radial-gradient(circle at 50% 35%,#2f5a6e,#13222e);border:2px solid rgba(255,201,74,.45)}
+.lrInfo{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.lrMarca{font:700 12px Fredoka,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#7fd8ff}
+.lrInfo>b{font:700 19px Fredoka,sans-serif;color:#fff;line-height:1.15}
+.lrTag{display:inline-block;padding:4px 10px;border-radius:999px;font:700 14px Fredoka,sans-serif}
+.lrTag.pr{background:linear-gradient(180deg,#ffe57a,#f5a913);color:#3a1d10}.lrTag.ok{background:rgba(46,204,113,.2);color:#7dffb0;border:1px solid rgba(46,204,113,.5)}.lrTag.us{background:rgba(255,255,255,.1);color:#fff}
+.lrGrade .grItem{padding-bottom:22px}
+.lrPr{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font:700 11px Fredoka,sans-serif;font-style:normal;white-space:nowrap;padding:1px 8px;border-radius:999px;background:linear-gradient(180deg,#ffe57a,#f5a913);color:#3a1d10}
+.lrPr.ok{background:rgba(46,204,113,.25);color:#7dffb0}
+
+/* cartão do jogador (interações) */
+#card.sheet{flex-direction:column;align-items:stretch;gap:9px;width:min(420px,calc(100vw - 16px));padding:12px 12px 12px;background:radial-gradient(circle at 20% 0,rgba(255,201,74,.14),transparent 55%),linear-gradient(180deg,#4b2b3d,#26151f);border:2px solid #c99a3a;box-shadow:0 14px 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12);max-height:calc(100dvh - 150px);overflow-y:auto}
+#card .cdTopo{display:flex;gap:12px;align-items:center;padding-right:34px}
+#card canvas{border:2px solid rgba(255,201,74,.45);background:radial-gradient(ellipse at 50% 90%,rgba(255,201,74,.3),transparent 50%),radial-gradient(circle at 50% 40%,#6a3d6e,#2a1630)}
+#card h3{font:700 19px Fredoka,sans-serif}
+#card .info p{margin:2px 0;font-size:12.5px;line-height:1.25}
+#card #cardMoney{color:#ffd76a;font-weight:600}
+#card .x{position:absolute;top:8px;right:8px}
+.cdReage{display:flex;gap:6px;justify-content:space-between;background:rgba(0,0,0,.25);border-radius:16px;padding:6px}
+.cdReage button{flex:1;min-width:0;height:40px;border:0;border-radius:12px;background:rgba(255,255,255,.07);font-size:22px;cursor:pointer;transition:transform .12s}
+.cdReage button:active{transform:scale(1.25)}
+.cdGrade{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.cdGrade button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;border-radius:15px;border:1px solid rgba(255,201,74,.32);background:linear-gradient(180deg,#5c3b4c,#3a2230);color:#fff3e0;font:600 11.5px Fredoka,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1);cursor:pointer}
+.cdGrade button i{font-style:normal;font-size:24px;line-height:1}
+.cdGrade button:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.cdGrade button[data-t="beijo"]{background:linear-gradient(180deg,#8a3a5a,#5a1f38)}.cdGrade button[data-t="danca"]{background:linear-gradient(180deg,#5a3a8a,#36205a)}
+#cardSinuca{background:linear-gradient(180deg,#2f6a4a,#1c3f2c)!important}#cardIr{background:linear-gradient(180deg,#ffe57a,#f5a913)!important;color:#3a1d10!important}
+#card .acts{display:flex;flex-wrap:wrap;gap:6px}
+#card .acts .btn{flex:1 1 auto;padding:7px 10px;font-size:13px;min-height:0}
+#card.npc .cdGrade #cardSinuca,#card.npc .cdGrade #cardCasar,#card.npc .cdGrade [data-t="beijo"]{display:none}
+.cdDica{font-size:12px;color:#ffd76a;text-align:center;margin:-2px 0 0}
+
+/* convite rápido no topo */
+.convCard{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px + var(--k,0)*86px);transform:translateX(-50%);width:min(400px,calc(100vw - 16px));z-index:60;display:flex;align-items:center;gap:10px;padding:8px 10px 12px 8px;border-radius:18px;background:radial-gradient(circle at 10% 0,rgba(255,201,74,.2),transparent 60%),linear-gradient(180deg,#4b2b3d,#26151f);border:2px solid #ffc94a;box-shadow:0 10px 30px rgba(0,0,0,.6);animation:convEntra .35s cubic-bezier(.2,1.4,.4,1);overflow:hidden}
+.convCard.sai{animation:convSai .25s ease forwards}
+@keyframes convEntra{from{transform:translate(-50%,-30px) scale(.9);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+@keyframes convSai{to{transform:translate(-50%,-20px);opacity:0}}
+.convCard canvas{width:46px;height:52px;flex:none;border-radius:12px;background:radial-gradient(circle at 50% 40%,#6a3d6e,#2a1630)}
+.convTx{flex:1;min-width:0;font-size:14px;line-height:1.25;color:#fff}.convTx b{color:#ffd76a}.convTx small{display:block;opacity:.75;font-size:11.5px}
+.convBs{display:flex;gap:6px;flex:none}
+.convBs button{border:0;border-radius:12px;padding:9px 12px;font:700 14px Fredoka,sans-serif;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.convBs .sim{background:linear-gradient(180deg,#5ee08f,#25a55a);color:#fff}.convBs .nao{background:rgba(255,255,255,.12);color:#fff;padding:9px 11px}
+.convBs .emo{background:rgba(255,255,255,.1);font-size:19px;padding:6px 8px}
+.convBar{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#ffc94a;transform-origin:left;animation:convTempo linear forwards}
+@keyframes convTempo{to{transform:scaleX(0)}}
+
+/* sussurro e menu do chat */
+#susChip{position:absolute;left:0;right:0;bottom:calc(100% + 6px);display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border-radius:14px;background:linear-gradient(180deg,#5a3a8a,#36205a);border:1px solid #b48cff;color:#f1e6ff;font-size:13px;z-index:3}
+#susChip b{color:#fff}#susChip button{margin-left:auto;border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:50%;width:26px;height:26px;font-size:13px}
+#susChip{z-index:12}body:has(#susChip:not(.hidden)) #chatPainel{bottom:calc(116px + env(safe-area-inset-bottom,0px))}
+body:has(#susChip:not(.hidden)) #msg{border-color:#b48cff!important;box-shadow:0 0 0 3px rgba(180,140,255,.25)}
+.susMsg{background:rgba(120,80,200,.28)!important;border:1px solid rgba(180,140,255,.4);font-style:italic}.susMsg b{color:#d7c2ff!important}
+#chatList div[data-id],#chatPainel div[data-id]{cursor:pointer}
+.chMenu{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(380px,calc(100vw - 16px));z-index:70;padding:10px;border-radius:18px;background:radial-gradient(circle at 10% 0,rgba(255,201,74,.18),transparent 60%),linear-gradient(180deg,#4b2b3d,#26151f);border:2px solid #c99a3a;box-shadow:0 12px 34px rgba(0,0,0,.65);animation:convEntra .25s ease}
+.chTopo{display:flex;align-items:center;gap:10px;margin-bottom:8px}.chTopo canvas{width:42px;height:48px;border-radius:12px;background:radial-gradient(circle at 50% 40%,#6a3d6e,#2a1630)}
+.chTopo b{display:block;font:700 17px Fredoka,sans-serif;color:#ffd76a}.chTopo small{font-size:12px;opacity:.85}
+.chOps{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.chOps button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 7px;border-radius:14px;border:1px solid rgba(255,201,74,.3);background:linear-gradient(180deg,#5c3b4c,#3a2230);color:#fff3e0;font:600 12px Fredoka,sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.chOps button i{font-style:normal;font-size:22px}.chOps button.dest{background:linear-gradient(180deg,#7a55c0,#4a2f80);border-color:#b48cff}
+
+#card .cdTopo{order:0}#card .acts{order:1}#card .cdReage{order:2}#card .cdGrade{order:3}
+#card #cardReport,#card #cardBloq{flex:0 1 auto;font-size:11.5px;padding:5px 9px;opacity:.75}
+#card #cardSeguir:not(.ghost),#card #cardAmigo{background:linear-gradient(180deg,#5ee08f,#25a55a);color:#fff;border-color:#25a55a}
 </style>
 </head>
 <body>
@@ -580,18 +748,21 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
 </div>
 
 <div id="zoom" class="min"><button id="zmenu" data-l="Menu" aria-label="menu">☰</button><button id="zloja" class="hidden" data-l="Loja VIP" aria-label="loja" style="background:linear-gradient(135deg,#ffd700,#f39c12);color:#3a1d10">💎</button><button id="zcel" class="hidden" data-l="Celular" aria-label="celular">📱</button><button id="zjobs" class="hidden" data-l="Empregos" aria-label="empregos">💼</button><button id="zcarro" class="hidden" data-l="Meu carro" aria-label="meu carro">🚗</button><button id="zmochila" class="hidden" data-l="Mochila" aria-label="mochila">🎒</button><button id="zdanca" style="display:none" aria-label="danças">💃</button><button id="zfotos" style="display:none" class="hidden" data-l="Fotos e seguidores" aria-label="fotos">📷</button><button id="zperfil" class="hidden" data-l="Meu perfil" aria-label="meu perfil">👤</button><button id="zin" style="display:none" data-l="Aproximar" aria-label="aproximar">+</button><button id="zout" style="display:none" data-l="Afastar" aria-label="afastar">−</button><button style="display:none" id="zsom" aria-label="som">🔊</button><button style="display:none" id="zmus" aria-label="música">🎵</button><button id="zadm" class="hidden" data-l="Painel do Admin" aria-label="admin" style="color:#ff6b6b;display:none">🛡️</button><button id="zpasse" class="hidden" data-l="Passe da Temporada" aria-label="passe da temporada">🎟️</button><button id="ztour" class="hidden" data-l="Conhecer a cidade" aria-label="conhecer a cidade">🗺️</button><button id="zcfg" data-l="Configurações" aria-label="configurações">⚙️</button></div>
-<div id="cfg" class="hidden"><div class="cfgbox"><button class="x" id="cfgX">×</button><h3>⚙️ Configurações</h3>
-<label>🎵 Volume da música <b id="cfgMusV"></b><input type="range" id="cfgMus" min="0" max="100"></label>
-<label>🔊 Volume dos efeitos <b id="cfgSfxV"></b><input type="range" id="cfgSfx" min="0" max="100"></label>
-<div>🖥️ Gráficos</div><div class="cfgg"><button data-g="baixo">Leve</button><button data-g="medio">Médio</button><button data-g="alto">Alto</button></div>
-<p class="hint">Leve: menos detalhe na tela, bom para celular fraco ou para economizar bateria.</p><label class="cfgChk"><input type="checkbox" id="cfgGrafAuto"> Diminuir o gráfico automaticamente se o jogo ficar lento</label>
-<div>🕹️ Joystick</div><div class="cfgg cfgj"><button data-j="esq">⬅️ Esquerda</button><button data-j="dir">Direita ➡️</button></div>
-<label style="display:flex;flex-direction:row;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" id="cfgPerf" style="width:22px;height:22px;margin:0;flex:none;accent-color:#ffc94a"><span>📊 Mostrar desempenho</span></label>
+<div id="cfg" class="hidden"><div class="cfgbox"><div class="gHead"><span class="gIco">⚙️</span><h3>Configurações</h3><button class="x" id="cfgX">×</button></div>
+<div class="gSec"><div class="gSecT">🔊 Som</div>
+<label class="gRow"><span>🎵 Música</span><input type="range" id="cfgMus" min="0" max="100"><b id="cfgMusV"></b></label>
+<label class="gRow"><span>💥 Efeitos</span><input type="range" id="cfgSfx" min="0" max="100"><b id="cfgSfxV"></b></label></div>
+<div class="gSec"><div class="gSecT">🖥️ Gráficos</div><div class="cfgg"><button data-g="baixo">🍃 Leve</button><button data-g="medio">⚖️ Médio</button><button data-g="alto">✨ Alto</button></div>
+<p class="hint" style="margin:0">Leve: menos detalhe na tela, bom para celular fraco ou para economizar bateria.</p>
+<label class="gLin"><span>📉 Diminuir sozinho se o jogo ficar lento</span><input type="checkbox" class="gSw" id="cfgGrafAuto"></label>
+<label class="gLin"><span>📊 Mostrar desempenho</span><input type="checkbox" class="gSw" id="cfgPerf"></label></div>
+<div class="gSec"><div class="gSecT">🕹️ Joystick</div><div class="cfgg cfgj"><button data-j="esq">⬅️ Esquerda</button><button data-j="dir">Direita ➡️</button></div></div>
 <button class="btn ghost hidden" id="cfgAdm" style="color:#ff6b6b">🛡️ Painel do Admin</button>
-<div id="cfgVip" class="hint" style="border:1px solid #d4af37;border-radius:12px;padding:10px"></div><button class="btn hidden" id="cfgServ" style="width:100%;margin-top:8px">🌐 Trocar de servidor</button>
-<div style="display:flex;gap:6px"><button class="btn ghost" id="cfgPresente" style="flex:1">🎁 Presente do mês</button><button class="btn ghost" id="cfgCasa" style="flex:1">🏠 Ir para casa</button></div>
-<button class="btn ghost hidden" id="cfgNotif" style="width:100%;margin-bottom:6px">🔔 Aviso do happy hour no celular: desligado</button><div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn ghost" href="privacidade.html" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none">📄 Privacidade</a><button class="btn ghost" id="cfgExcluir" style="flex:1;color:#ff7b7b">🗑️ Excluir minha conta</button></div>
-<div style="display:flex;gap:6px"><button class="btn ghost" id="cfgFb" style="flex:1">💬 Ideias e problemas</button><button class="btn ghost" id="cfgTeste" style="flex:1">🧪 Testar o app</button><button class="btn ghost" id="cfgTuto" style="flex:1">📖 Ver tutorial</button><button class="btn ghost" id="cfgConta" style="flex:1">🔐 Minha conta</button></div></div></div>
+<div id="cfgVip" class="hint" style="border:1.5px solid #d4af37;border-radius:16px;padding:10px;margin:0;background:rgba(212,175,55,.08)"></div><button class="btn hidden" id="cfgServ" style="width:100%">🌐 Trocar de servidor</button>
+<button class="btn ghost hidden" id="cfgNotif" style="width:100%">🔔 Aviso do happy hour no celular: desligado</button>
+<div class="gTiles"><button class="gT" id="cfgPresente"><i>🎁</i>Presente do mês</button><button class="gT" id="cfgCasa"><i>🏠</i>Ir para casa</button><button class="gT" id="cfgConta"><i>🔐</i>Minha conta</button>
+<button class="gT" id="cfgTuto"><i>📖</i>Tutorial</button><button class="gT" id="cfgFb"><i>💬</i>Ideias e problemas</button><button class="gT" id="cfgTeste"><i>🧪</i>Testar o app</button>
+<a class="gT" href="privacidade.html" target="_blank" rel="noopener"><i>📄</i>Privacidade</a><button class="gT perigo" id="cfgExcluir"><i>🗑️</i>Excluir conta</button></div></div></div>
 <div id="mIr" class="modal hidden"><div class="box" style="width:min(400px,100%)"><button class="x" data-close="mIr">×</button><h2>🔍 Ir para...</h2>
 <div style="display:flex;gap:6px;justify-content:center;margin-bottom:8px"><div class="pill" id="pop">👥 0 moradores</div><div class="pill hidden" id="salaPill"></div></div>
 <div style="display:flex;gap:6px;margin-bottom:8px"><input id="q" placeholder="procure um morador" autocomplete="off" style="flex:1;min-width:0"><button id="go" class="btn">ir</button></div>
@@ -631,7 +802,7 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
 <div id="bottom">
   <div id="ticker"></div>
   <div class="brow">
-    <div id="chatbar" class="hidden" style="flex:1;position:relative"><button id="chatOpen" class="btn ghost" aria-label="ver conversa">💬</button><button id="emoBtn" class="btn ghost" aria-label="emojis e danças">😎</button><div id="emoBox" class="hidden"></div><input id="msg" maxlength="140" placeholder="Diga algo pra cidade…" autocomplete="off"><button id="send" class="btn" aria-label="enviar">➤</button></div>
+    <div id="chatbar" class="hidden" style="flex:1;position:relative"><button id="chatOpen" class="btn ghost" aria-label="ver conversa">💬</button><button id="emoBtn" class="btn ghost" aria-label="emojis e danças">😎</button><div id="emoBox" class="hidden"></div><div id="susChip" class="hidden"></div><input id="msg" maxlength="140" placeholder="Diga algo pra cidade…" autocomplete="off"><button id="send" class="btn" aria-label="enviar">➤</button></div>
     <button id="join" class="btn big" style="margin-left:auto">🎮 Jogar</button>
   </div>
 </div>
@@ -734,31 +905,32 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
 </div>
 <div id="mPerfilV" class="modal hidden"><div class="box pv">
   <button class="x" data-close="mPerfilV">×</button>
-  <div class="pvTopo"><div class="pvPalco"><canvas id="pvAv" width="200" height="240"></canvas></div>
-   <div class="pvId"><div class="pvNome" id="pvNome"></div><div class="pvNivel" id="pvNivel"></div><div class="pvFrase" id="pvFrase"></div><div class="pvStatus" id="pvStatus"></div></div></div>
+  <div class="pvTopo"><div class="pvPalco"><canvas id="pvAv" width="300" height="360"></canvas><div class="pvNv" id="pvNv"></div></div>
+   <div class="pvId"><div class="pvNome" id="pvNome"></div><div class="pvXp" id="pvXp"><i id="pvXpB"></i></div><div class="pvNivel" id="pvNivel"></div><div class="pvFrase" id="pvFrase"></div><div class="pvStatus" id="pvStatus"></div></div></div>
   <div class="pvNums" id="pvNums"></div>
   <div class="pvAcoes" id="pvAcoes"></div>
-  <div class="pvSec" id="pvTitS"><h4>🏷️ Títulos</h4><div class="tiGrid" id="pvTit"></div></div>
-  <div class="pvSec"><h4>🏅 Emblemas</h4><div class="pvEmb" id="pvEmb"></div></div>
-  <div class="pvSec" id="pvSobreS"><h4>💬 Sobre</h4><div class="pvSobre" id="pvSobre"></div></div>
-  <div class="pvSec" id="pvCarrosS"><h4>🚗 Garagem</h4><div class="pvCarros" id="pvCarros"></div></div>
-  <div class="pvSec"><h4>📷 Fotos</h4><div class="pvFotos" id="pvFotos"></div></div>
+  <div class="pvTabs" id="pvTabs"><button data-t="geral" class="on">🏅 Geral</button><button data-t="tit">🏷️ Títulos</button><button data-t="fotos">📷 Fotos</button></div>
+  <div class="pvSec" id="pvTitS" data-t="tit"><h4>🏷️ Títulos</h4><div class="tiGrid" id="pvTit"></div></div>
+  <div class="pvSec" data-t="geral"><h4>🏅 Emblemas</h4><div class="pvEmb" id="pvEmb"></div></div>
+  <div class="pvSec" id="pvSobreS" data-t="geral"><h4>💬 Sobre</h4><div class="pvSobre" id="pvSobre"></div></div>
+  <div class="pvSec" id="pvCarrosS" data-t="geral"><h4>🚗 Garagem</h4><div class="pvCarros" id="pvCarros"></div></div>
+  <div class="pvSec" data-t="fotos"><h4>📷 Fotos</h4><div class="pvFotos" id="pvFotos"></div></div>
   <div class="pvMais" id="pvMais"></div>
 </div></div>
 
 <div id="mPerfil" class="modal hidden">
   <div class="box">
     <button class="x" data-close="mPerfil">×</button>
-    <h2>Meu perfil</h2>
+    <h2>✏️ Editar perfil</h2>
     <div class="perfil-top">
       <div class="foto-g" id="pfFoto">🙂</div>
       <div><button class="btn ghost" id="pfTrocar">📷 Trocar foto</button><button class="btn ghost" id="pfRemover">Remover foto</button><input type="file" id="pfArquivo" accept="image/*" hidden><p class="hint" id="pfStats"></p></div>
     </div>
-    <div class="field"><label for="pfNome">Nome</label><input id="pfNome" maxlength="22"></div>
-    <div class="field"><label for="pfFrase">Status</label><input id="pfFrase" maxlength="60" placeholder="Ex.: Só mais uma e vou embora 🍺"></div>
-    <div class="field"><label for="pfRel">Relacionamento</label><select id="pfRel"><option>Prefiro não dizer</option><option>Solteiro(a)</option><option>Namorando</option><option>Noivo(a)</option><option>Casado(a)</option><option>Enrolado(a)</option><option>Viúvo(a)</option></select></div>
-    <div class="field"><label for="pfTime">Time do coração</label><input id="pfTime" maxlength="20" placeholder="Ex.: Corinthians"></div>
-    <div class="field"><label for="pfInsta">Instagram</label><input id="pfInsta" maxlength="31" placeholder="@seuperfil" autocomplete="off"></div>
+    <div class="pfCampo"><i>🪪</i><div><label for="pfNome">Nome</label><input id="pfNome" maxlength="22"></div></div>
+    <div class="pfCampo"><i>💬</i><div><label for="pfFrase">Status</label><input id="pfFrase" maxlength="60" placeholder="Ex.: Só mais uma e vou embora 🍺"></div></div>
+    <div class="pfCampo"><i>💞</i><div><label>Relacionamento</label><div class="pfChips" id="pfRelChips"></div><select id="pfRel" hidden><option>Prefiro não dizer</option><option>Solteiro(a)</option><option>Namorando</option><option>Noivo(a)</option><option>Casado(a)</option><option>Enrolado(a)</option><option>Viúvo(a)</option></select></div></div>
+    <div class="pfCampo"><i>⚽</i><div><label for="pfTime">Time do coração</label><input id="pfTime" maxlength="20" placeholder="Ex.: Corinthians"></div></div>
+    <div class="pfCampo"><i>📸</i><div><label for="pfInsta">Instagram</label><input id="pfInsta" maxlength="31" placeholder="@seuperfil" autocomplete="off"></div></div>
     <p class="hint">Todo mundo na cidade vê sua foto e seu perfil. Fotos impróprias levam a banimento.</p>
     <div class="rowbtns"><button class="btn ghost" id="pfVisual">👕 Mudar roupa</button><button class="btn ghost" id="pfSocial">📷 Minhas fotos</button><button class="btn" id="pfSalvar">Salvar perfil</button></div>
   </div>
@@ -797,25 +969,29 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
 
 <div id="card" class="sheet hidden">
   <button class="x" id="cardX">×</button>
-  <canvas id="cardAv" width="76" height="86"></canvas>
-  <div class="info">
-    <h3><img id="cardFoto" class="cfoto hidden" alt=""><span id="cardName"></span></h3>
-    <p id="cardBio"></p>
-    <p id="cardStatus"></p>
-    <p id="cardMoney"></p>
-    <div class="acts">
-      <button class="btn ghost" id="cardFollow">🎥 Acompanhar</button>
-      <button class="btn" id="cardStory">📸 Story do morador</button>
-      <button class="btn" id="cardSocial">👤 Ver perfil e fotos</button>
-      <button class="btn hidden" id="cardDrive">🚗 Dirigir</button>
-      <button class="btn ghost hidden" id="cardCar">🔁 Trocar de carro</button>
-      <button class="btn ghost hidden" id="cardLook">👕 Guarda-roupa</button>
-      <button class="btn hidden" id="cardAmigo">➕ Adicionar amigo</button>
-      <button class="btn hidden" id="cardDm">💬 Mensagem</button>
-      <button class="btn ghost hidden" id="cardReport">🚩 Denunciar</button>
-      <button class="btn ghost hidden" id="cardBloq">🔇 Bloquear</button>
+  <div class="cdTopo">
+    <canvas id="cardAv" width="76" height="86"></canvas>
+    <div class="info">
+      <h3><img id="cardFoto" class="cfoto hidden" alt=""><span id="cardName"></span></h3>
+      <p id="cardMoney"></p>
+      <p id="cardStatus"></p>
+      <p id="cardBio"></p>
     </div>
-    <div class="acts hidden" id="cardInter"><button class="btn" data-t="abraco">🤗 Abraçar</button><button class="btn" data-t="beijo">💋 Beijar</button><button class="btn" data-t="danca">💃 Dançar junto</button><button class="btn" data-t="toca">✋ Toca aqui</button><button class="btn" id="cardSinuca">🎱 Sinuca</button><button class="btn hidden" id="cardCarona">🚗 Pegar carona</button><button class="btn" id="cardCasar">💍 Pedir em casamento</button></div>
+  </div>
+  <div class="cdReage hidden" id="cardReage"></div>
+  <div class="cdGrade hidden" id="cardInter"><button data-t="abraco"><i>🤗</i>Abraçar</button><button data-t="beijo"><i>💋</i>Beijar</button><button data-t="danca"><i>💃</i>Dançar</button><button data-t="toca"><i>✋</i>Toca aqui</button><button id="cardSinuca"><i>🎱</i>Sinuca</button><button id="cardCasar"><i>💍</i>Casar</button><button class="hidden" id="cardCarona"><i>🚗</i>Carona</button><button class="hidden" id="cardIr"><i>🚶</i>Ir até</button></div>
+  <div class="acts">
+    <button class="btn hidden" id="cardSeguir">➕ Seguir</button>
+    <button class="btn hidden" id="cardAmigo">🤝 Adicionar amigo</button>
+    <button class="btn hidden" id="cardDm">💬 Mensagem</button>
+    <button class="btn ghost" id="cardSocial">👤 Perfil</button>
+    <button class="btn hidden" id="cardDrive">🚗 Dirigir</button>
+    <button class="btn ghost hidden" id="cardCar">🔁 Trocar de carro</button>
+    <button class="btn ghost hidden" id="cardLook">👕 Guarda-roupa</button>
+    <button class="btn ghost hidden" id="cardFollow" style="display:none">🎥 Acompanhar</button>
+    <button class="btn ghost hidden" id="cardStory" style="display:none">📸 Story</button>
+    <button class="btn ghost hidden" id="cardReport">🚩 Denunciar</button>
+    <button class="btn ghost hidden" id="cardBloq">🔇 Bloquear</button>
   </div>
 </div>
 
@@ -838,7 +1014,7 @@ html.noApp:not(.comPlay) #zloja{display:none!important}
   <div class="box">
     <button class="x" data-close="mProv">×</button>
     <div class="passo hidden" id="provPasso">PASSO 2 DE 2<i class="on"></i><i class="on"></i></div>
-    <h2>Provador</h2>
+    <h2>👗 Provador</h2>
     <p class="sub">Monte seu morador, entre na cidade, trabalhe e gaste no Tonhão.</p>
     <div class="field"><input id="provName" maxlength="22" placeholder="✏️ Seu nome na cidade"></div>
     <div class="prov2">
@@ -887,6 +1063,6 @@ window.CIDADE_CONFIG = {
 };
 </script>
 
-<script>(function(){var f=0;function vai(){if(f)return;f=1;["libs/supabase-2.118.0.js","a/ed7e3a44fe90eb4f.js"].forEach(function(u){var e=document.createElement("script");e.src=u;e.async=false;e.onerror=function(){window.__erroCarga=1};document.body.appendChild(e)})}try{requestAnimationFrame(function(){setTimeout(vai,30)})}catch(e){}setTimeout(vai,400)})()</script>
+<script>(function(){var f=0;function vai(){if(f)return;f=1;["libs/supabase-2.118.0.js","a/c8b8a9afbf3cd502.js"].forEach(function(u){var e=document.createElement("script");e.src=u;e.async=false;e.onerror=function(){window.__erroCarga=1};document.body.appendChild(e)})}try{requestAnimationFrame(function(){setTimeout(vai,30)})}catch(e){}setTimeout(vai,400)})()</script>
 </body>
 </html>
