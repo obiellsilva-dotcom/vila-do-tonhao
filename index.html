@@ -607,6 +607,10 @@ body:has(#susChip:not(.hidden)) #msg{border-color:#b48cff!important;box-shadow:0
 .chOps{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .chOps button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 7px;border-radius:14px;border:1px solid rgba(255,201,74,.3);background:linear-gradient(180deg,#5c3b4c,#3a2230);color:#fff3e0;font:600 12px Fredoka,sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.35)}
 .chOps button i{font-style:normal;font-size:22px}.chOps button.dest{background:linear-gradient(180deg,#7a55c0,#4a2f80);border-color:#b48cff}
+
+#card .cdTopo{order:0}#card .acts{order:1}#card .cdReage{order:2}#card .cdGrade{order:3}
+#card #cardReport,#card #cardBloq{flex:0 1 auto;font-size:11.5px;padding:5px 9px;opacity:.75}
+#card #cardSeguir:not(.ghost),#card #cardAmigo{background:linear-gradient(180deg,#5ee08f,#25a55a);color:#fff;border-color:#25a55a}
 </style>
 </head>
 <body>
@@ -976,14 +980,15 @@ body:has(#susChip:not(.hidden)) #msg{border-color:#b48cff!important;box-shadow:0
   <div class="cdReage hidden" id="cardReage"></div>
   <div class="cdGrade hidden" id="cardInter"><button data-t="abraco"><i>🤗</i>Abraçar</button><button data-t="beijo"><i>💋</i>Beijar</button><button data-t="danca"><i>💃</i>Dançar</button><button data-t="toca"><i>✋</i>Toca aqui</button><button id="cardSinuca"><i>🎱</i>Sinuca</button><button id="cardCasar"><i>💍</i>Casar</button><button class="hidden" id="cardCarona"><i>🚗</i>Carona</button><button class="hidden" id="cardIr"><i>🚶</i>Ir até</button></div>
   <div class="acts">
-    <button class="btn" id="cardSocial">👤 Perfil</button>
-    <button class="btn hidden" id="cardAmigo">➕ Adicionar amigo</button>
+    <button class="btn hidden" id="cardSeguir">➕ Seguir</button>
+    <button class="btn hidden" id="cardAmigo">🤝 Adicionar amigo</button>
     <button class="btn hidden" id="cardDm">💬 Mensagem</button>
+    <button class="btn ghost" id="cardSocial">👤 Perfil</button>
     <button class="btn hidden" id="cardDrive">🚗 Dirigir</button>
     <button class="btn ghost hidden" id="cardCar">🔁 Trocar de carro</button>
     <button class="btn ghost hidden" id="cardLook">👕 Guarda-roupa</button>
-    <button class="btn ghost" id="cardFollow">🎥 Acompanhar</button>
-    <button class="btn ghost" id="cardStory">📸 Story</button>
+    <button class="btn ghost hidden" id="cardFollow" style="display:none">🎥 Acompanhar</button>
+    <button class="btn ghost hidden" id="cardStory" style="display:none">📸 Story</button>
     <button class="btn ghost hidden" id="cardReport">🚩 Denunciar</button>
     <button class="btn ghost hidden" id="cardBloq">🔇 Bloquear</button>
   </div>
@@ -5748,23 +5753,26 @@ function statusOf(r){
  return'';
 }
 const segC=new Map();function segTxt(r){const c=segC.get(r.id);return c?` · 👥 ${c.a} seguidores · ${c.b} seguindo`:''}
-function carregaSeg(r){if(!ONLINE||!r||!r.isPlayer)return;Promise.all([sb.from('seguidores').select('*',{count:'exact',head:true}).eq('seguido',r.id),sb.from('seguidores').select('*',{count:'exact',head:true}).eq('seguidor',r.id)]).then(([a,b])=>{segC.set(r.id,{a:a.count||0,b:b.count||0});if(selected===r)refreshCard()}).catch(()=>{})}
+const SEG_EU=new Map();
+function carregaSeg(r){if(!ONLINE||!r||!r.isPlayer)return;if(r!==eu&&r.remote&&!SEG_EU.has(r.id))api.social(r.id).then(d=>{SEG_EU.set(r.id,!!(d&&d.eu));if(selected===r)refreshCard()}).catch(()=>{});Promise.all([sb.from('seguidores').select('*',{count:'exact',head:true}).eq('seguido',r.id),sb.from('seguidores').select('*',{count:'exact',head:true}).eq('seguidor',r.id)]).then(([a,b])=>{segC.set(r.id,{a:a.count||0,b:b.count||0});if(selected===r)refreshCard()}).catch(()=>{})}
 function moneyOf(r){if(r===eu)return`⭐ Nível ${eu.nivel} · 💰 ${money(eu.dinheiro)}`+(eu.casa_id?' · 🏠 '+eu.casa_id:'')+(eu.carros.length?' · 🚗 '+eu.carros.length:'')+segTxt(eu);if(r.isPlayer)return`⭐ Nível ${r.nivel||1}`+(r.casa_id?' · 🏠 dono(a) da casa '+r.casa_id:' · 🌐 online')+segTxt(r);if(r===tonhao)return'Caixa de hoje: '+money(caixa);if(r.tipo==='juvenal')return'📒 Deve no fiado: '+money(r.fiado);if(r.tipo==='rodrigo')return'💼 Gerente do banco. Não bebe em serviço.';return'💸 Gastou hoje no bar: '+money(r.spent)}
 function drawAvatar(cv2,r,s){const c=cv2.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv2.width,cv2.height);
  if(r===tonhao)drawPerson(c,cv2.width/2,cv2.height-8,r.v,{s:s*.9,belly:true,regata:true,apron:true,palito:true});else drawPerson(c,cv2.width/2,cv2.height-8,r.v,{s,suit:r.suit,belly:r.belly,beer:r.place==='bar'})}
 function openCard(r){closePlace();selected=r;$('card').classList.remove('hidden');$('cardName').textContent=r.nome+(r===eu?' (você)':'');{const f=$('cardFoto');if(r.foto){f.src=r.foto;f.classList.remove('hidden')}else f.classList.add('hidden')}drawAvatar($('cardAv'),r,1.65);refreshCard();carregaSeg(r)}
 function refreshCard(){if(!selected)return;$('cardStatus').textContent=statusOf(selected);$('cardBio').textContent=bioOf(selected);$('cardMoney').textContent=moneyOf(selected);$('cardFollow').textContent=follow===selected?'✋ Parar de acompanhar':'🎥 Acompanhar';
  {const o=selected,npc=!!(o&&eu&&o!==eu&&!o.isPlayer),longe=!!(o&&eu&&o.remote&&(o.hidden||!o.seen||Math.hypot(o.x-eu.x,o.y-eu.y)>220));$('card').classList.toggle('npc',npc);$('cardInter').classList.toggle('hidden',!(o&&eu&&(o.remote||npc)));$('cardReage').classList.toggle('hidden',!(o&&eu&&o!==eu));$('cardIr').classList.toggle('hidden',!longe||!!o.hidden);}$('cardCarona').classList.toggle('hidden',!(selected&&selected.remote&&selected.driving&&selected.caronaLib&&eu&&!eu.driving));const me=selected===eu,tem=me&&eu.carros.length>0;$('cardDrive').classList.toggle('hidden',!tem);$('cardCar').classList.toggle('hidden',!(tem&&eu.carros.length>1));$('cardLook').classList.toggle('hidden',!me);$('cardSocial').classList.toggle('hidden',!(selected.isPlayer&&ONLINE));$('cardReport').classList.toggle('hidden',!(selected.remote&&ONLINE));$('cardBloq').classList.toggle('hidden',!selected.remote);$('cardBloq').textContent=BLOQ.has(selected.id)?'🔈 Desbloquear':'🔇 Bloquear';
- {const o=selected,pode=!!(o.remote&&ONLINE&&eu),st=pode?CEL_AMIGOS.get(o.id):null;$('cardAmigo').classList.toggle('hidden',!pode||st==='amigo');$('cardDm').classList.toggle('hidden',!(pode&&st==='amigo'));$('cardAmigo').textContent=st==='enviado'?'⏳ Pedido enviado':st==='recebido'?'✅ Aceitar amizade':'➕ Adicionar amigo'}
+ {const o=selected,pode=!!(o.remote&&ONLINE&&eu),st=pode?CEL_AMIGOS.get(o.id):null;$('cardAmigo').classList.toggle('hidden',!pode||st==='amigo');$('cardDm').classList.toggle('hidden',!pode);$('cardAmigo').textContent=st==='enviado'?'⏳ Pedido enviado':st==='recebido'?'✅ Aceitar amizade':'🤝 Adicionar amigo';
+  const sg=pode?SEG_EU.get(o.id):undefined;$('cardSeguir').classList.toggle('hidden',!pode||sg===undefined);$('cardSeguir').textContent=sg?'✔ Seguindo':'➕ Seguir';$('cardSeguir').classList.toggle('ghost',!!sg)}
  if(tem)$('cardDrive').textContent=eu.driving?'🅿️ Descer do carro':'🚗 Dirigir '+art(eu.carro||eu.carros[0])+' '+CARS[eu.carro||eu.carros[0]].nome}
 $('cardDrive').onclick=()=>{if(!livre()||(trabalho))return;if(eu.driving)descerDoCarro();else pegarCarro();refreshCard()};
 $('cardCar').onclick=()=>{const i=eu.carros.indexOf(eu.carro),n=eu.carros[(i+1)%eu.carros.length];eu.carro=n;api.usarCarro(n).catch(e=>toast(e.message));const vi=eu.parked&&vagasInfo.get(eu.parked);if(vi)vi.carro=n;toast('Agora com '+art(n)+' '+CARS[n].nome,1800);sendPos(true);refreshCard()};
 function abrirProvadorVisual(){$('provPasso').classList.add('hidden');provCarregaRoupas();prov=migraExtra(Object.assign({},eu.v));$('provName').value=eu.nome;$('enter').textContent='Salvar visual';renderProv();$('mProv').classList.remove('hidden')};
 $('cardLook').onclick=()=>abrirGuarda();
 $('cardAmigo').onclick=()=>{const o=selected;if(!o||!o.remote)return;const st=CEL_AMIGOS.get(o.id);if(st==='enviado')return;if(st==='recebido'){api.responderAmizade(o.id,true).then(()=>{CEL_AMIGOS.set(o.id,'amigo');toast('🤝 Agora você e '+o.nome+' são amigos!',2500);Som.play('moeda');refreshCard();celAvisos()}).catch(e=>toast(e.message,3000));return}celPedir({id:o.id,nome:o.nome})};
-$('cardDm').onclick=()=>{const o=selected;if(!o)return;abrirCelular('home');celChat({id:o.id,nome:o.nome,foto:o.foto,visual:encode(o.v),vip_ate:o.vip_ate,online:true})};
+$('cardDm').onclick=()=>{const o=selected;if(!o)return;if(CEL_AMIGOS.get(o.id)!=='amigo'){closeCard();susModo({id:o.id,nome:o.nome});toast('🤫 Mensagem privada no chat para '+o.nome+'. Virando amigos, dá para conversar pelo 📱 celular também.',3500);return}abrirCelular('home');celChat({id:o.id,nome:o.nome,foto:o.foto,visual:encode(o.v),vip_ate:o.vip_ate,online:true})};
 $('cardBloq').onclick=()=>{const o=selected;if(!o||!o.remote)return;if(BLOQ.has(o.id)){BLOQ.delete(o.id);salvaBloq();toast(`🔈 ${o.nome} desbloqueado(a).`,2500);refreshCard();return}
  confirmar('🔇 Bloquear '+esc(o.nome)+'?','Você não vai mais ver as mensagens, balões, convites e propostas dessa pessoa. Dá para desbloquear depois tocando no nome dela.',()=>{BLOQ.add(o.id);salvaBloq();chatMsgs.splice(0,chatMsgs.length,...chatMsgs.filter(m=>m.morador!==o.id));o.bub=null;pintaPainel();toast(`🔇 ${o.nome} bloqueado(a).`,2500);refreshCard()})};
+$('cardSeguir').onclick=()=>{const o=selected;if(!o||!o.remote)return;const v=!SEG_EU.get(o.id);SEG_EU.set(o.id,v);refreshCard();api.seguir(o.id,v).then(x=>{SEG_EU.set(o.id,!!x.seguindo);segC.delete(o.id);carregaSeg(o);if(x.seguindo){toast('➕ Agora você segue '+o.nome+'!',2200);try{Som.play('moeda')}catch(e){}emitEv('seguiu',{para:o.id})}}).catch(e=>{SEG_EU.set(o.id,!v);refreshCard();toast(e.message,3000)})};
 $('cardReport').onclick=()=>{const o=selected;if(!o||!o.remote)return;denunciarJogador(o)};
 function closeCard(){selected=null;$('card').classList.add('hidden')}
 $('cardX').onclick=closeCard;
@@ -8233,6 +8241,7 @@ function onEv(p){
  if(p.k==='convite'&&!BLOQ.has(o.id))onConvite(o,p);
  if(p.k==='reage'&&!BLOQ.has(o.id))onReage(o,p);
  if(p.k==='sus')onSus(o,p);
+ if(p.k==='seguiu'&&eu&&p.para===eu.id&&!BLOQ.has(o.id))conviteCard(o,'➕ <b>'+esc(o.nome)+'</b> começou a seguir você!',[['Seguir de volta',()=>{selected=o;$('cardSeguir').onclick();selected=null},'sim'],['✕',null,'nao']],8);
  if(p.k==='casPed'&&!BLOQ.has(o.id))onCasPed(o,p);
  if(p.k==='casResp'&&eu&&p.para===eu.id)toast(`💔 ${o.nome} recusou o pedido de casamento.`,3500);
  if(p.k==='casamento'&&p.b===o.id)onCasamento(o,p);
@@ -9150,7 +9159,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
 $('cardSocial').onclick=()=>{if(selected&&selected.isPlayer)verPerfil(selected)};
 
 /* ----- aviso de versão nova do site ----- */
-const VERSAO_JOGO='v20261210e';
+const VERSAO_JOGO='v20261210f';
 setInterval(()=>{if(location.protocol!=='https:')return;fetch('/?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t.includes("VERSAO_JOGO='v")&&!t.includes(VERSAO_JOGO))confirmar('🆕 Atualização!','Saiu uma versão nova da cidade. Recarregue para jogar com as novidades.',()=>location.reload())}).catch(()=>{})},180000);
 
 /* ----- menu lateral, empregos e boas-vindas ----- */
