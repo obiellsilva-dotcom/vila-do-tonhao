@@ -5754,7 +5754,9 @@ function statusOf(r){
 }
 const segC=new Map();function segTxt(r){const c=segC.get(r.id);return c?` · 👥 ${c.a} seguidores · ${c.b} seguindo`:''}
 const SEG_EU=new Map();
-function carregaSeg(r){if(!ONLINE||!r||!r.isPlayer)return;if(r!==eu&&r.remote&&!SEG_EU.has(r.id))api.social(r.id).then(d=>{SEG_EU.set(r.id,!!(d&&d.eu));if(selected===r)refreshCard()}).catch(()=>{});Promise.all([sb.from('seguidores').select('*',{count:'exact',head:true}).eq('seguido',r.id),sb.from('seguidores').select('*',{count:'exact',head:true}).eq('seguidor',r.id)]).then(([a,b])=>{segC.set(r.id,{a:a.count||0,b:b.count||0});if(selected===r)refreshCard()}).catch(()=>{})}
+/* Leve para o banco: "eu sigo?" é uma consulta de 1 linha (guardada), e os números de seguidores ficam guardados 60 s. */
+function carregaSeg(r){if(!ONLINE||!r||!r.isPlayer)return;if(r!==eu&&r.remote&&eu&&!SEG_EU.has(r.id)){SEG_EU.set(r.id,undefined);sb.from('seguidores').select('seguido').eq('seguidor',eu.id).eq('seguido',r.id).limit(1).then(({data,error})=>{if(error){SEG_EU.delete(r.id);return}SEG_EU.set(r.id,!!(data&&data.length));if(selected===r)refreshCard()},()=>SEG_EU.delete(r.id))}
+ const sc=segC.get(r.id);if(sc&&sc.t&&Date.now()-sc.t<60000)return;Promise.all([sb.from('seguidores').select('*',{count:'exact',head:true}).eq('seguido',r.id),sb.from('seguidores').select('*',{count:'exact',head:true}).eq('seguidor',r.id)]).then(([a,b])=>{segC.set(r.id,{a:a.count||0,b:b.count||0,t:Date.now()});if(selected===r)refreshCard()}).catch(()=>{})}
 function moneyOf(r){if(r===eu)return`⭐ Nível ${eu.nivel} · 💰 ${money(eu.dinheiro)}`+(eu.casa_id?' · 🏠 '+eu.casa_id:'')+(eu.carros.length?' · 🚗 '+eu.carros.length:'')+segTxt(eu);if(r.isPlayer)return`⭐ Nível ${r.nivel||1}`+(r.casa_id?' · 🏠 dono(a) da casa '+r.casa_id:' · 🌐 online')+segTxt(r);if(r===tonhao)return'Caixa de hoje: '+money(caixa);if(r.tipo==='juvenal')return'📒 Deve no fiado: '+money(r.fiado);if(r.tipo==='rodrigo')return'💼 Gerente do banco. Não bebe em serviço.';return'💸 Gastou hoje no bar: '+money(r.spent)}
 function drawAvatar(cv2,r,s){const c=cv2.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv2.width,cv2.height);
  if(r===tonhao)drawPerson(c,cv2.width/2,cv2.height-8,r.v,{s:s*.9,belly:true,regata:true,apron:true,palito:true});else drawPerson(c,cv2.width/2,cv2.height-8,r.v,{s,suit:r.suit,belly:r.belly,beer:r.place==='bar'})}
@@ -9165,7 +9167,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
 $('cardSocial').onclick=()=>{if(selected&&selected.isPlayer)verPerfil(selected)};
 
 /* ----- aviso de versão nova do site ----- */
-const VERSAO_JOGO='v20261210g';
+const VERSAO_JOGO='v20261210h';
 setInterval(()=>{if(location.protocol!=='https:')return;fetch('/?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t.includes("VERSAO_JOGO='v")&&!t.includes(VERSAO_JOGO))confirmar('🆕 Atualização!','Saiu uma versão nova da cidade. Recarregue para jogar com as novidades.',()=>location.reload())}).catch(()=>{})},180000);
 
 /* ----- menu lateral, empregos e boas-vindas ----- */
