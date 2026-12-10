@@ -557,6 +557,28 @@ input.gSw:checked{background:linear-gradient(180deg,#6fe08a,#2fa652);border-colo
 .lrGrade .grItem{padding-bottom:22px}
 .lrPr{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font:700 11px Fredoka,sans-serif;font-style:normal;white-space:nowrap;padding:1px 8px;border-radius:999px;background:linear-gradient(180deg,#ffe57a,#f5a913);color:#3a1d10}
 .lrPr.ok{background:rgba(46,204,113,.25);color:#7dffb0}
+
+/* cartão do jogador (interações) */
+#card.sheet{flex-direction:column;align-items:stretch;gap:9px;width:min(420px,calc(100vw - 16px));padding:12px 12px 12px;background:radial-gradient(circle at 20% 0,rgba(255,201,74,.14),transparent 55%),linear-gradient(180deg,#4b2b3d,#26151f);border:2px solid #c99a3a;box-shadow:0 14px 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12);max-height:calc(100dvh - 150px);overflow-y:auto}
+#card .cdTopo{display:flex;gap:12px;align-items:center;padding-right:34px}
+#card canvas{border:2px solid rgba(255,201,74,.45);background:radial-gradient(ellipse at 50% 90%,rgba(255,201,74,.3),transparent 50%),radial-gradient(circle at 50% 40%,#6a3d6e,#2a1630)}
+#card h3{font:700 19px Fredoka,sans-serif}
+#card .info p{margin:2px 0;font-size:12.5px;line-height:1.25}
+#card #cardMoney{color:#ffd76a;font-weight:600}
+#card .x{position:absolute;top:8px;right:8px}
+.cdReage{display:flex;gap:6px;justify-content:space-between;background:rgba(0,0,0,.25);border-radius:16px;padding:6px}
+.cdReage button{flex:1;min-width:0;height:40px;border:0;border-radius:12px;background:rgba(255,255,255,.07);font-size:22px;cursor:pointer;transition:transform .12s}
+.cdReage button:active{transform:scale(1.25)}
+.cdGrade{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.cdGrade button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;border-radius:15px;border:1px solid rgba(255,201,74,.32);background:linear-gradient(180deg,#5c3b4c,#3a2230);color:#fff3e0;font:600 11.5px Fredoka,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1);cursor:pointer}
+.cdGrade button i{font-style:normal;font-size:24px;line-height:1}
+.cdGrade button:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.cdGrade button[data-t="beijo"]{background:linear-gradient(180deg,#8a3a5a,#5a1f38)}.cdGrade button[data-t="danca"]{background:linear-gradient(180deg,#5a3a8a,#36205a)}
+#cardSinuca{background:linear-gradient(180deg,#2f6a4a,#1c3f2c)!important}#cardIr{background:linear-gradient(180deg,#ffe57a,#f5a913)!important;color:#3a1d10!important}
+#card .acts{display:flex;flex-wrap:wrap;gap:6px}
+#card .acts .btn{flex:1 1 auto;padding:7px 10px;font-size:13px;min-height:0}
+#card.npc .cdGrade #cardSinuca,#card.npc .cdGrade #cardCasar,#card.npc .cdGrade [data-t="beijo"]{display:none}
+.cdDica{font-size:12px;color:#ffd76a;text-align:center;margin:-2px 0 0}
 </style>
 </head>
 <body>
@@ -914,25 +936,28 @@ input.gSw:checked{background:linear-gradient(180deg,#6fe08a,#2fa652);border-colo
 
 <div id="card" class="sheet hidden">
   <button class="x" id="cardX">×</button>
-  <canvas id="cardAv" width="76" height="86"></canvas>
-  <div class="info">
-    <h3><img id="cardFoto" class="cfoto hidden" alt=""><span id="cardName"></span></h3>
-    <p id="cardBio"></p>
-    <p id="cardStatus"></p>
-    <p id="cardMoney"></p>
-    <div class="acts">
-      <button class="btn ghost" id="cardFollow">🎥 Acompanhar</button>
-      <button class="btn" id="cardStory">📸 Story do morador</button>
-      <button class="btn" id="cardSocial">👤 Ver perfil e fotos</button>
-      <button class="btn hidden" id="cardDrive">🚗 Dirigir</button>
-      <button class="btn ghost hidden" id="cardCar">🔁 Trocar de carro</button>
-      <button class="btn ghost hidden" id="cardLook">👕 Guarda-roupa</button>
-      <button class="btn hidden" id="cardAmigo">➕ Adicionar amigo</button>
-      <button class="btn hidden" id="cardDm">💬 Mensagem</button>
-      <button class="btn ghost hidden" id="cardReport">🚩 Denunciar</button>
-      <button class="btn ghost hidden" id="cardBloq">🔇 Bloquear</button>
+  <div class="cdTopo">
+    <canvas id="cardAv" width="76" height="86"></canvas>
+    <div class="info">
+      <h3><img id="cardFoto" class="cfoto hidden" alt=""><span id="cardName"></span></h3>
+      <p id="cardMoney"></p>
+      <p id="cardStatus"></p>
+      <p id="cardBio"></p>
     </div>
-    <div class="acts hidden" id="cardInter"><button class="btn" data-t="abraco">🤗 Abraçar</button><button class="btn" data-t="beijo">💋 Beijar</button><button class="btn" data-t="danca">💃 Dançar junto</button><button class="btn" data-t="toca">✋ Toca aqui</button><button class="btn" id="cardSinuca">🎱 Sinuca</button><button class="btn hidden" id="cardCarona">🚗 Pegar carona</button><button class="btn" id="cardCasar">💍 Pedir em casamento</button></div>
+  </div>
+  <div class="cdReage hidden" id="cardReage"></div>
+  <div class="cdGrade hidden" id="cardInter"><button data-t="abraco"><i>🤗</i>Abraçar</button><button data-t="beijo"><i>💋</i>Beijar</button><button data-t="danca"><i>💃</i>Dançar</button><button data-t="toca"><i>✋</i>Toca aqui</button><button id="cardSinuca"><i>🎱</i>Sinuca</button><button id="cardCasar"><i>💍</i>Casar</button><button class="hidden" id="cardCarona"><i>🚗</i>Carona</button><button class="hidden" id="cardIr"><i>🚶</i>Ir até</button></div>
+  <div class="acts">
+    <button class="btn" id="cardSocial">👤 Perfil</button>
+    <button class="btn hidden" id="cardAmigo">➕ Adicionar amigo</button>
+    <button class="btn hidden" id="cardDm">💬 Mensagem</button>
+    <button class="btn hidden" id="cardDrive">🚗 Dirigir</button>
+    <button class="btn ghost hidden" id="cardCar">🔁 Trocar de carro</button>
+    <button class="btn ghost hidden" id="cardLook">👕 Guarda-roupa</button>
+    <button class="btn ghost" id="cardFollow">🎥 Acompanhar</button>
+    <button class="btn ghost" id="cardStory">📸 Story</button>
+    <button class="btn ghost hidden" id="cardReport">🚩 Denunciar</button>
+    <button class="btn ghost hidden" id="cardBloq">🔇 Bloquear</button>
   </div>
 </div>
 
@@ -5665,6 +5690,7 @@ function drawCena(){
  if(showNames)nameTag(ctx,tonhao.x,tonhao.y-33-(tonhao.bub&&tonhao.bub.until>now?14:0),'Tonhão',false);
  bbSet(ctx,chopp.x,chopp.y);
  if(chopp.sleep&&cam.z>.9){ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='600 7px Fredoka, sans-serif';ctx.fillText('z',chopp.x+6,chopp.y-10-(now*6%6))}
+ if(REAC.length)desenhaReacoes();
  floats.forEach(f=>{bbSet(ctx,f.x,f.y+30);const t=(now-f.t0)/1.6;ctx.globalAlpha=1-t;ctx.font='700 9px Fredoka, sans-serif';ctx.textAlign='center';ctx.lineWidth=2.5;ctx.strokeStyle='#1e0f14';ctx.strokeText(f.t,f.x,f.y-t*20);ctx.fillStyle=f.col;ctx.fillText(f.t,f.x,f.y-t*20);ctx.globalAlpha=1;ctx.textAlign='left'});
  setWorld(ctx);
 }
@@ -5700,7 +5726,7 @@ function drawAvatar(cv2,r,s){const c=cv2.getContext('2d');c.setTransform(1,0,0,1
  if(r===tonhao)drawPerson(c,cv2.width/2,cv2.height-8,r.v,{s:s*.9,belly:true,regata:true,apron:true,palito:true});else drawPerson(c,cv2.width/2,cv2.height-8,r.v,{s,suit:r.suit,belly:r.belly,beer:r.place==='bar'})}
 function openCard(r){closePlace();selected=r;$('card').classList.remove('hidden');$('cardName').textContent=r.nome+(r===eu?' (você)':'');{const f=$('cardFoto');if(r.foto){f.src=r.foto;f.classList.remove('hidden')}else f.classList.add('hidden')}drawAvatar($('cardAv'),r,1.65);refreshCard();carregaSeg(r)}
 function refreshCard(){if(!selected)return;$('cardStatus').textContent=statusOf(selected);$('cardBio').textContent=bioOf(selected);$('cardMoney').textContent=moneyOf(selected);$('cardFollow').textContent=follow===selected?'✋ Parar de acompanhar':'🎥 Acompanhar';
- $('cardInter').classList.toggle('hidden',!(selected&&selected.remote&&eu));$('cardCarona').classList.toggle('hidden',!(selected&&selected.remote&&selected.driving&&selected.caronaLib&&eu&&!eu.driving));const me=selected===eu,tem=me&&eu.carros.length>0;$('cardDrive').classList.toggle('hidden',!tem);$('cardCar').classList.toggle('hidden',!(tem&&eu.carros.length>1));$('cardLook').classList.toggle('hidden',!me);$('cardSocial').classList.toggle('hidden',!(selected.isPlayer&&ONLINE));$('cardReport').classList.toggle('hidden',!(selected.remote&&ONLINE));$('cardBloq').classList.toggle('hidden',!selected.remote);$('cardBloq').textContent=BLOQ.has(selected.id)?'🔈 Desbloquear':'🔇 Bloquear';
+ {const o=selected,npc=!!(o&&eu&&o!==eu&&!o.isPlayer),longe=!!(o&&eu&&o.remote&&(o.hidden||!o.seen||Math.hypot(o.x-eu.x,o.y-eu.y)>220));$('card').classList.toggle('npc',npc);$('cardInter').classList.toggle('hidden',!(o&&eu&&(o.remote||npc)));$('cardReage').classList.toggle('hidden',!(o&&eu&&o!==eu));$('cardIr').classList.toggle('hidden',!longe||!!o.hidden);}$('cardCarona').classList.toggle('hidden',!(selected&&selected.remote&&selected.driving&&selected.caronaLib&&eu&&!eu.driving));const me=selected===eu,tem=me&&eu.carros.length>0;$('cardDrive').classList.toggle('hidden',!tem);$('cardCar').classList.toggle('hidden',!(tem&&eu.carros.length>1));$('cardLook').classList.toggle('hidden',!me);$('cardSocial').classList.toggle('hidden',!(selected.isPlayer&&ONLINE));$('cardReport').classList.toggle('hidden',!(selected.remote&&ONLINE));$('cardBloq').classList.toggle('hidden',!selected.remote);$('cardBloq').textContent=BLOQ.has(selected.id)?'🔈 Desbloquear':'🔇 Bloquear';
  {const o=selected,pode=!!(o.remote&&ONLINE&&eu),st=pode?CEL_AMIGOS.get(o.id):null;$('cardAmigo').classList.toggle('hidden',!pode||st==='amigo');$('cardDm').classList.toggle('hidden',!(pode&&st==='amigo'));$('cardAmigo').textContent=st==='enviado'?'⏳ Pedido enviado':st==='recebido'?'✅ Aceitar amizade':'➕ Adicionar amigo'}
  if(tem)$('cardDrive').textContent=eu.driving?'🅿️ Descer do carro':'🚗 Dirigir '+art(eu.carro||eu.carros[0])+' '+CARS[eu.carro||eu.carros[0]].nome}
 $('cardDrive').onclick=()=>{if(!livre()||(trabalho))return;if(eu.driving)descerDoCarro();else pegarCarro();refreshCard()};
@@ -6860,12 +6886,44 @@ function gesto(k){if(!eu)return;eu.gesto={t:k,ate:now+3};emitEv('gesto',{g:k})}
 /* convites: abraçar, beijar, dançar junto, toca aqui (o outro precisa aceitar) */
 const INTER={abraco:['🤗','abraçar você'],beijo:['💋','te dar um beijo'],danca:['💃','dançar junto com você'],toca:['✋','bater um toca aqui']};
 let ultConvite=0;
+/* reações rápidas (emoji que voa até a pessoa; todo mundo perto vê) e treino com os moradores da cidade */
+const REAGE=['😘','❤️','😂','👏','🔥','👋','🍻','😡'],REAC=[];let ultReage=0;
+const NPC_RESP={abraco:['🤗 Que abraço bom!','🥹 Obrigado(a)!','🤗'],danca:['💃 Bora!','🕺 Solta o som!','🎶'],toca:['✋ Toca aqui!','🙌 É nóis!','✋'],beijo:['😳']};
+const NPC_REAGE={'😘':['😳','😊','🥰'],'❤️':['🥰','❤️'],'😂':['😂','🤣'],'👏':['😎','🙌'],'🔥':['😎','🔥'],'👋':['👋 Oi!','👋 E aí!'],'🍻':['🍻 Saúde!','🍺'],'😡':['😤','🙄']};
+function lancaReacao(a,b,e){if(!a||!b)return;REAC.push({a,b,e,t0:now});if(REAC.length>30)REAC.shift()}
+function desenhaReacoes(){for(let k=REAC.length-1;k>=0;k--){const r=REAC[k],t=(now-r.t0)/.75;if(t>2.6){REAC.splice(k,1);continue}
+  const ax=r.a.x,ay=r.a.y-34,bx=r.b.x,by=r.b.y-34;let x,y,sz,al=1;
+  if(t<1){const u=t*t*(3-2*t);x=ax+(bx-ax)*u;y=ay+(by-ay)*u-Math.sin(Math.PI*t)*28;sz=13+5*t}else{const u=t-1;x=bx;y=by-8-u*12;sz=18+Math.min(1,u*4)*8;al=Math.max(0,1-Math.max(0,u-1)/.6)}
+  bbSet(ctx,x,y+30);ctx.globalAlpha=al;ctx.font=sz.toFixed(1)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(r.e,x,y);
+  if(t>=1&&t<1.7){const u=(t-1)/.7;for(let i=0;i<6;i++){const an=i*Math.PI/3+.4;ctx.globalAlpha=(1-u)*.9;ctx.font='8px sans-serif';ctx.fillText(r.e,bx+Math.cos(an)*u*22,by-8+Math.sin(an)*u*16)}}
+  ctx.globalAlpha=1;ctx.textBaseline='alphabetic';ctx.textAlign='left'}}
+function mandaReacao(e){const o=selected;if(!eu||!o||o===eu)return;if(Date.now()-ultReage<1200)return;
+ if(o.hidden||(o.remote&&!o.seen)||Math.hypot(o.x-eu.x,o.y-eu.y)>420){toast('Chegue mais perto de '+o.nome+' para mandar reação.',2200);return}
+ ultReage=Date.now();lancaReacao(eu,o,e);try{Som.play('clique')}catch(x){}
+ if(o.remote)emitEv('reage',{para:o.id,e});else{const L=NPC_REAGE[e]||['😊'];setTimeout(()=>{say(o,L[Math.floor(Math.random()*L.length)],3,true);if(e==='😘'||e==='❤️'||e==='👋')lancaReacao(o,eu,e==='👋'?'👋':'😊')},1100)}
+ interFeita()}
+{const box=$('cardReage');REAGE.forEach(e=>{const b=document.createElement('button');b.type='button';b.textContent=e;b.onclick=()=>mandaReacao(e);box.appendChild(b)})}
+function onReage(o,p){if(!REAGE.includes(p.e))return;const alvo=eu&&p.para===eu.id?eu:others.get(p.para);if(!alvo)return;lancaReacao(o,alvo,p.e);
+ if(alvo===eu){try{Som.play('clique')}catch(x){}toast(p.e+' '+o.nome+' te mandou uma reação! Toque no nome para responder.',2600)}}
+// primeira interação: comemoração (uma vez só)
+function interFeita(){let v=0;try{v=+localStorage.getItem('vt_inter1')||0}catch(e){}if(v)return;try{localStorage.setItem('vt_inter1','1')}catch(e){}
+ setTimeout(()=>{try{Som.play('nivel')}catch(e){}bannerGrande('🎉 PRIMEIRA INTERAÇÃO!','Toque em qualquer pessoa para abraçar, dançar, mandar emoji ou chamar pra sinuca')},1300)}
+// dica de uma vez só (no máximo 2 vezes): aponta alguém perto e mostra que dá para interagir. Some quando a pessoa já interagiu.
+{let t0=0,ult=0;setInterval(()=>{if(!eu||document.body.classList.contains('abOn')){t0=0;return}if(!t0)t0=Date.now();let n=0,feito=0;try{n=+localStorage.getItem('vt_dicaInter')||0;feito=+localStorage.getItem('vt_inter1')||0}catch(e){}
+ if(feito||n>=2||Date.now()-t0<(n?600000:45000)||Date.now()-ult<600000)return;if(trabalho||eu.driving||eu.hidden||selected||document.querySelector('.modal:not(.hidden)'))return;
+ let alvo=null,bd=260;for(const o of others.values())if(o.seen&&!o.hidden){const d=Math.hypot(o.x-eu.x,o.y-eu.y);if(d<bd){bd=d;alvo=o}}
+ if(!alvo){bd=200;for(const r of residents)if(!r.hidden&&r.place!=='casa'){const d=Math.hypot(r.x-eu.x,r.y-eu.y);if(d<bd){bd=d;alvo=r}}}
+ if(!alvo)return;ult=Date.now();try{localStorage.setItem('vt_dicaInter',String(n+1))}catch(e){}
+ say(alvo,'👆 Toque em mim!',7,true);lancaReacao(eu,alvo,'👋');toast('💡 Toque em '+alvo.nome+' (ou em qualquer pessoa) para mandar emoji, abraçar, dançar ou chamar pra sinuca!',6500)},3000)}
+$('cardIr').onclick=()=>{const o=selected;if(!eu||!o)return;if(o.hidden||(o.remote&&!o.seen)){toast(o.nome+' está dentro de algum lugar agora.',2500);return}if(trabalho){toast('Termine o trabalho primeiro.');return}closeCard();follow=eu;irPara(o.x+(eu.x<o.x?-14:14),o.y,()=>{selected=o;openCard(o)});toast('🚶 Indo até '+o.nome+'…',1800)};
 $('cardCarona').onclick=()=>pegarCarona(selected);
 $('cardSinuca').onclick=()=>{const o=selected;if(!eu||!o||!o.remote)return;if(trabalho||sinucaAberta){toast('Termine o que está fazendo primeiro.');return}emitEv('sinConv',{para:o.id});closeCard();toast('🎱 Convite de sinuca enviado para '+o.nome+'. Esperando…',3000)};
-document.querySelectorAll('#cardInter button[data-t]').forEach(b=>b.onclick=()=>{const o=selected,t=b.dataset.t;if(!eu||!o||!o.remote)return;
+document.querySelectorAll('#cardInter button[data-t]').forEach(b=>b.onclick=()=>{const o=selected,t=b.dataset.t;if(!eu||!o)return;
+ if(!o.isPlayer&&o!==eu){if(Math.hypot(o.x-eu.x,o.y-eu.y)>220||o.hidden){toast('Chegue mais perto de '+o.nome+' primeiro.',2500);return}if(trabalho)return;const lado=eu.x<o.x?-1:1;eu.x=o.x+lado*15;eu.y=o.y;eu.path=[];sendPos(true);comecarInter(eu,o,t);if(t==='danca'){eu.danca='samba';eu.dancaIni=now;emitEv('danca',{d:'samba'})}say(o,NPC_RESP[t][Math.floor(Math.random()*NPC_RESP[t].length)],3.5,true);interFeita();closeCard();return}
+ if(!o.remote)return;
  if(Date.now()-ultConvite<6000){toast('Espere um pouquinho para convidar de novo.',2500);return}
  if(Math.hypot(o.x-eu.x,o.y-eu.y)>220||o.hidden){toast('Chegue mais perto de '+o.nome+' primeiro.',2500);return}
- ultConvite=Date.now();emitEv('convite',{para:o.id,t});toast(`${INTER[t][0]} Convite enviado para ${o.nome}. Esperando resposta…`,3000)});
+ ultConvite=Date.now();emitEv('convite',{para:o.id,t});interFeita();toast(`${INTER[t][0]} Convite enviado para ${o.nome}. Esperando resposta…`,3000)});
 function comecarInter(a,b,t){// a = quem convidou, b = quem aceitou
  if(t==='danca'){for(const p of [a,b]){p.danca='samba';p.dancaIni=now;p.dancaAte=now+12}return}
  for(const p of [a,b]){const q=p===a?b:a;p.dir=q.x>p.x?1:-1;p.inter={t,ate:now+(t==='toca'?2.2:4.5),com:q}}}
@@ -8134,6 +8192,7 @@ function onEv(p){
  if(p.k==='som'){o.somLigado=!!p.on}else if(p.k==='danca'){o.danca=DANCAS.some(d=>d[0]===p.d)?p.d:null;o.dancaIni=now}
  if(p.k==='gesto'&&GESTOS.some(g=>g[0]===p.g))o.gesto={t:p.g,ate:now+3};
  if(p.k==='convite'&&!BLOQ.has(o.id))onConvite(o,p);
+ if(p.k==='reage'&&!BLOQ.has(o.id))onReage(o,p);
  if(p.k==='casPed'&&!BLOQ.has(o.id))onCasPed(o,p);
  if(p.k==='casResp'&&eu&&p.para===eu.id)toast(`💔 ${o.nome} recusou o pedido de casamento.`,3500);
  if(p.k==='casamento'&&p.b===o.id)onCasamento(o,p);
@@ -8169,7 +8228,7 @@ function onChat(r,hist){
 function renderChat(){
  const box=$('chatList');box.innerHTML='';
  chatMsgs.forEach(m=>{const d=document.createElement('div'),b=document.createElement('b'),t=document.createElement('time');
-  t.textContent=hhmm(m.criado_em);b.textContent=m.nome;b.onclick=()=>{const p=eu&&m.morador===eu.id?eu:others.get(m.morador);if(p&&(p===eu||p.seen)){$('mChat').classList.add('hidden');follow=p;cam.z=Math.max(cam.z,1.4);openCard(p)}else toast(m.nome+' não está na cidade agora.',2000)};
+  t.textContent=hhmm(m.criado_em);b.textContent=m.nome;b.onclick=()=>abrirDoChat(m.morador,m.nome);
   if(ehAdm(m.morador)){d.className='admMsg';b.textContent='🛡️ ADM '+m.nome}else if(PREF_ID&&m.morador===PREF_ID){d.className='prefMsg';b.textContent='🏛️ '+m.nome}else if(vipId(m.morador)){d.className='vipMsg';b.innerHTML='<span class="vcroa">👑</span> ';{const sp=Object.assign(document.createElement('span'),{className:'vnome',textContent:m.nome});sp.appendChild(document.createElement('i'));b.appendChild(sp)}}d.append(t,b,document.createTextNode(' '+m.texto));box.appendChild(d)});
  if(!chatMsgs.length){const d=document.createElement('div');d.textContent='Ninguém falou nada ainda. Puxa assunto!';box.appendChild(d)}
  $('chatSub').textContent=ONLINE?`Sala ${sala||'…'} · últimas ${chatMsgs.length} mensagens. Toque num nome para ir até a pessoa. Quem pegar pesado pode ser denunciado.`:'Modo teste: só você vê suas mensagens.';
@@ -8983,6 +9042,13 @@ $('soCancelar').onclick=()=>{soBlob=null;$('soNovo').classList.add('hidden')};
 $('soPublicar').onclick=()=>{if(!soBlob)return;acao(async()=>{const p=await api.postar(soBlob,$('soLeg').value);soBlob=null;$('soNovo').classList.add('hidden');soDados.posts.unshift(p);pintaSocial();toast('📷 Foto publicada!')})};
 $('soTrocaFoto').onclick=()=>$('pfArquivo').click();
 // ===== Perfil (cartão do jogador): mostra como os outros veem você; editar fica num botão =====
+// tocar no nome no chat: perto = cartão com convites; longe ou em outro lugar = perfil (com amizade e "ir até")
+function abrirDoChat(id,nome){const p=eu&&id===eu.id?eu:others.get(id);$('mChat').classList.add('hidden');$('chatPainel').classList.remove('on');
+ if(p===eu){verPerfil(eu);return}
+ if(p&&p.seen&&!p.hidden){follow=p;cam.z=Math.max(cam.z,1.4);openCard(p);return}
+ if(p){verPerfil(p);return}
+ if(!ONLINE){toast(nome+' não está na cidade agora.',2000);return}
+ api.perfil(id).then(x=>{if(!x){toast(nome+' não está na cidade agora.',2000);return}verPerfil({id:x.id||id,nome:x.nome||nome,v:decode(x.visual)||randomVis(),nivel:x.nivel||1,foto:x.foto,frase:x.frase,relacionamento:x.relacionamento,time_coracao:x.time_coracao,insta:x.insta,titulo:x.titulo,vip_ate:x.vip_ate,casa_id:x.casa_id,isPlayer:true,remote:true,fora:true,x:0,y:0})}).catch(()=>toast(nome+' não está na cidade agora.',2000))}
 function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=eu;closeCard();closePlace();
  const av=$('pvAv'),g=av.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,300,360);try{drawPersonReal(g,150,348,r.v,{s:7.4,cara:true})}catch(e){}
  $('pvNv').innerHTML=r.nivel?'<small>NÍVEL</small>'+(r.nivel|0):'';$('pvNv').classList.toggle('hidden',!r.nivel);$('pvXp').classList.toggle('hidden',!me);if(me)$('pvXpB').style.width=($('lvlBar').style.width||'5%');
@@ -8997,6 +9063,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
  if(me){bt('✏️ Editar perfil',()=>{fecha();abrirPerfil()});if(eu.relacionamento==='Casado(a)'&&CAS_CONJ.get(eu.id))bt('💔 Divorciar',()=>{fecha();divorciar()},'ghost');bt('👕 Guarda-roupa',()=>{fecha();abrirGuarda()},'ghost');if(ONLINE)bt('📷 Postar foto',()=>{fecha();abrirSocial(eu).then(()=>$('soPostar').click())},'ghost larga')}
  else if(r.isPlayer){const st=ONLINE&&r.remote?CEL_AMIGOS.get(r.id):null;
   if(r.remote&&ONLINE){if(st==='amigo')bt('💬 Mensagem',comSel(()=>{fecha();$('cardDm').onclick()}));else bt(st==='enviado'?'⏳ Pedido enviado':st==='recebido'?'✅ Aceitar amizade':'➕ Adicionar amigo',comSel(()=>{$('cardAmigo').onclick();setTimeout(()=>verPerfil(r),700)}))}
+  if(r.remote&&!r.fora&&eu){const aqui=r.seen&&!r.hidden;bt(aqui?'🎯 Interagir':'📍 Está em outro lugar',()=>{if(!aqui)return;fecha();follow=r;openCard(r)},aqui?'':'ghost')}
   if(ONLINE)bt('➕ Seguir',()=>acao(async()=>{const d=await api.social(r.id),x=await api.seguir(r.id,!d.eu);toast(x.seguindo?'Agora você segue '+r.nome+'!':'Você deixou de seguir.');verPerfil(r)}),'ghost').id='pvSeguir';
   bt(follow===r?'✋ Parar de acompanhar':'🎥 Acompanhar',()=>{follow=follow===r?null:r;fecha()},'ghost');
   if(r.remote&&eu)bt('🤗 Interagir',()=>{fecha();openCard(r)},'ghost')}
