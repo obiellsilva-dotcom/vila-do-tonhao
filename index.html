@@ -5816,11 +5816,17 @@ function pend(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
  else if(ptrs.size===1){const p=[...ptrs.values()][0];drag={x:p.x,y:p.y,cx:cam.x,cy:cam.y};pinch=null}}
 cv.addEventListener('pointerup',pend);cv.addEventListener('pointercancel',pend);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY<0?1.12:.89)},{passive:false});
-function tap(sx,sy){const [wx,wy]=toWorld(sx,sy);let best=null,bd=1e9;const tol=Math.max(9,14/cam.z);
- const cand=[...residents];if(eu&&!eu.hidden)cand.push(eu);for(const o of others.values())if(o.seen&&!o.hidden)cand.push(o);
- for(const r of cand){if(r.hidden)continue;const dx=wx-r.x,dy=wy-(r.y-10);if(Math.abs(dx)<tol&&Math.abs(dy)<tol*1.4){const dd=dx*dx+dy*dy;if(dd<bd){bd=dd;best=r}}}
- {const dx=wx-tonhao.x,dy=wy-(tonhao.y-12);if(Math.abs(dx)<tol&&Math.abs(dy)<tol*1.4&&dx*dx+dy*dy<bd)best=tonhao}
- if(best){openCard(best);return}
+/* Toque na pessoa: medido na TELA, numa caixa do pé à cabeça com folga para o dedo.
+ Antes media no chão, e tocar na cabeça caía longe dos pés. Se duas caixas se cruzam, vence quem está mais perto do dedo (e, empatando, quem está na frente). */
+function pessoaNoToque(sx,sy){const esc=SALA_ON?SALA_ESC:1,z=cam.z,dedo=Math.max(16,Math.min(26,22/Math.sqrt(z)));let best=null,bd=1e9;
+ const cand=[...residents];if(eu&&!eu.hidden)cand.push(eu);for(const o of others.values())if(o.seen&&!o.hidden)cand.push(o);cand.push(tonhao);
+ for(const r of cand){if(!r||r.hidden)continue;const [fx,fy]=toScreen(r.x,r.y);const car=r!==tonhao&&carOf(r);
+  const hw=car?(r.sit?0:26):((r===eu?eu.deitado:r.deitado)?18:(r.sit?39:46)*PS*esc);const h=Math.max(30,hw*z),w=Math.max(18,h*.42);
+  const ex=w/2+dedo,top=fy-h-dedo*.6,bot=fy+dedo*.7;if(Math.abs(sx-fx)>ex||sy<top||sy>bot)continue;
+  const cy=Math.max(fy-h,Math.min(fy,sy)),d=Math.hypot((sx-fx)/ex,(sy-cy)/(h*.5+dedo))-fy*1e-5-(r===eu?-.15:0);if(d<bd){bd=d;best=r}}
+ return best}
+function tap(sx,sy){const [wx,wy]=toWorld(sx,sy);
+ {const best=pessoaNoToque(sx,sy);if(best){openCard(best);return}}
  if(Math.hypot(wx-chopp.x,wy-chopp.y+4)<12){toast(chopp.sleep?'Esse é o Chopp, o cachorro do bar. Dormindo, como sempre. 🐶':'O Chopp acordou! Milagre! 🐶');return}
  if(eu&&eu.rm&&MOB.ativo){tocarSala(wx,wy);return}
  if(eu&&eu.rm&&eu.casaAcao)levantarCasa();
@@ -9159,7 +9165,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
 $('cardSocial').onclick=()=>{if(selected&&selected.isPlayer)verPerfil(selected)};
 
 /* ----- aviso de versão nova do site ----- */
-const VERSAO_JOGO='v20261210f';
+const VERSAO_JOGO='v20261210g';
 setInterval(()=>{if(location.protocol!=='https:')return;fetch('/?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t.includes("VERSAO_JOGO='v")&&!t.includes(VERSAO_JOGO))confirmar('🆕 Atualização!','Saiu uma versão nova da cidade. Recarregue para jogar com as novidades.',()=>location.reload())}).catch(()=>{})},180000);
 
 /* ----- menu lateral, empregos e boas-vindas ----- */
