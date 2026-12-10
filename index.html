@@ -497,6 +497,54 @@ input.gSw:checked{background:linear-gradient(180deg,#6fe08a,#2fa652);border-colo
 .pfCampo div{flex:1;min-width:0;display:flex;flex-direction:column}.pfCampo label{font:600 11.5px Fredoka,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#ffc94a;opacity:.85;margin:0 0 2px 2px}
 .pfCampo input,.pfCampo select{width:100%;background:transparent;border:0;box-shadow:none;padding:4px 2px;font-size:16px}.pfCampo:focus-within{border-color:#ffc94a;box-shadow:0 0 0 3px rgba(255,201,74,.2)}
 .pfCampo .pfChips,.pfChips{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;padding:4px 0 2px}.pfChips button{width:auto;flex:none;border:1.5px solid rgba(255,201,74,.3);background:rgba(255,255,255,.06);color:#fff3e0;border-radius:999px;padding:6px 11px;font:600 13px Fredoka,sans-serif;cursor:pointer}.pfChips button.on{background:linear-gradient(180deg,#ffe57a,#f5a913);color:#3a1d10;border-color:#f5a913}
+
+/* menu em grade (cara de jogo) */
+@keyframes menuSobe{from{transform:translateY(16px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+#zoom:not(.min){left:10px!important;right:10px!important;top:auto!important;bottom:calc(74px + env(safe-area-inset-bottom,0px))!important;max-width:460px;margin:0 0 0 auto!important;max-height:none!important;overflow:visible!important;padding:50px 12px 14px!important;display:grid!important;grid-template-columns:repeat(4,1fr);gap:9px;background:radial-gradient(circle at 50% 0,rgba(255,201,74,.16),transparent 60%),linear-gradient(180deg,#4b2b3d,#26151f);border:2px solid #c99a3a;border-radius:22px;box-shadow:0 14px 44px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.12);z-index:30;animation:menuSobe .18s ease-out;transform:none!important}
+#zoom:not(.min)::before{content:'🎮 Menu';position:absolute;left:16px;top:13px;font:700 20px Fredoka,sans-serif;background:linear-gradient(180deg,#fff2b0,#ffc94a 55%,#e8901a);-webkit-background-clip:text;background-clip:text;color:transparent}
+#zoom:not(.min) button{width:auto!important;height:auto!important;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:9px 3px 7px;border-radius:16px;font-size:28px;line-height:1;background:linear-gradient(180deg,#5c3b4c,#3a2230);border:1px solid rgba(255,201,74,.32);box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1)}
+#zoom:not(.min) button:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+#zoom:not(.min) button[data-l]::after{position:static!important;transform:none!important;background:none!important;border:0!important;padding:0!important;font:600 11.5px Fredoka,sans-serif;white-space:normal;line-height:1.1;text-align:center;color:#fff3e0}
+#zoom:not(.min) #zmenu{position:absolute;top:9px;right:10px;width:36px!important;height:36px!important;min-height:0;padding:0;border-radius:50%;background:linear-gradient(180deg,#ff7a6b,#d63a2c);border:2px solid #fff3;color:#fff;font-size:17px;box-shadow:0 3px 0 #8a2018}
+#zoom:not(.min) #zmenu::after{display:none}
+#zoom:not(.min) #zloja{background:linear-gradient(180deg,#ffe57a,#f5a913)!important;border-color:#f5a913}#zoom:not(.min) #zloja::after{color:#3a1d10}
+/* guarda-roupa */
+.grTopo canvas{width:132px;height:165px;background:radial-gradient(ellipse at 50% 88%,rgba(255,201,74,.35),transparent 45%),repeating-conic-gradient(from 0deg at 50% 40%,rgba(255,255,255,.05) 0 10deg,transparent 10deg 20deg),radial-gradient(circle at 50% 35%,#6a3d6e,#2a1630);border:2px solid rgba(255,201,74,.45);box-shadow:inset 0 0 24px rgba(0,0,0,.5)}
+.grTabs button{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:62px;padding:6px 8px 5px;border-radius:14px;font-size:11.5px;background:linear-gradient(180deg,#4d2f3f,#33202b);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.grTabs button i{font-style:normal;font-size:22px;line-height:1.1}
+.grTabs button.on{background:linear-gradient(180deg,#ffe57a,#f5a913);border-color:#f5a913;color:#3a1d10}
+.grGrade{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.grItem{background:linear-gradient(180deg,#4a2e3e,#2e1c27);border:2px solid rgba(255,255,255,.08);border-radius:16px;padding:4px 4px 6px;box-shadow:0 3px 0 rgba(0,0,0,.3);overflow:hidden}
+.grItem canvas{width:100%;height:auto;aspect-ratio:1;border-radius:12px;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.1),transparent 70%)}
+.grItem span{font-size:11.5px;height:26px;display:flex;align-items:center;justify-content:center}
+.grItem.r-col{border-color:rgba(90,170,255,.55);background:linear-gradient(180deg,#2f3a5a,#1f2438)}
+.grItem.r-exc{border-color:rgba(255,110,110,.55);background:linear-gradient(180deg,#5a2a33,#331a20)}
+.grItem.r-lux{border-color:rgba(200,120,255,.65);background:linear-gradient(180deg,#4a2a63,#2a1a3a)}
+.grItem.r-vip{border-color:rgba(255,215,0,.7);background:linear-gradient(180deg,#5e4a1c,#33280f)}
+.grItem.on{border-color:#ffc94a;box-shadow:0 0 0 2px rgba(255,201,74,.35),0 3px 0 rgba(0,0,0,.3)}
+.grItem.on::after{content:'✔';position:absolute;left:6px;top:6px;width:20px;height:20px;border-radius:50%;background:#2ecc71;color:#fff;font:700 12px/20px Fredoka,sans-serif;text-align:center;box-shadow:0 2px 0 #1a7a44}
+.grItem .tg{top:6px;right:7px;font-size:14px;filter:drop-shadow(0 1px 1px #000)}
+
+/* provador em grade */
+.prov2 canvas{background:radial-gradient(ellipse at 50% 90%,rgba(255,201,74,.35),transparent 45%),repeating-conic-gradient(from 0deg at 50% 40%,rgba(255,255,255,.05) 0 10deg,transparent 10deg 20deg),radial-gradient(circle at 50% 35%,#6a3d6e,#2a1630)!important;border:2px solid rgba(255,201,74,.45)}
+#provSel{gap:8px}
+.pBloco{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:7px 8px 8px}
+.pTit{display:flex;align-items:center;gap:6px;font:600 12px Fredoka,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:#ffc94a;margin:0 2px 6px}
+.pTit i{font-style:normal;font-size:16px}.pTit b{margin-left:auto;text-transform:none;letter-spacing:0;color:#fff;font-size:13.5px;max-width:58%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pStrip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 1px 4px;scroll-behavior:smooth}
+.pStrip button{position:relative;flex:none;width:76px;border-radius:14px;border:2px solid rgba(255,255,255,.08);background:linear-gradient(180deg,#4a2e3e,#2e1c27);padding:3px 3px 4px;color:#fff;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.pStrip button canvas{width:66px!important;height:66px!important;display:block;margin:0 auto;border-radius:10px;border:0!important;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.1),transparent 70%)!important}
+.pStrip button span{display:block;font:600 10.5px Fredoka,sans-serif;line-height:1.1;height:23px;overflow:hidden;text-align:center;margin-top:2px}
+.pStrip button.on{border-color:#ffc94a;background:linear-gradient(180deg,#6a4a2a,#3a2818);box-shadow:0 0 0 2px rgba(255,201,74,.3),0 3px 0 rgba(0,0,0,.3)}
+.pStrip button.lux{border-color:rgba(200,120,255,.6)}.pStrip button.vip{border-color:rgba(255,215,0,.65)}
+.pStrip button .tg{position:absolute;top:3px;right:4px;font-style:normal;font-size:12px}
+.pCores{display:flex;flex-wrap:wrap;gap:8px;padding:2px}
+.pCores button{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.18);cursor:pointer;box-shadow:inset 0 -4px 6px rgba(0,0,0,.25),0 2px 0 rgba(0,0,0,.35);position:relative}
+.pCores button.on{border-color:#fff;box-shadow:0 0 0 3px #ffc94a,inset 0 -4px 6px rgba(0,0,0,.25)}
+.pCores button.vip::after{content:'👑';position:absolute;top:-9px;right:-7px;font-size:11px}.pCores button .tg{display:none}
+.pSexo{display:flex;gap:8px}.pSexo button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font:700 15px Fredoka,sans-serif;color:#fff;padding:10px;border-radius:14px;border:2px solid rgba(255,255,255,.1);background:linear-gradient(180deg,#4a2e3e,#2e1c27);font-size:26px;box-shadow:0 3px 0 rgba(0,0,0,.3)}.pSexo button span{font-size:15px}
+.pSexo button.on{border-color:#ffc94a;background:linear-gradient(180deg,#ffe57a,#f5a913);color:#3a1d10}
+.pcats button{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:64px;padding:6px 8px 5px!important;border-radius:14px!important;font:600 11.5px Fredoka,sans-serif!important;background:linear-gradient(180deg,#4d2f3f,#33202b)!important;box-shadow:0 3px 0 rgba(0,0,0,.3)}.pcats button i{font-style:normal;font-size:22px;line-height:1.1}.pcats button.on{background:linear-gradient(180deg,#ffe57a,#f5a913)!important;color:#3a1d10;border-color:#f5a913!important}
 </style>
 </head>
 <body>
@@ -895,7 +943,7 @@ input.gSw:checked{background:linear-gradient(180deg,#6fe08a,#2fa652);border-colo
   <div class="box">
     <button class="x" data-close="mProv">×</button>
     <div class="passo hidden" id="provPasso">PASSO 2 DE 2<i class="on"></i><i class="on"></i></div>
-    <h2>Provador</h2>
+    <h2>👗 Provador</h2>
     <p class="sub">Monte seu morador, entre na cidade, trabalhe e gaste no Tonhão.</p>
     <div class="field"><input id="provName" maxlength="22" placeholder="✏️ Seu nome na cidade"></div>
     <div class="prov2">
@@ -5730,18 +5778,28 @@ const corDoCampo=(k,i)=>k==='corCab'?CORCAB[i]:k==='pele'?PELE[i]:k==='camisa'?c
 let campoProv='cabelo';
 const GRUPOS=[['sexo','🧍 Sexo',['sexo']],['pele','✋ Pele',['pele']],['cabelo','💇 Cabelo',['cabelo','corCab']],['barba','🧔 Barba',['barba']],['roupa','👕 Roupa',['roupa','camisa']],['calca','👖 Baixo',['calca','corCalca']],['calcado','👟 Calçado',['calcado','corCalcado']],['chapeu','🧢 Cabeça',['chapeu','corChapeu']],['rosto','😊 Rosto',['rosto','maquiagem','batom']],['acess','💍 Acessórios',['oculos','brinco','colar','relogio']]];
 const ICO_CAMPO={sexo:'🧍',pele:'✋',cabelo:'💇',corCab:'🎨',barba:'🧔',roupa:'👕',camisa:'🎨',calca:'👖',corCalca:'🎨',calcado:'👟',corCalcado:'🎨',chapeu:'🧢',corChapeu:'🎨',extra:'🕶️',rosto:'😊',maquiagem:'💄',batom:'👄',oculos:'🕶️',brinco:'💎',colar:'📿',relogio:'⌚'};
+const _thP=new Map();function thumbProv(k,i){const key=encode(prov)+'|'+k+'|'+i;let c=_thP.get(key);if(!c){if(_thP.size>400)_thP.clear();c=thumbVis(prov,k,i,96);_thP.set(key,c)}const cv=document.createElement('canvas');cv.width=cv.height=96;cv.getContext('2d').drawImage(c,0,0);return cv}
 function renderProv(){const box=$('opts');box.innerHTML='';
  const cats=document.createElement('div');cats.className='pcats';
- GRUPOS.forEach(([id,nome])=>{if(id==='barba'&&prov.sexo===1)return;const b=document.createElement('button');b.textContent=nome;b.className=id===campoProv?'on':'';b.onclick=()=>{campoProv=id;renderProv()};cats.appendChild(b)});
+ GRUPOS.forEach(([id,nome])=>{if(id==='barba'&&prov.sexo===1)return;const b=document.createElement('button'),sp=nome.indexOf(' ');b.innerHTML='<i>'+nome.slice(0,sp)+'</i>'+nome.slice(sp+1);b.className=id===campoProv?'on':'';b.onclick=()=>{campoProv=id;renderProv()};cats.appendChild(b)});
+ setTimeout(()=>{const on=cats.querySelector('.on');if(on)cats.scrollLeft=on.offsetLeft-cats.clientWidth/2+on.offsetWidth/2},0);
  box.appendChild(cats);
  const g=GRUPOS.find(x=>x[0]===campoProv)||GRUPOS[2],sel=$('provSel');sel.innerHTML='';
  g[2].forEach(k=>{const f=FIELDS.find(q=>q[0]===k);if(!f)return;
   const itens=nomesOf(f,prov).map((n,i)=>[n,i,false]).concat(excOf(f,prov).map((o,i)=>[o[0],30+i,false])).concat(vipOf(f,prov).map((o,i)=>[o[0],50+i,true])).filter(([n,i,vip])=>vip?souVip():!(i<30&&Array.isArray(optsOf(f,prov)[i])&&optsOf(f,prov)[i][2]==='x')&&provLivre(k,i)),pos=Math.max(0,itens.findIndex(x=>x[1]===prov[k]));
-  const linha=document.createElement('div');linha.className='plinha';
-  const mk=(t,d)=>{const b=document.createElement('button');b.className='seta';b.textContent=t;b.onclick=()=>{const n=itens[(pos+d+itens.length)%itens.length];prov[k]=n[1];if(k==='sexo')['cabelo','calca','roupa','calcado','extra','chapeu','barba'].forEach(q=>prov[q]=0);FIELDS.forEach(q=>{if(!valido(q,prov,prov[q[0]]))prov[q[0]]=0});renderProv()};return b};
-  const v=document.createElement('div');v.className='val';const it=itens[pos]||['—'],ehCor=['corCab','pele','camisa','corCalca','corCalcado','corChapeu'].includes(k),cor=ehCor?corDoCampo(k,prov[k]):null;
-  v.innerHTML=(cor?'<span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:5px;background:'+cor+'"></span>':'')+(it[2]?'👑 ':'')+it[0]+'<small>'+(ehCor&&k!=='pele'?'Cor':f[1])+' · '+(pos+1)+'/'+itens.length+'</small>';
-  linha.append(mk('◀',-1),v,mk('▶',1));sel.appendChild(linha)});
+  const ehCor=['corCab','pele','camisa','corCalca','corCalcado','corChapeu'].includes(k),it=itens[pos]||['—'],esc=t=>String(t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+  const esc1=n=>{prov[k]=n;if(k==='sexo')['cabelo','calca','roupa','calcado','extra','chapeu','barba'].forEach(q=>prov[q]=0);FIELDS.forEach(q=>{if(!valido(q,prov,prov[q[0]]))prov[q[0]]=0});try{Som.play('clique')}catch(e){}renderProv()};
+  const bl=document.createElement('div');bl.className='pBloco';
+  bl.innerHTML='<div class="pTit"><i>'+(ICO_CAMPO[k]||'✨')+'</i>'+(ehCor&&k!=='pele'?'Cor':f[1])+'<b>'+(it[2]?'👑 ':'')+esc(String(it[0]))+'</b></div>';
+  const st=document.createElement('div');st.className=ehCor?'pCores':k==='sexo'?'pSexo':'pStrip';
+  itens.forEach(([n,i,vip])=>{const b=document.createElement('button');b.type='button';b.className=(i===prov[k]?'on':'')+(vip?' vip':'')+(i>=40&&i<50?' lux':'');b.title=n;
+   if(ehCor){b.style.background=corDoCampo(k,i)}
+   else if(k==='sexo'){b.innerHTML=(i===1?'👩':'👨')+'<span>'+esc(String(n))+'</span>'}
+   else{b.appendChild(thumbProv(k,i));const sp=document.createElement('span');sp.textContent=n;b.appendChild(sp)}
+   if(vip)b.insertAdjacentHTML('beforeend','<i class="tg">👑</i>');
+   b.onclick=()=>esc1(i);st.appendChild(b)});
+  bl.appendChild(st);sel.appendChild(bl);
+  setTimeout(()=>{const on=st.querySelector('.on');if(on&&st.scrollWidth>st.clientWidth)st.scrollLeft=on.offsetLeft-st.clientWidth/2+on.offsetWidth/2},0)});
  $('provCode').textContent=encode(prov);
  const c=$('provCv').getContext('2d');c.clearRect(0,0,150,190);drawPerson(c,75,184,prov,{s:3.85,dir:1});
 }
@@ -9077,22 +9135,24 @@ function rastroAtual(){return eu.rastro||(souVip()?'ouro':'nenhum')}
 async function abrirGuarda(aba){if(!eu)return;closePlace();try{lrTem=new Set(await api.roupas())}catch(e){}grV=migraExtra(Object.assign({},eu.v));grV._r=rastroAtual();if(aba)grAba=aba;if(!GR_ABAS.some(a=>a[0]===grAba)||(sx(grV)==='f'&&grAba==='barba'))grAba='roupa';$('mGuarda').classList.remove('hidden');pintaGuarda()}
 function grItens(k){const f=FIELDS.find(q=>q[0]===k);const L=[];optsOf(f,grV).forEach((o,i)=>{const nm=Array.isArray(o)?o[0]:o;if(Array.isArray(o)&&o[2]==='x')return;if(provLivre(k,i,grV))L.push([i,nm,''])});
  colOf(f,grV).forEach((o,j)=>{if(provLivre(k,24+j,grV))L.push([24+j,o[0],'🛍️'])});excOf(f,grV).forEach((o,j)=>{if(provLivre(k,30+j,grV))L.push([30+j,o[0],o[2]||'🎅'])});luxOf(f,grV).forEach((o,j)=>{if(provLivre(k,40+j,grV))L.push([40+j,o[0],'💎'])});if(souVip())vipOf(f,grV).forEach((o,j)=>{if(!COR_VIP.has(k))L.push([50+j,o[0],'👑'])});return L}
-function grThumb(k,i){const v=Object.assign({},grV);v[k]=i;if(k==='estampa'&&!v.roupa)v.roupa=0;const W=128,cv=document.createElement('canvas');cv.width=cv.height=W;const g=cv.getContext('2d');
- const foco=['chapeu','oculos','rosto','maquiagem','batom','barba'].includes(k)?'rosto':k==='brinco'?'orelha':k==='calcado'?'pe':k==='colar'?'peito':k==='relogio'?'pulso':k==='extra'?(/corrente|perolas|cordao|pingente|colar|choker/i.test(estilo('extra',v))?'peito':'cab'):k==='calca'?'perna':'corpo';
- const sc={cab:4,rosto:5.2,orelha:6,peito:5,pulso:6,pe:3,perna:2.3,corpo:2.4}[foco],oy={cab:W*1.8,rosto:W*1.98,orelha:W*2.2,peito:W*1.55,pulso:W*1.25,pe:W*.66,perna:W*.62,corpo:W*.96}[foco],ox={orelha:W*.5+6.2*sc*W/140,pulso:W*.5+6.5*sc*W/140}[foco]||W/2;try{g.translate(ox,oy);g.scale(sc*W/140,sc*W/140);drawPersonReal(g,0,0,v,foco==='orelha'?{dir:1}:{cara:true})}catch(e){}return cv}
+function grThumb(k,i){return thumbVis(grV,k,i,128)}
+function thumbVis(base,k,i,W){const v=Object.assign({},base);v[k]=i;if(k==='estampa'&&!v.roupa)v.roupa=0;const cv=document.createElement('canvas');cv.width=cv.height=W;const g=cv.getContext('2d');
+ const foco=['chapeu','oculos','rosto','maquiagem','batom','barba','cabelo','corCab'].includes(k)?'rosto':k==='brinco'?'orelha':k==='calcado'?'pe':k==='colar'?'peito':k==='relogio'?'pulso':k==='extra'?(/corrente|perolas|cordao|pingente|colar|choker/i.test(estilo('extra',v))?'peito':'cab'):k==='calca'?'perna':(k==='roupa'||k==='estampa')?'tronco':'corpo';
+ const sc={cab:4,rosto:5.2,orelha:6,peito:5,pulso:6,pe:3,perna:2.3,corpo:2.4,tronco:3.3}[foco],oy={tronco:W*1.12,cab:W*1.8,rosto:W*1.98,orelha:W*2.2,peito:W*1.55,pulso:W*1.25,pe:W*.66,perna:W*.62,corpo:W*.96}[foco],ox={orelha:W*.5+6.2*sc*W/140,pulso:W*.5+6.5*sc*W/140}[foco]||W/2;try{g.translate(ox,oy);g.scale(sc*W/140,sc*W/140);drawPersonReal(g,0,0,v,foco==='orelha'?{dir:1}:{cara:true})}catch(e){}return cv}
 function grBoneco(){const c=$('grBoneco'),g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.translate(120,282);g.scale(4.2,4.2);try{drawPersonReal(g,0,0,grV,{cara:true})}catch(e){}}
 function grLooks(){const box=$('grLooks');box.innerHTML='';let L=[];try{L=JSON.parse(localStorage.getItem('cidadeTonhao.looks.'+eu.id)||'[]')}catch(e){}
  for(let n=0;n<3;n++){const b=document.createElement('button'),l=L[n];b.className=l?'tem':'';b.textContent=l?'👗 Look '+(n+1):'➕ Salvar';b.title=l?'Toque para vestir · segure para trocar':'';
   let t=null;b.onpointerdown=()=>{t=setTimeout(()=>{t=null;L[n]=encode(grV);try{localStorage.setItem('cidadeTonhao.looks.'+eu.id,JSON.stringify(L))}catch(e){}toast('💾 Look '+(n+1)+' guardado!');grLooks()},600)};
   b.onpointerup=()=>{if(!t)return;clearTimeout(t);t=null;if(l){const v=decode(l);if(v){const r=grV._r;grV=v;grV._r=r;FIELDS.forEach(q=>{if(!valido(q,grV,grV[q[0]])||(['roupa','calca','calcado','chapeu','extra','estampa'].includes(q[0])&&!provLivre(q[0],grV[q[0]],grV)&&!(grV[q[0]]>=50&&souVip())))grV[q[0]]=0});pintaGuarda()}}else{L[n]=encode(grV);try{localStorage.setItem('cidadeTonhao.looks.'+eu.id,JSON.stringify(L))}catch(e){}toast('💾 Look '+(n+1)+' guardado! Segure para trocar.');grLooks()}};box.appendChild(b)}}
-function pintaGuarda(){grBoneco();grLooks();const tb=$('grTabs');tb.innerHTML='';GR_ABAS.forEach(([k,n])=>{if(k==='barba'&&sx(grV)==='f')return;if((k==='batom')&&sx(grV)==='m')return;const b=document.createElement('button');b.textContent=n;b.className=k===grAba?'on':'';b.onclick=()=>{grAba=k;pintaGuarda()};tb.appendChild(b)});
+function pintaGuarda(){grBoneco();grLooks();const tb=$('grTabs');tb.innerHTML='';GR_ABAS.forEach(([k,n])=>{if(k==='barba'&&sx(grV)==='f')return;if((k==='batom')&&sx(grV)==='m')return;const b=document.createElement('button'),sp=n.indexOf(' ');b.innerHTML='<i>'+n.slice(0,sp)+'</i>'+n.slice(sp+1);b.className=k===grAba?'on':'';b.onclick=()=>{grAba=k;pintaGuarda()};tb.appendChild(b)});
+ setTimeout(()=>{const on=tb.querySelector('.on');if(on)on.scrollIntoView({inline:'nearest',block:'nearest'})},0);
  const gr=$('grGrade');gr.innerHTML='';
  if(grAba==='rastro'){for(const [k,nm,ic] of RASTROS){const tem=grTemRastro(k),d=document.createElement('div');d.className='grItem'+(grV._r===k?' on':'');const cv=document.createElement('canvas');cv.width=cv.height=128;const g=cv.getContext('2d');
    if(k==='natal')g.drawImage(thumbPremio({rastro:1},128),0,0);else{g.font='60px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ic,64,64)}
    if(!tem){g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,0,128,128);g.font='40px sans-serif';g.textAlign='center';g.fillText('🔒',64,64)}d.appendChild(cv);const sp=document.createElement('span');sp.textContent=nm;d.appendChild(sp);
    d.onclick=()=>{if(!tem){toast(k==='ouro'?'👑 O brilho dourado é do VIP.':'🎟️ Ganhe no nível 12 do Passe Premium Natal na Vila.',3000);return}grV._r=k;pintaGuarda()};gr.appendChild(d)}return}
  const itens=grItens(grAba);if(!itens.length){gr.innerHTML='<div class="psSub">Nada aqui ainda. Compre na 🛍️ Loja de roupas!</div>';return}
- for(const [i,nm,tg] of itens){const d=document.createElement('div');d.className='grItem'+((grV[grAba]||0)===i?' on':'');d.appendChild(grThumb(grAba,i));const sp=document.createElement('span');sp.textContent=nm;d.appendChild(sp);if(tg)d.insertAdjacentHTML('beforeend','<i class="tg">'+tg+'</i>');
+ for(const [i,nm,tg] of itens){const d=document.createElement('div');d.className='grItem'+((grV[grAba]||0)===i?' on':'')+(i>=50?' r-vip':i>=40?' r-lux':i>=30?' r-exc':i>=24?' r-col':'');d.appendChild(grThumb(grAba,i));const sp=document.createElement('span');sp.textContent=nm;d.appendChild(sp);if(tg)d.insertAdjacentHTML('beforeend','<i class="tg">'+tg+'</i>');
   d.onclick=()=>{grV[grAba]=i;Som.play('clique');pintaGuarda()};gr.appendChild(d)}
  setTimeout(()=>{const on=gr.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})},0)}
 $('grSalvar').onclick=()=>acao(async()=>{const r=grV._r,v=Object.assign({},grV);delete v._r;const code=encode(v);
