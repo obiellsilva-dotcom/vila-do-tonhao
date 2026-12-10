@@ -579,6 +579,34 @@ input.gSw:checked{background:linear-gradient(180deg,#6fe08a,#2fa652);border-colo
 #card .acts .btn{flex:1 1 auto;padding:7px 10px;font-size:13px;min-height:0}
 #card.npc .cdGrade #cardSinuca,#card.npc .cdGrade #cardCasar,#card.npc .cdGrade [data-t="beijo"]{display:none}
 .cdDica{font-size:12px;color:#ffd76a;text-align:center;margin:-2px 0 0}
+
+/* convite rápido no topo */
+.convCard{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px + var(--k,0)*86px);transform:translateX(-50%);width:min(400px,calc(100vw - 16px));z-index:60;display:flex;align-items:center;gap:10px;padding:8px 10px 12px 8px;border-radius:18px;background:radial-gradient(circle at 10% 0,rgba(255,201,74,.2),transparent 60%),linear-gradient(180deg,#4b2b3d,#26151f);border:2px solid #ffc94a;box-shadow:0 10px 30px rgba(0,0,0,.6);animation:convEntra .35s cubic-bezier(.2,1.4,.4,1);overflow:hidden}
+.convCard.sai{animation:convSai .25s ease forwards}
+@keyframes convEntra{from{transform:translate(-50%,-30px) scale(.9);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+@keyframes convSai{to{transform:translate(-50%,-20px);opacity:0}}
+.convCard canvas{width:46px;height:52px;flex:none;border-radius:12px;background:radial-gradient(circle at 50% 40%,#6a3d6e,#2a1630)}
+.convTx{flex:1;min-width:0;font-size:14px;line-height:1.25;color:#fff}.convTx b{color:#ffd76a}.convTx small{display:block;opacity:.75;font-size:11.5px}
+.convBs{display:flex;gap:6px;flex:none}
+.convBs button{border:0;border-radius:12px;padding:9px 12px;font:700 14px Fredoka,sans-serif;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.convBs .sim{background:linear-gradient(180deg,#5ee08f,#25a55a);color:#fff}.convBs .nao{background:rgba(255,255,255,.12);color:#fff;padding:9px 11px}
+.convBs .emo{background:rgba(255,255,255,.1);font-size:19px;padding:6px 8px}
+.convBar{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#ffc94a;transform-origin:left;animation:convTempo linear forwards}
+@keyframes convTempo{to{transform:scaleX(0)}}
+
+/* sussurro e menu do chat */
+#susChip{position:absolute;left:0;right:0;bottom:calc(100% + 6px);display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border-radius:14px;background:linear-gradient(180deg,#5a3a8a,#36205a);border:1px solid #b48cff;color:#f1e6ff;font-size:13px;z-index:3}
+#susChip b{color:#fff}#susChip button{margin-left:auto;border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:50%;width:26px;height:26px;font-size:13px}
+#susChip{z-index:12}body:has(#susChip:not(.hidden)) #chatPainel{bottom:calc(116px + env(safe-area-inset-bottom,0px))}
+body:has(#susChip:not(.hidden)) #msg{border-color:#b48cff!important;box-shadow:0 0 0 3px rgba(180,140,255,.25)}
+.susMsg{background:rgba(120,80,200,.28)!important;border:1px solid rgba(180,140,255,.4);font-style:italic}.susMsg b{color:#d7c2ff!important}
+#chatList div[data-id],#chatPainel div[data-id]{cursor:pointer}
+.chMenu{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(380px,calc(100vw - 16px));z-index:70;padding:10px;border-radius:18px;background:radial-gradient(circle at 10% 0,rgba(255,201,74,.18),transparent 60%),linear-gradient(180deg,#4b2b3d,#26151f);border:2px solid #c99a3a;box-shadow:0 12px 34px rgba(0,0,0,.65);animation:convEntra .25s ease}
+.chTopo{display:flex;align-items:center;gap:10px;margin-bottom:8px}.chTopo canvas{width:42px;height:48px;border-radius:12px;background:radial-gradient(circle at 50% 40%,#6a3d6e,#2a1630)}
+.chTopo b{display:block;font:700 17px Fredoka,sans-serif;color:#ffd76a}.chTopo small{font-size:12px;opacity:.85}
+.chOps{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.chOps button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 7px;border-radius:14px;border:1px solid rgba(255,201,74,.3);background:linear-gradient(180deg,#5c3b4c,#3a2230);color:#fff3e0;font:600 12px Fredoka,sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.chOps button i{font-style:normal;font-size:22px}.chOps button.dest{background:linear-gradient(180deg,#7a55c0,#4a2f80);border-color:#b48cff}
 </style>
 </head>
 <body>
@@ -769,7 +797,7 @@ input.gSw:checked{background:linear-gradient(180deg,#6fe08a,#2fa652);border-colo
 <div id="bottom">
   <div id="ticker"></div>
   <div class="brow">
-    <div id="chatbar" class="hidden" style="flex:1;position:relative"><button id="chatOpen" class="btn ghost" aria-label="ver conversa">💬</button><button id="emoBtn" class="btn ghost" aria-label="emojis e danças">😎</button><div id="emoBox" class="hidden"></div><input id="msg" maxlength="140" placeholder="Diga algo pra cidade…" autocomplete="off"><button id="send" class="btn" aria-label="enviar">➤</button></div>
+    <div id="chatbar" class="hidden" style="flex:1;position:relative"><button id="chatOpen" class="btn ghost" aria-label="ver conversa">💬</button><button id="emoBtn" class="btn ghost" aria-label="emojis e danças">😎</button><div id="emoBox" class="hidden"></div><div id="susChip" class="hidden"></div><input id="msg" maxlength="140" placeholder="Diga algo pra cidade…" autocomplete="off"><button id="send" class="btn" aria-label="enviar">➤</button></div>
     <button id="join" class="btn big" style="margin-left:auto">🎮 Jogar</button>
   </div>
 </div>
@@ -6027,6 +6055,7 @@ const api=ONLINE?(()=>{
   conversas:()=>rpc('conversas'),
   conversa:(id,antes)=>rpc('conversa',{p_com:id,p_antes:antes||null}),
   enviarDm:(id,t)=>rpc('enviar_dm',{p_para:id,p_texto:t}),
+  sussurrar:(id,t)=>rpc('sussurrar',{p_para:id,p_texto:t}),
   naoLidas:()=>rpc('nao_lidas'),
   banco:()=>rpc('banco_info'),
   investir:v=>rpc('investir',{p_valor:v}),
@@ -6153,6 +6182,7 @@ const api=ONLINE?(()=>{
   async comprarCasa(n){const m=lme(),b=houses[n-1];if(m.casa_id===n)fail('Essa casa já é sua.');if(b.preco>=200000&&m.nivel<MANSAO_NIVEL)fail(`Essa casa libera no nível ${MANSAO_NIVEL}.`);
    const ant=Object.keys(L.casas||{}).map(Number).find(k=>houses[k-1]&&casaTipo(houses[k-1])===casaTipo(b)),volta=ant?Math.floor(houses[ant-1].preco/2):0;if(m.dinheiro+volta<b.preco)fail('Dinheiro insuficiente para essa casa.');
    if(ant){delete L.casas[ant];if(L.vaga&&L.vaga.id==='g'+ant)L.vaga=null}L.casas[n]=1;m.casa_id=n;m.dinheiro+=volta-b.preco;lsave();return{casa:n,devolvido:volta,eu:lest()}},
+  async sussurrar(id,t){return{texto:t.slice(0,140)}},
   async msg(s,t){return{id:'l'+Date.now(),morador:'local',nome:L.me.nome,texto:t.slice(0,140),criado_em:new Date().toISOString()}},
   async casamentoPedir(id){const m=lme();if(L.conj)fail('Você já é casado(a). Divorcie primeiro.');if(m.dinheiro<50000)fail('O casamento custa R$ 50.000. Junte mais um pouco!');L.casPed=id;return{ok:true}},
   async casamentoAceitar(id){const m=lme();if(L.conj)fail('Alguém aqui já é casado(a).');const o=others.get(id);L.conj={id,nome:o?o.nome:'?'};m.relacionamento='Casado(a)';lsave();return{ok:true,conjuge:L.conj.nome}},
@@ -6904,7 +6934,7 @@ function mandaReacao(e){const o=selected;if(!eu||!o||o===eu)return;if(Date.now()
  interFeita()}
 {const box=$('cardReage');REAGE.forEach(e=>{const b=document.createElement('button');b.type='button';b.textContent=e;b.onclick=()=>mandaReacao(e);box.appendChild(b)})}
 function onReage(o,p){if(!REAGE.includes(p.e))return;const alvo=eu&&p.para===eu.id?eu:others.get(p.para);if(!alvo)return;lancaReacao(o,alvo,p.e);
- if(alvo===eu){try{Som.play('clique')}catch(x){}toast(p.e+' '+o.nome+' te mandou uma reação! Toque no nome para responder.',2600)}}
+ if(alvo===eu){const R=['😘','❤️','😂','👋'].filter(x=>x!==p.e).slice(0,3);conviteCard(o,p.e+' <b>'+esc(o.nome)+'</b> te mandou '+p.e,R.map(e=>[e,()=>{selected=o;mandaReacao(e);selected=null},'emo']).concat([['💬',()=>{selected=o;openCard(o)},'emo']]),8)}}
 // primeira interação: comemoração (uma vez só)
 function interFeita(){let v=0;try{v=+localStorage.getItem('vt_inter1')||0}catch(e){}if(v)return;try{localStorage.setItem('vt_inter1','1')}catch(e){}
  setTimeout(()=>{try{Som.play('nivel')}catch(e){}bannerGrande('🎉 PRIMEIRA INTERAÇÃO!','Toque em qualquer pessoa para abraçar, dançar, mandar emoji ou chamar pra sinuca')},1300)}
@@ -6927,8 +6957,17 @@ document.querySelectorAll('#cardInter button[data-t]').forEach(b=>b.onclick=()=>
 function comecarInter(a,b,t){// a = quem convidou, b = quem aceitou
  if(t==='danca'){for(const p of [a,b]){p.danca='samba';p.dancaIni=now;p.dancaAte=now+12}return}
  for(const p of [a,b]){const q=p===a?b:a;p.dir=q.x>p.x?1:-1;p.inter={t,ate:now+(t==='toca'?2.2:4.5),com:q}}}
+// cartão de convite rápido no topo (não trava a tela): avatar, texto, botões e tempo para responder
+let convFila=[];
+function conviteCard(o,texto,ops,seg){const el=document.createElement('div');el.className='convCard';const cv=document.createElement('canvas');cv.width=56;cv.height=64;try{drawAvatar(cv,o,1.2)}catch(e){}
+ const tx=document.createElement('div');tx.className='convTx';tx.innerHTML=texto;const bs=document.createElement('div');bs.className='convBs';let feito=false;
+ const fim=()=>{if(feito)return;feito=true;el.classList.add('sai');setTimeout(()=>el.remove(),260);convFila=convFila.filter(x=>x!==el)};
+ ops.forEach(([t,fn,cl])=>{const b=document.createElement('button');b.className=cl||'';b.textContent=t;b.onclick=()=>{fim();fn&&fn()};bs.appendChild(b)});
+ const bar=document.createElement('i');bar.className='convBar';bar.style.animationDuration=(seg||20)+'s';
+ el.append(cv,tx,bs,bar);document.body.appendChild(el);convFila.push(el);convFila.forEach((x,k)=>x.style.setProperty('--k',convFila.length-1-k));
+ try{Som.play('sino')}catch(e){}setTimeout(()=>{if(!feito){const ult=ops[ops.length-1];fim();ult&&ult[3]&&ult[1]&&ult[1]()}},(seg||20)*1000);return el}
 function onConvite(o,p){if(p.para!==(eu&&eu.id)||!INTER[p.t])return;const [ic,txt]=INTER[p.t];
- confirmar(ic+' Convite',`<b>${o.nome}</b> quer ${txt}. Aceitar?`,null,[['✅ Aceitar',()=>{emitEv('resp',{para:o.id,t:p.t,ok:1});eu.path=[];comecarInter(o,eu,p.t);if(p.t==='danca'){eu.danca='samba';emitEv('danca',{d:'samba'})}}],['❌ Recusar',()=>emitEv('resp',{para:o.id,t:p.t,ok:0})]])}
+ conviteCard(o,`${ic} <b>${esc(o.nome)}</b> quer ${txt}!`,[['✅ Aceitar',()=>{emitEv('resp',{para:o.id,t:p.t,ok:1});eu.path=[];comecarInter(o,eu,p.t);if(p.t==='danca'){eu.danca='samba';emitEv('danca',{d:'samba'})}interFeita()},'sim'],['❌',()=>emitEv('resp',{para:o.id,t:p.t,ok:0}),'nao',1]])}
 function onResp(o,p){if(p.para!==(eu&&eu.id))return;if(!p.ok){toast(`${o.nome} recusou o convite.`,2500);return}
  const lado=eu.x<o.x?-1:1;eu.x=o.x+lado*15;eu.y=o.y;eu.path=[];sendPos(true);comecarInter(eu,o,p.t);if(p.t==='danca'){eu.danca='samba';emitEv('danca',{d:'samba'})}emitEv('inter',{com:o.id,t:p.t})}
 /* ----- casamento na igreja ----- */
@@ -8193,6 +8232,7 @@ function onEv(p){
  if(p.k==='gesto'&&GESTOS.some(g=>g[0]===p.g))o.gesto={t:p.g,ate:now+3};
  if(p.k==='convite'&&!BLOQ.has(o.id))onConvite(o,p);
  if(p.k==='reage'&&!BLOQ.has(o.id))onReage(o,p);
+ if(p.k==='sus')onSus(o,p);
  if(p.k==='casPed'&&!BLOQ.has(o.id))onCasPed(o,p);
  if(p.k==='casResp'&&eu&&p.para===eu.id)toast(`💔 ${o.nome} recusou o pedido de casamento.`,3500);
  if(p.k==='casamento'&&p.b===o.id)onCasamento(o,p);
@@ -8228,14 +8268,40 @@ function onChat(r,hist){
 function renderChat(){
  const box=$('chatList');box.innerHTML='';
  chatMsgs.forEach(m=>{const d=document.createElement('div'),b=document.createElement('b'),t=document.createElement('time');
-  t.textContent=hhmm(m.criado_em);b.textContent=m.nome;b.onclick=()=>abrirDoChat(m.morador,m.nome);
-  if(ehAdm(m.morador)){d.className='admMsg';b.textContent='🛡️ ADM '+m.nome}else if(PREF_ID&&m.morador===PREF_ID){d.className='prefMsg';b.textContent='🏛️ '+m.nome}else if(vipId(m.morador)){d.className='vipMsg';b.innerHTML='<span class="vcroa">👑</span> ';{const sp=Object.assign(document.createElement('span'),{className:'vnome',textContent:m.nome});sp.appendChild(document.createElement('i'));b.appendChild(sp)}}d.append(t,b,document.createTextNode(' '+m.texto));box.appendChild(d)});
+  t.textContent=hhmm(m.criado_em);b.textContent=m.nome;if(m.morador&&m.morador!=='local'){d.dataset.id=m.morador;d.dataset.nome=m.nomeReal||m.nome}if(m.sus){d.className='susMsg';b.textContent='🤫 '+m.nome}
+  if(m.sus){}else if(ehAdm(m.morador)){d.className='admMsg';b.textContent='🛡️ ADM '+m.nome}else if(PREF_ID&&m.morador===PREF_ID){d.className='prefMsg';b.textContent='🏛️ '+m.nome}else if(vipId(m.morador)){d.className='vipMsg';b.innerHTML='<span class="vcroa">👑</span> ';{const sp=Object.assign(document.createElement('span'),{className:'vnome',textContent:m.nome});sp.appendChild(document.createElement('i'));b.appendChild(sp)}}d.append(t,b,document.createTextNode(' '+m.texto));box.appendChild(d)});
  if(!chatMsgs.length){const d=document.createElement('div');d.textContent='Ninguém falou nada ainda. Puxa assunto!';box.appendChild(d)}
  $('chatSub').textContent=ONLINE?`Sala ${sala||'…'} · últimas ${chatMsgs.length} mensagens. Toque num nome para ir até a pessoa. Quem pegar pesado pode ser denunciado.`:'Modo teste: só você vê suas mensagens.';
  box.scrollTop=box.scrollHeight;
 }
+/* ----- sussurro (mensagem privada dentro do chat) e menu ao tocar em alguém no chat ----- */
+let SUS=null;
+function susModo(alvo){SUS=alvo;const c=$('susChip');if(alvo){c.innerHTML='🤫 Sussurrando para <b>'+esc(alvo.nome)+'</b> <button type="button" aria-label="sair do sussurro">✕</button>';c.classList.remove('hidden');c.querySelector('button').onclick=e=>{e.preventDefault();susModo(null)};$('msg').placeholder='Sussurro para '+alvo.nome+'…';setTimeout(()=>$('msg').focus(),60)}else{c.classList.add('hidden');$('msg').placeholder='Diga algo pra cidade…'}}
+function addChatLocal(m){chatMsgs.push(Object.assign({criado_em:new Date().toISOString()},m));if(chatMsgs.length>50)chatMsgs.shift();pintaPainel();if(!$('mChat').classList.contains('hidden'))renderChat()}
+async function enviarSus(t){const a=SUS;const o=others.get(a.id);if(!o){toast('🤫 '+a.nome+' não está nesta parte da cidade agora. Mande pelo 📱 celular.',3500);return}
+ $('msg').value='';let r;try{r=await api.sussurrar(a.id,t)}catch(e){
+  if(/sussurrar|function|schema/i.test(e.message||'')&&CEL_AMIGOS.get(a.id)==='amigo'){try{const d=await api.enviarDm(a.id,t);if(d&&d.bloqueada){r={bloqueada:true}}else r={texto:d&&d.texto||t}}catch(e2){toast(e2.message,3000);$('msg').value=t;return}}
+  else{toast(/sussurrar|function|schema/i.test(e.message||'')?'🤫 O sussurro ainda está chegando na cidade. Por enquanto, mande pelo 📱 celular.':e.message,3500);$('msg').value=t;return}}
+ if(!r||r.bloqueada){toast('🚫 Mensagem bloqueada: conteúdo impróprio.',4000);return}
+ emitEv('sus',{para:a.id,t:r.texto});addChatLocal({nome:'para '+a.nome,nomeReal:a.nome,morador:a.id,texto:r.texto,sus:1});$('msg').focus()}
+function onSus(o,p){if(!eu||p.para!==eu.id||BLOQ.has(o.id)||typeof p.t!=='string')return;const t=p.t.slice(0,140);
+ addChatLocal({nome:o.nome,morador:o.id,texto:t,sus:1});try{Som.play('clique')}catch(e){}
+ if(!$('chatPainel').classList.contains('on'))conviteCard(o,'🤫 <b>'+esc(o.nome)+'</b> sussurrou: '+esc(t),[['Responder',()=>{susModo({id:o.id,nome:o.nome})},'sim'],['✕',null,'nao']],9)}
+function menuChat(id,nome){if(!eu)return;if(id===eu.id){abrirDoChat(id,nome);return}
+ document.querySelectorAll('.chMenu').forEach(e=>e.remove());const o=others.get(id),el=document.createElement('div');el.className='chMenu';
+ const cv=document.createElement('canvas');cv.width=56;cv.height=64;if(o)try{drawAvatar(cv,o,1.2)}catch(e){}
+ const top=document.createElement('div');top.className='chTopo';top.append(cv);top.insertAdjacentHTML('beforeend','<div><b>'+esc(nome)+'</b><small>'+(o&&o.seen&&!o.hidden?'🟢 aqui perto':o?'🟡 nesta parte da cidade':'⚪ longe agora')+'</small></div>');el.appendChild(top);
+ const g=document.createElement('div');g.className='chOps';el.appendChild(g);const fecha=()=>{el.remove();document.removeEventListener('pointerdown',fora,true)};
+ const op=(ic,tx,fn,cl)=>{const b=document.createElement('button');b.className=cl||'';b.innerHTML='<i>'+ic+'</i>'+tx;b.onclick=()=>{fecha();fn()};g.appendChild(b)};
+ op('🤫','Sussurrar',()=>{$('mChat').classList.add('hidden');susModo({id,nome})},'dest');
+ op('👤','Ver perfil',()=>{$('chatPainel').classList.remove('on');$('mChat').classList.add('hidden');if(o)verPerfil(o);else abrirDoChat(id,nome)});
+ if(o&&o.seen&&!o.hidden)op('🎯','Interagir',()=>{$('chatPainel').classList.remove('on');$('mChat').classList.add('hidden');$('msg').blur();follow=o;cam.z=Math.max(cam.z,1.4);openCard(o)});
+ if(ONLINE){const st=CEL_AMIGOS.get(id);if(st==='amigo')op('💬','Celular',()=>{$('mChat').classList.add('hidden');abrirCelular('home');celChat({id,nome,foto:o&&o.foto,visual:o?encode(o.v):'',vip_ate:o&&o.vip_ate,online:!!o})});
+  else if(st!=='enviado')op('➕',st==='recebido'?'Aceitar amigo':'Amigo',()=>{if(st==='recebido'){api.responderAmizade(id,true).then(()=>{CEL_AMIGOS.set(id,'amigo');toast('🤝 Agora você e '+nome+' são amigos!',2500);celAvisos()}).catch(e=>toast(e.message,3000))}else celPedir({id,nome})})}
+ const fora=e=>{if(!el.contains(e.target))fecha()};setTimeout(()=>document.addEventListener('pointerdown',fora,true),0);document.body.appendChild(el)}
+for(const id of ['chatList','chatPainel'])$(id).addEventListener('click',e=>{const d=e.target.closest('div[data-id]');if(!d)return;e.preventDefault();menuChat(d.dataset.id,d.dataset.nome)});
 async function enviar(){
- const t=$('msg').value.trim();if(!t||!eu)return;$('msg').value='';
+ const t=$('msg').value.trim();if(!t||!eu)return;if(SUS)return enviarSus(t);$('msg').value='';
  try{const r=await api.msg(sala||1,t);if(!r){toast('🚫 Mensagem bloqueada: conteúdo impróprio. Você ficou silenciado por um tempo.',5000);return}onChat(r,false);if(canal&&canal.rt)canal.chat(r)}catch(e){toast(e.message,3000);$('msg').value=t}
  if($('chatPainel').classList.contains('on'))$('msg').focus();
 }
@@ -8746,7 +8812,7 @@ function sinVez(){const d=sin.dupla;if(sin.antes==null)return;sin.antes=null;
  if(g&&restam(g)===0&&d.vez===quem)$('sinMsg').textContent+=' Agora derrube a 🎱 8 preta!';
  sinInfo()}
 function onSinuca(o,p){if(!eu||p.para!==eu.id)return;
- if(p.k==='sinConv'){if(sinucaAberta||trabalho){emitEv('sinResp',{para:o.id,ok:0});return}confirmar('🎱 Sinuca','<b>'+o.nome+'</b> te chamou para uma partida de sinuca (amistosa: quem vencer ganha 30 XP, quem perder 10 XP). Bora?',null,[['✅ Jogar',()=>{emitEv('sinResp',{para:o.id,ok:1});abrirSinuca({op:o.id,nomeOp:o.nome,vez:o.id,pts:{}})}],['❌ Agora não',()=>emitEv('sinResp',{para:o.id,ok:0})]]);return}
+ if(p.k==='sinConv'){if(sinucaAberta||trabalho){emitEv('sinResp',{para:o.id,ok:0});return}conviteCard(o,'🎱 <b>'+esc(o.nome)+'</b> te chamou pra sinuca! <small>Vencer: +30 XP</small>',[['✅ Jogar',()=>{emitEv('sinResp',{para:o.id,ok:1});abrirSinuca({op:o.id,nomeOp:o.nome,vez:o.id,pts:{}})},'sim'],['❌',()=>emitEv('sinResp',{para:o.id,ok:0}),'nao',1]],25);return}
  if(p.k==='sinResp'){if(+p.ok){toast('🎱 '+o.nome+' aceitou! Você começa.',3000);abrirSinuca({op:o.id,nomeOp:o.nome,vez:eu.id,pts:{}})}else toast(o.nome+' não quis jogar agora.',3000);return}
  if(!sin||!sin.dupla||sin.dupla.op!==o.id)return;
  if(p.k==='sinTiro'&&Array.isArray(p.st)&&p.st.length===sin.b.length){p.st.forEach((q,i)=>{const bb=sin.b[i];bb.x=+q[0];bb.y=+q[1];bb.in=!!q[2];bb.vx=bb.vy=0});sin.antes=sin.bolas=sin.b.filter((bb,i)=>i&&bb.in).length;sin.antes=sin.bolas;sin.falta=false;sin.cai=[];sin.foiFalta=false;const c=sin.b[0];c.vx=+p.vx;c.vy=+p.vy;sin.moving=true;sin.acc=0;Som.play('taco')}
@@ -9084,7 +9150,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
 $('cardSocial').onclick=()=>{if(selected&&selected.isPlayer)verPerfil(selected)};
 
 /* ----- aviso de versão nova do site ----- */
-const VERSAO_JOGO='v20261210d';
+const VERSAO_JOGO='v20261210e';
 setInterval(()=>{if(location.protocol!=='https:')return;fetch('/?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t.includes("VERSAO_JOGO='v")&&!t.includes(VERSAO_JOGO))confirmar('🆕 Atualização!','Saiu uma versão nova da cidade. Recarregue para jogar com as novidades.',()=>location.reload())}).catch(()=>{})},180000);
 
 /* ----- menu lateral, empregos e boas-vindas ----- */
