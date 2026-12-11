@@ -5183,8 +5183,8 @@ const NITIDO=new WeakMap();
 // md = {roda, vidro, pintura}: rodas (0 original, 1 esportiva vermelha, 2 cromada, 3 dourada, 4 preta fosca), vidro (0 normal, 1 fumê, 2 insulfilm, 3 espelhado), pintura (0 fábrica, 1 fosca, 2 metálica, 3 perolada)
 // processa só o quadro (ângulo) que vai aparecer, na hora que precisa: leve e sem travadas
 function quadro(img,md,i){if(img.tint)return tintQuadro(img,i);let cc=NITIDO.get(img);if(!cc){cc={};NITIDO.set(img,cc)}
- if((img.naturalWidth||img.width)>=2560){if(cc[i])return cc[i];const cv=document.createElement('canvas');cv.width=cv.height=320;cv.getContext('2d').drawImage(img,(i%8)*320,Math.floor(i/8)*320,320,320,0,0,320,320);return cc[i]=cv}const ro=0,vi=md?md.vidro|0:0,pi=md?md.pintura|0:0,key=ro+','+vi+','+pi+','+i;if(cc[key])return cc[key];
- if(QBUD<=0){const rk='r'+i;if(cc[rk])return cc[rk];const cr=document.createElement('canvas');cr.width=cr.height=320;cr.getContext('2d').drawImage(img,(i%8)*160,Math.floor(i/8)*160,160,160,0,0,320,320);return cc[rk]=cr}QBUD--;
+ if((img.naturalWidth||img.width)>=2560){if(cc[i])return cc[i];const cv=document.createElement('canvas');cv.width=cv.height=320;QN_PX+=102400;cv.getContext('2d').drawImage(img,(i%8)*320,Math.floor(i/8)*320,320,320,0,0,320,320);return cc[i]=cv}const ro=0,vi=md?md.vidro|0:0,pi=md?md.pintura|0:0,key=ro+','+vi+','+pi+','+i;if(cc[key])return cc[key];
+ if(QBUD<=0){const rk='r'+i;if(cc[rk])return cc[rk];const cr=document.createElement('canvas');cr.width=cr.height=320;QN_PX+=102400;cr.getContext('2d').drawImage(img,(i%8)*160,Math.floor(i/8)*160,160,160,0,0,320,320);return cc[rk]=cr}QBUD--;QN_PX+=102400;
  const F=320,cv=document.createElement('canvas');cv.width=F;cv.height=F;const g=cv.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(img,(i%8)*160,Math.floor(i/8)*160,160,160,0,0,F,F);
  try{const W=F,H=F,id=g.getImageData(0,0,W,H),d=id.data,n=W*H,bl=new Float32Array(n*3),tmp=new Float32Array(n*3);
   for(let y=0;y<H;y++){const o=y*W;for(let x=0;x<W;x++){const x0=x>0?x-1:x,x1=x<W-1?x+1:x;for(let ch=0;ch<3;ch++)tmp[(o+x)*3+ch]=(d[(o+x0)*4+ch]+d[(o+x)*4+ch]+d[(o+x1)*4+ch])/3}}
@@ -5577,7 +5577,7 @@ function drawCena(){
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#2b1a20';ctx.fillRect(0,0,cv.width,cv.height);
  setWorld(ctx);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='low';
  const q4=[toWorld(-60,-60),toWorld(cw+60,-60),toWorld(-60,ch+120),toWorld(cw+60,ch+120)],vx0=Math.min(...q4.map(q=>q[0])),vx1=Math.max(...q4.map(q=>q[0])),vy0=Math.min(...q4.map(q=>q[1])),vy1=Math.max(...q4.map(q=>q[1]));
- drawGround(vx0,vy0,vx1,vy1);
+ PFM(0);drawGround(vx0,vy0,vx1,vy1);PFM('chão');
  const SALA=eu&&eu.rm?eu.rm.R:null;SALA_ON=!!SALA;if(SALA)drawSalaChao(SALA);
  const barVis=(()=>{const a=toScreen(T(24),T(22));return a[0]>-700*cam.z&&a[0]<cw+700*cam.z&&a[1]>-500*cam.z&&a[1]<ch+500*cam.z})();
  const BARA=barVis?artDe('bar',T(16),T(15)-12,T(17),T(14.5)+12,c=>paintBar(c)):null;
@@ -5685,8 +5685,8 @@ function drawCena(){
  LUZES_FRAME.length=0;GIRO_FRAME.length=0;pecaInicio();
  // não desenha o que está fora da tela (economiza muito no celular): margem larga porque prédios e árvores sobem acima do ponto de apoio
  {const cz=cam.z;CULL.l=-240*cz;CULL.r=cw+240*cz;CULL.t=-90*cz;CULL.b=ch+340*cz;CULL.on=!SALA&&!CFG.semCorte}
- list.sort((a,b)=>a.k-b.k).forEach(o=>{if(CULL.on&&!o.g&&!o.nc&&o.k>-1e7){if(o.cb){const b=o.cb,A=toScreen(b[0],b[3]),B2=toScreen(b[2],b[3]),C2=toScreen(b[2],b[1]),D=toScreen(b[0],b[1]),hz=b[4]*cam.z;if(Math.max(A[0],B2[0],C2[0],D[0])<-10||Math.min(A[0],B2[0],C2[0],D[0])>cw+10||Math.max(A[1],B2[1],C2[1],D[1])<-10||Math.min(A[1],B2[1],C2[1],D[1])-hz>ch+10)return}else{const q=toScreen(o.x,o.y);if(q[0]<CULL.l||q[0]>CULL.r||q[1]<CULL.t||q[1]>CULL.b)return}}if(o.fx){ctx.save();let ok=false;try{ok=pecaDesenha(o)}catch(e){ok=false}ctx.restore();if(ok)return}if(o.cam)setCam(ctx);else if(o.w!=null)wallSet(ctx,o.w);else if(o.g)setWorld(ctx);else bbSet(ctx,o.x,o.y);try{ctx.save();o.f()}catch(e){erroTela(e,'obj')}finally{ctx.restore()}});setWorld(ctx);
- {const dtF=Math.min(.1,now-(drawCena._t||now));drawCena._t=now;if(!SALA)drawFolhas(ctx,vx0,vy0,vx1,vy1,dtF)}
+ PFM('montar');list.sort((a,b)=>a.k-b.k).forEach(o=>{if(CULL.on&&!o.g&&!o.nc&&o.k>-1e7){if(o.cb){const b=o.cb,A=toScreen(b[0],b[3]),B2=toScreen(b[2],b[3]),C2=toScreen(b[2],b[1]),D=toScreen(b[0],b[1]),hz=b[4]*cam.z;if(Math.max(A[0],B2[0],C2[0],D[0])<-10||Math.min(A[0],B2[0],C2[0],D[0])>cw+10||Math.max(A[1],B2[1],C2[1],D[1])<-10||Math.min(A[1],B2[1],C2[1],D[1])-hz>ch+10)return}else{const q=toScreen(o.x,o.y);if(q[0]<CULL.l||q[0]>CULL.r||q[1]<CULL.t||q[1]>CULL.b)return}}if(o.fx){ctx.save();let ok=false;try{ok=pecaDesenha(o)}catch(e){ok=false}ctx.restore();if(ok)return}if(o.cam)setCam(ctx);else if(o.w!=null)wallSet(ctx,o.w);else if(o.g)setWorld(ctx);else bbSet(ctx,o.x,o.y);try{ctx.save();o.f()}catch(e){erroTela(e,'obj')}finally{ctx.restore()}});setWorld(ctx);
+ PFM('desenho');{const dtF=Math.min(.1,now-(drawCena._t||now));drawCena._t=now;if(!SALA)drawFolhas(ctx,vx0,vy0,vx1,vy1,dtF)}
  ctx.strokeStyle='#2a1a14';ctx.lineWidth=.8;bulbsLines.forEach(([a,b])=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2+24,b[0],b[1]);ctx.stroke()});
  const emCasaSala=!!(SALA&&eu&&eu.rm&&!eu.rm.b.fixos&&!eu.rm.b.loja),d=emCasaSala?Math.min(.88,darkness()*1.5):darkness(),LMOV=emCasaSala?luzesMoveis():[];
  luzDoDia(ctx,cv.width,cv.height,!!SALA);
@@ -5733,7 +5733,7 @@ function drawCena(){
  const h=hour();const dusk=h>16.8&&h<19.5?Math.sin((h-16.8)/2.7*Math.PI)*.16:0;
  if(dusk>0){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=`rgba(255,120,60,${dusk})`;ctx.fillRect(0,0,cv.width,cv.height);setWorld(ctx)}
  BULBS.forEach(([x,y,k])=>{if(vis(x,y)){ctx.fillStyle=d>.05?['#ffe27a','#ff9d5c','#fff1b8'][k]:'#d8cfa8';circ(ctx,x,y+2,2.2)}});
- const showNames=cam.z>=1.4;
+ PFM('luz/água');const showNames=cam.z>=1.4;
  for(const r of residents){if(r.hidden||!vis(r.x,r.y))continue;bbSet(ctx,r.x,r.y);const top=headTop(r)-3;
   const nm=showNames||selected===r||r.mine;
   if(nm)nameTag(ctx,r.x,top,r.nome,r.mine);
@@ -9197,7 +9197,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
 $('cardSocial').onclick=()=>{if(selected&&selected.isPlayer)verPerfil(selected)};
 
 /* ----- aviso de versão nova do site ----- */
-const VERSAO_JOGO='v20261211b';
+const VERSAO_JOGO='v20261211c';
 setInterval(()=>{if(location.protocol!=='https:')return;fetch('/?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t.includes("VERSAO_JOGO='v")&&!t.includes(VERSAO_JOGO))confirmar('🆕 Atualização!','Saiu uma versão nova da cidade. Recarregue para jogar com as novidades.',()=>location.reload())}).catch(()=>{})},180000);
 
 /* ----- menu lateral, empregos e boas-vindas ----- */
@@ -10021,13 +10021,23 @@ let ERRO_TELA=null;function erroTela(e,onde){const m=onde+': '+((e&&e.message)||
 const AUTO_G={t0:0,n:0,lentos:0,ult:0};function autoGraf(t){if(!CFG.grafAuto||CFG.graf==='baixo'||document.hidden||!window.__cargaFim||!eu){AUTO_G.t0=t;AUTO_G.n=0;return}
  AUTO_G.n++;if(t-AUTO_G.t0<1000)return;const fps=AUTO_G.n*1000/(t-AUTO_G.t0);AUTO_G.t0=t;AUTO_G.n=0;if(fps>200)return;AUTO_G.lentos=fps<25?AUTO_G.lentos+1:Math.max(0,AUTO_G.lentos-2);
  if(AUTO_G.lentos>=8&&t-AUTO_G.ult>20000){AUTO_G.lentos=0;AUTO_G.ult=t;CFG.graf=CFG.graf==='alto'?'medio':'baixo';salvaCfg();resize();toast('⚙️ Gráfico ajustado para '+(CFG.graf==='baixo'?'Leve':'Médio')+' para o jogo rodar mais liso no seu celular. Dá para mudar em ⚙️ Configurações.',5000)}}
-function frame(t){requestAnimationFrame(frame);perfTick(t);autoGraf(t);const dt=Math.min(.1,(t-last)/1000);last=t;if(eu&&!(isFinite(eu.x)&&isFinite(eu.y))){eu.rm=null;eu.path=[];eu.x=T(25);eu.y=T(29.5)}if(!(isFinite(cam.x)&&isFinite(cam.y)&&isFinite(cam.z)&&cam.z>0)){cam.x=eu?eu.x:T(25);cam.y=eu?eu.y:T(29.5);cam.z=1.5}for(const o of others.values())if(!(isFinite(o.x)&&isFinite(o.y))){o.x=T(25);o.y=T(29.5);o.hidden=true}if(eu&&eu.rm){const R=eu.rm.R;if(!R||eu.x<T(R.x0-3)||eu.x>T(R.x1+4)||eu.y<T(R.y0-3)||eu.y>T(R.y1+4)){eu.rm=null;eu.placing=null;try{levantarCasa()}catch(_){}}}try{update(dt)}catch(e){erroTela(e,'update')}try{casTick()}catch(e){CAS=null}
+function frame(t){requestAnimationFrame(frame);perfTick(t);autoGraf(t);const dt=Math.min(.1,(t-last)/1000);last=t;if(eu&&!(isFinite(eu.x)&&isFinite(eu.y))){eu.rm=null;eu.path=[];eu.x=T(25);eu.y=T(29.5)}if(!(isFinite(cam.x)&&isFinite(cam.y)&&isFinite(cam.z)&&cam.z>0)){cam.x=eu?eu.x:T(25);cam.y=eu?eu.y:T(29.5);cam.z=1.5}for(const o of others.values())if(!(isFinite(o.x)&&isFinite(o.y))){o.x=T(25);o.y=T(29.5);o.hidden=true}if(eu&&eu.rm){const R=eu.rm.R;if(!R||eu.x<T(R.x0-3)||eu.x>T(R.x1+4)||eu.y<T(R.y0-3)||eu.y>T(R.y1+4)){eu.rm=null;eu.placing=null;try{levantarCasa()}catch(_){}}}const pt0=PERF?performance.now():0;try{update(dt)}catch(e){erroTela(e,'update')}if(PERF)PERF.s['lógica']=(PERF.s['lógica']||0)+performance.now()-pt0;try{casTick()}catch(e){CAS=null}
  // enquanto a tela de carregamento cobre tudo, a cidade quase não é desenhada (1 vez a cada 2 s): o celular fica livre para carregar e a barra anda
  if(!window.__cargaFim&&document.getElementById('carga')){if(t-(frame.ultCena||0)<2000)return;frame.ultCena=t}
- try{draw()}catch(e){erroTela(e,'draw')}}
+ const pt1=PERF?performance.now():0;try{draw()}catch(e){erroTela(e,'draw')}if(PERF){PERF.js+=performance.now()-pt0;PFM('resto')}}
 // medidor de desempenho (⚙️ Configurações): quadros por segundo e travadas (quadro com mais de 0,1 s)
-let PERF=null;function perfTick(t){if(!CFG.perf){if(PERF){PERF.el.remove();PERF=null}return}if(!PERF){const el=document.createElement('div');el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:30;background:rgba(20,10,14,.85);color:#9fffb0;font:600 12px Fredoka,sans-serif;padding:4px 10px;border-radius:10px;border:1px solid rgba(255,201,74,.4);pointer-events:none;white-space:nowrap';document.body.appendChild(el);PERF={el,n:0,t0:t,last:t,trav:[],fps:0}}
- const P=PERF,dt=t-P.last;P.last=t;P.n++;if(dt>100)P.trav.push(t);P.trav=P.trav.filter(x=>t-x<10000);if(t-P.t0>=1000){P.fps=Math.round(P.n*1000/(t-P.t0));P.n=0;P.t0=t;P.el.textContent=`📊 ${P.fps} quadros/s · ${P.trav.length} travadas · ${CFG.graf==='baixo'?'Leve':CFG.graf==='alto'?'Alto':'Médio'}`;P.el.style.color=P.fps>=40?'#9fffb0':P.fps>=25?'#ffd23f':'#ff7b7b'}}
+// medidor de desempenho (⚙️ Configurações > mostrar desempenho): quadros/s, tempo do código x tempo do quadro inteiro,
+// pior quadro, quanto cada parte do desenho gasta e memória de imagens guardadas. Serve para achar o que pesa no celular de verdade.
+let PERF=null,PM_T=0,QN_PX=0;function PFM(k){if(!PERF)return;const t=performance.now();if(k&&PM_T)PERF.s[k]=(PERF.s[k]||0)+t-PM_T;PM_T=t}
+function perfMem(){let px=0;for(const e of chunkCache.values())px+=e.cv.width*e.cv.height;const ch=px;px=0;for(const a of N3.values())px+=a.cv.width*a.cv.height;const n3=px;
+ return {chão:ch*4/1e6,prédios:n3*4/1e6,peças:PECA.px*4/1e6,carros:QN_PX*4/1e6}}
+function perfTick(t){if(!CFG.perf){if(PERF){PERF.el.remove();PERF=null}return}if(!PERF){const el=document.createElement('div');el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:30;background:rgba(20,10,14,.88);color:#9fffb0;font:600 11.5px Fredoka,sans-serif;padding:5px 10px;border-radius:10px;border:1px solid rgba(255,201,74,.4);pointer-events:none;white-space:pre;text-align:center;line-height:1.35';document.body.appendChild(el);PERF={el,n:0,t0:t,last:t,trav:[],fps:0,js:0,pior:0,s:{}}}
+ const P=PERF,dt=t-P.last;P.last=t;P.n++;if(dt>100)P.trav.push(t);if(dt>P.pior)P.pior=dt;P.trav=P.trav.filter(x=>t-x<10000);
+ if(t-P.t0>=1000){const n=P.n,ms=(t-P.t0)/n;P.fps=Math.round(n*1000/(t-P.t0));const js=P.js/n,M=perfMem(),mem=Math.round(M.chão+M.prédios+M.peças+M.carros);
+  const partes=Object.entries(P.s).map(([k,v])=>[k,v/n]).filter(x=>x[1]>=.3).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>k+' '+v.toFixed(1)).join(' · ');
+  const tela=cv.width+'x'+cv.height,dm=navigator.deviceMemory?' · '+navigator.deviceMemory+'GB':'';
+  P.el.textContent=`📊 ${P.fps} quadros/s · ${P.trav.length} travadas (10s) · pior ${Math.round(P.pior)}ms\n⏱️ quadro ${ms.toFixed(1)}ms · código ${js.toFixed(1)}ms · desenho na tela ~${Math.max(0,ms-js).toFixed(1)}ms\n${partes}\n🧠 imagens ${mem}MB (chão ${Math.round(M.chão)} · prédios ${Math.round(M.prédios)} · peças ${Math.round(M.peças)} · carros ${Math.round(M.carros)})\n📱 tela ${tela}${dm} · gráfico ${CFG.graf==='baixo'?'Leve':CFG.graf==='alto'?'Alto':'Médio'}`;
+  P.el.style.color=P.fps>=40?'#9fffb0':P.fps>=25?'#ffd23f':'#ff7b7b';P.n=0;P.t0=t;P.js=0;P.pior=0;P.s={}}}
 function begin(){buildBg();uiTick();requestAnimationFrame(t=>{last=t;frame(t)});setTimeout(()=>{const l=$('loading');l.style.opacity=0;setTimeout(()=>l.remove(),450)},350)}
 (document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(begin).then(iniciarOnline);
 window.__dbg={houses,comprarCasa,residents,tonhao,queue,get gm(){return gm},set gm(v){gmOff+=v-gm;gm=v},cam,get eu(){return eu},others,get trabalho(){return trabalho},get L(){return L},VAGAS,vagasInfo,CRUZ};
