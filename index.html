@@ -6988,7 +6988,7 @@ function interFeita(){let v=0;try{v=+localStorage.getItem('vt_inter1')||0}catch(
 {let t0=0,ult=0;setInterval(()=>{if(!eu||document.body.classList.contains('abOn')){t0=0;return}if(!t0)t0=Date.now();let n=0,feito=0;try{n=+localStorage.getItem('vt_dicaInter')||0;feito=+localStorage.getItem('vt_inter1')||0}catch(e){}
  if(feito||n>=2||Date.now()-t0<(n?600000:45000)||Date.now()-ult<600000)return;if(trabalho||eu.driving||eu.hidden||selected||document.querySelector('.modal:not(.hidden)'))return;
  let alvo=null,bd=260;for(const o of others.values())if(o.seen&&!o.hidden){const d=Math.hypot(o.x-eu.x,o.y-eu.y);if(d<bd){bd=d;alvo=o}}
- if(!alvo){bd=200;for(const r of residents)if(!r.hidden&&r.place!=='casa'){const d=Math.hypot(r.x-eu.x,r.y-eu.y);if(d<bd){bd=d;alvo=r}}}
+ if(!alvo){bd=200;for(const r of residents)if(!r.hidden&&!r.pat&&r.place!=='casa'){const d=Math.hypot(r.x-eu.x,r.y-eu.y);if(d<bd){bd=d;alvo=r}}}
  if(!alvo)return;ult=Date.now();try{localStorage.setItem('vt_dicaInter',String(n+1))}catch(e){}
  say(alvo,'👆 Toque em mim!',7,true);lancaReacao(eu,alvo,'👋');toast('💡 Toque em '+alvo.nome+' (ou em qualquer pessoa) para mandar emoji, abraçar, dançar ou chamar pra sinuca!',6500)},3000)}
 $('cardIr').onclick=()=>{const o=selected;if(!eu||!o)return;if(o.hidden||(o.remote&&!o.seen)){toast(o.nome+' está dentro de algum lugar agora.',2500);return}if(trabalho){toast('Termine o trabalho primeiro.');return}closeCard();follow=eu;irPara(o.x+(eu.x<o.x?-14:14),o.y,()=>{selected=o;openCard(o)});toast('🚶 Indo até '+o.nome+'…',1800)};
@@ -9197,7 +9197,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
 $('cardSocial').onclick=()=>{if(selected&&selected.isPlayer)verPerfil(selected)};
 
 /* ----- aviso de versão nova do site ----- */
-const VERSAO_JOGO='v20261210i';
+const VERSAO_JOGO='v20261211a';
 setInterval(()=>{if(location.protocol!=='https:')return;fetch('/?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t.includes("VERSAO_JOGO='v")&&!t.includes(VERSAO_JOGO))confirmar('🆕 Atualização!','Saiu uma versão nova da cidade. Recarregue para jogar com as novidades.',()=>location.reload())}).catch(()=>{})},180000);
 
 /* ----- menu lateral, empregos e boas-vindas ----- */
@@ -9463,19 +9463,51 @@ function patNasce(){let p=null;for(let k=0;k<30;k++){p=patRuaAleatoria();if(!eu|
  PAT.car={x:p[0],y:p[1],ang:0,c:'viatura',liv:'baep',giro:1,fo:1,nome:'PM · BAEP'};parados.set('vNPCpat',PAT.car);PAT.on=true;PAT.n=0;PAT.fase='rua';
  const mk=(nome,cod,sem)=>{const r=makeResident({nome,v:visFromName(sem)});r.pat=true;r.pol=cod;r.place='patrulha';r.hidden=true;r.spd=46;return r};
  PAT.pm=[mk('Sd. Almeida',21,'Almeida BAEP 7'),mk('Cb. Rocha',22,'Rocha BAEP 3')];PAT.pm.forEach(r=>residents.push(r));patProx()}
-function patVai(px,py,cb){const c=PAT.car,pts=pathTo({x:c.x,y:c.y},px,py,carOk,false);PAT.leg={pts,cb}}
-function patProx(){PAT.n++;if(PAT.n%3===0)patVai(T(23.5),T(31.5),patEstaciona);else{const [x,y]=patRuaAleatoria();patVai(x,y,patProx)}}
-function patEstaciona(){const c=PAT.car;PAT.fase='encostando';PAT.leg={pts:[[T(24.2),T(32.55)]],cb:()=>{c.ang=0;c.giro=1;PAT.fase='parado';PAT.ate=Date.now()+120000;
- const pos=[[T(22.6),T(33.35)],[T(25.4),T(33.4)]];PAT.pm.forEach((r,i)=>{r.x=c.x+(i?10:-10);r.y=c.y+6;r.hidden=false;r.sit=false;r.path=pathTo(r,pos[i][0],pos[i][1]);r.state='walk';r.onPat=()=>{r.dir=i?-1:1;r.state='stay'}});
+/* Ronda variada: visita lugares diferentes da cidade (não repete os últimos), paradas curtas, policiais andam, vigiam,
+ falam do lugar e às vezes abordam um morador; às vezes atende um "chamado" com sirene. A praça do bar é só mais uma opção. */
+const PAT_NOMES={mercadinho:'o mercadinho',padaria:'a padaria',igreja:'a igreja',hospital:'o hospital',banco:'o banco',posto:'o posto',prefeitura:'a prefeitura',delegacia:'a delegacia',barbearia:'a barbearia',oficina:'a oficina',concessionaria:'a concessionária',fabrica:'a fábrica',lanchonete:'a lanchonete',roupas:'a loja de roupas',imobiliaria:'a imobiliária',butique:'a loja'};
+const PAT_LUGAR_FALAS=['Tudo certo {na}?','Passando para ver como está {l} 👮','Movimento tranquilo {na} hoje','Qualquer problema {na}, é só chamar a PM','Ronda preventiva {na} 🚓'];
+const PAT_ABORD=['Boa tarde! Tudo bem por aqui?','Documento, por favor 🪪','Viu alguma coisa estranha hoje?','Está tudo tranquilo no bairro?','Cuidado com o celular na rua, hein'];
+const PAT_RESP=['Tudo certo, policial!','Tá tranquilo, graças a Deus 🙏','Aqui está o documento','Não vi nada não, senhor','Obrigado pela ronda! 👍'];
+const PAT_CHAMADO=['Recebemos um chamado aqui!','Central, chegamos no local 📻','Alguém chamou a polícia?','Vamos verificar, pessoal'];
+function patLugares(){if(PAT.lug)return PAT.lug;const L=[];
+ for(const b of B){const nm=PAT_NOMES[b.kind];if(!nm)continue;const fx=T(b.x+b.w/2),fy=T(b.y+b.h)+10,[cx,cy]=calcadaPerto(fx,fy);const t=nearestCarTile(cx,cy,8);if(!t)continue;L.push({id:b.kind,nome:nm,x:cx,y:cy,pk:[(t[0]+.5)*TILE,(t[1]+.5)*TILE]})}
+ L.push({id:'praca',nome:'a praça',praca:true});PAT.lug=L;return L}
+function patVai(px,py,cb,rapido){const c=PAT.car,pts=pathTo({x:c.x,y:c.y},px,py,carOk,false);PAT.leg={pts,cb,v:rapido?165:95+Math.random()*30}}
+function patRuaLonge(){let best=null,bd=-1;const c=PAT.car,rec=PAT.rec||(PAT.rec=[]);
+ for(let k=0;k<8;k++){const p=patRuaAleatoria();let d=Math.hypot(p[0]-c.x,p[1]-c.y);for(const q of rec)d=Math.min(d,Math.hypot(p[0]-q[0],p[1]-q[1])*1.5);if(d>bd){bd=d;best=p}}
+ rec.push(best);if(rec.length>5)rec.shift();return best}
+function patEscolheLugar(){const L=patLugares(),ult=PAT.ult||(PAT.ult=[]);let op=L.filter(l=>!ult.includes(l.id));if(!op.length)op=L;
+ // a praça do bar só de vez em quando
+ if(op.length>1&&Math.random()<.8)op=op.filter(l=>!l.praca)||op;const l=pick(op);ult.push(l.id);if(ult.length>4)ult.shift();return l}
+function patProx(){PAT.n++;const c=PAT.car;c.giro=Math.random()<.55?1:0;
+ if(PAT.n>2&&Math.random()<.12){const l=patEscolheLugar();if(l.praca){patVai(T(23.5),T(31.5),patEstaciona,true)}else{c.giro=1;PAT.chamado=true;patVai(l.pk[0],l.pk[1],()=>patParaEm(l),true)}return}
+ if(PAT.n>=(PAT.paraEm||(PAT.paraEm=2+Math.floor(Math.random()*3)))){PAT.n=0;PAT.paraEm=2+Math.floor(Math.random()*3);const l=patEscolheLugar();
+  if(l.praca)patVai(T(23.5),T(31.5),patEstaciona);else patVai(l.pk[0],l.pk[1],()=>patParaEm(l));return}
+ const [x,y]=patRuaLonge();patVai(x,y,patProx)}
+function patFalaLugar(l,ch){const t=ch?pick(PAT_CHAMADO):pick(PAT_LUGAR_FALAS);const art=l.nome.slice(0,2),resto=l.nome.slice(2),na=(art==='a '?'na ':'no ')+resto;return t.replace('{l}',l.nome).replace('{na}',na)}
+function patPerto(l){for(let k=0;k<8;k++){const x=l.x+(Math.random()-.5)*T(4),y=l.y+(Math.random()-.5)*T(2);const [cx,cy]=calcadaPerto(x,y);if(walkP(Math.floor(cx/TILE),Math.floor(cy/TILE)))return[cx,cy]}return[l.x,l.y]}
+function patParaEm(l){const c=PAT.car,ch=!!PAT.chamado;PAT.chamado=false;PAT.fase='parado';PAT.lugar=l;PAT.ate=Date.now()+(ch?25000:30000+Math.random()*40000);if(!ch&&Math.random()<.5)c.giro=0;
+ const desce=Math.random()<.35?[PAT.pm[0]]:PAT.pm;
+ desce.forEach((r,i)=>{if(!r)return;const [px,py]=i?patPerto(l):[l.x+(Math.random()-.5)*20,l.y];r.x=c.x+(i?10:-10);r.y=c.y+6;r.hidden=false;r.sit=false;r.path=pathTo(r,px,py);r.state='walk';r.prox=Date.now()+6000+Math.random()*6000;r.onPat=()=>{r.state='stay';r.dir=Math.random()<.5?-1:1}});
+ setTimeout(()=>{if(PAT.fase==='parado'&&PAT.lugar===l&&desce[0])say(desce[0],patFalaLugar(l,ch),3.6,true)},3500)}
+// enquanto está parado: cada policial vigia, troca de ponto, fala ou aborda um morador por perto
+function patAgir(r){const l=PAT.lugar;r.prox=Date.now()+7000+Math.random()*9000;const R=Math.random();
+ if(R<.3){let alvo=null,bd=T(7);for(const o of residents){if(o.pat||o.hidden||o.sit||o===tonhao)continue;const d=Math.hypot(o.x-r.x,o.y-r.y);if(d<bd){bd=d;alvo=o}}
+  if(alvo){r.path=pathTo(r,alvo.x+(alvo.x<r.x?14:-14),alvo.y);r.state='walk';r.onPat=()=>{r.state='stay';r.dir=alvo.x<r.x?-1:1;say(r,pick(PAT_ABORD),3.4,true);setTimeout(()=>{if(!alvo.hidden)say(alvo,pick(PAT_RESP),3.2,true)},1800)};return}}
+ if(R<.65&&l&&!l.praca){const [px,py]=patPerto(l);r.path=pathTo(r,px,py);r.state='walk';r.onPat=()=>{r.state='stay';r.dir=Math.random()<.5?-1:1};return}
+ if(R<.8)say(r,l&&!l.praca&&Math.random()<.5?patFalaLugar(l):pick(PAT_FALAS),3.4,true);else r.dir=-r.dir||1}
+function patEstaciona(){const c=PAT.car;PAT.fase='encostando';PAT.leg={pts:[[T(24.2),T(32.55)]],cb:()=>{c.ang=0;c.giro=Math.random()<.5?1:0;PAT.fase='parado';PAT.lugar=null;PAT.ate=Date.now()+40000+Math.random()*40000;
+ const pos=[[T(22.6),T(33.35)],[T(25.4),T(33.4)]];PAT.pm.forEach((r,i)=>{r.x=c.x+(i?10:-10);r.y=c.y+6;r.hidden=false;r.sit=false;r.path=pathTo(r,pos[i][0],pos[i][1]);r.state='walk';r.prox=Date.now()+9000+Math.random()*6000;r.onPat=()=>{r.dir=i?-1:1;r.state='stay'}});
  setTimeout(()=>{if(PAT.fase==='parado'&&PAT.pm[0])say(PAT.pm[0],pick(PAT_FALAS),3.4,true)},4000)},lento:true}}
-function patVolta(){const c=PAT.car;PAT.fase='voltando';let n=0;PAT.pm.forEach(r=>{r.path=pathTo(r,c.x,c.y+4);r.state='walk';r.onPat=()=>{r.hidden=true;r.state='stay';if(++n===PAT.pm.length){c.giro=1;PAT.fase='rua';PAT.leg={pts:[[T(24.2),T(31.5)]],cb:patProx,lento:true}}}})}
+function patVolta(){const c=PAT.car;PAT.fase='voltando';const fora=PAT.pm.filter(r=>!r.hidden);let n=0;const segue=()=>{PAT.fase='rua';if(PAT.lugar){PAT.lugar=null;patProx()}else PAT.leg={pts:[[T(24.2),T(31.5)]],cb:patProx,lento:true}};if(!fora.length){segue();return}fora.forEach(r=>{r.path=pathTo(r,c.x,c.y+4);r.state='walk';r.onPat=()=>{r.hidden=true;r.state='stay';if(++n===fora.length)segue()}})}
 function patTick(dt){
  const quer=!!eu&&!emCasa&&!patPolicialReal();
  if(!PAT.on){if(quer&&!patTick.esp)patTick.esp=Date.now()+8000;if(quer&&Date.now()>patTick.esp)patNasce();return}
  const c=PAT.car;if(!quer&&PAT.fase!=='parado'&&!patVisivel(c.x,c.y)){patSome();patTick.esp=0;return}
- if(PAT.fase==='parado'){if(Math.random()<dt/25){const r=pick(PAT.pm);if(r)say(r,pick(PAT_FALAS),3.4,true)}if(Date.now()>PAT.ate||!quer)patVolta();return}
+ if(PAT.fase==='parado'){for(const r of PAT.pm)if(!r.hidden&&r.state==='stay'&&r.prox&&Date.now()>r.prox)patAgir(r);if(Date.now()>PAT.ate||!quer)patVolta();return}
  const L=PAT.leg;if(!L)return;const t=L.pts[0];if(!t){PAT.leg=null;L.cb&&L.cb();return}
- const dx=t[0]-c.x,dy=t[1]-c.y,d=Math.hypot(dx,dy),v=(L.lento?40:118)*dt;
+ const dx=t[0]-c.x,dy=t[1]-c.y,d=Math.hypot(dx,dy),v=(L.lento?40:(L.v||118))*dt;
  if(d>.5){let alvo=Math.atan2(dy,dx),da=alvo-c.ang;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;c.ang+=da*Math.min(1,dt*(L.lento?3:9))}
  if(d<=v){c.x=t[0];c.y=t[1];L.pts.shift()}else{c.x+=dx/d*v;c.y+=dy/d*v}}
 /* ----- eleição do prefeito ----- */
