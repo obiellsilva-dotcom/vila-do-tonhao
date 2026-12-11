@@ -9197,7 +9197,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
 $('cardSocial').onclick=()=>{if(selected&&selected.isPlayer)verPerfil(selected)};
 
 /* ----- aviso de versão nova do site ----- */
-const VERSAO_JOGO='v20261211a';
+const VERSAO_JOGO='v20261211b';
 setInterval(()=>{if(location.protocol!=='https:')return;fetch('/?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t.includes("VERSAO_JOGO='v")&&!t.includes(VERSAO_JOGO))confirmar('🆕 Atualização!','Saiu uma versão nova da cidade. Recarregue para jogar com as novidades.',()=>location.reload())}).catch(()=>{})},180000);
 
 /* ----- menu lateral, empregos e boas-vindas ----- */
@@ -9471,8 +9471,25 @@ const PAT_ABORD=['Boa tarde! Tudo bem por aqui?','Documento, por favor 🪪','Vi
 const PAT_RESP=['Tudo certo, policial!','Tá tranquilo, graças a Deus 🙏','Aqui está o documento','Não vi nada não, senhor','Obrigado pela ronda! 👍'];
 const PAT_CHAMADO=['Recebemos um chamado aqui!','Central, chegamos no local 📻','Alguém chamou a polícia?','Vamos verificar, pessoal'];
 function patLugares(){if(PAT.lug)return PAT.lug;const L=[];
- for(const b of B){const nm=PAT_NOMES[b.kind];if(!nm)continue;const fx=T(b.x+b.w/2),fy=T(b.y+b.h)+10,[cx,cy]=calcadaPerto(fx,fy);const t=nearestCarTile(cx,cy,8);if(!t)continue;L.push({id:b.kind,nome:nm,x:cx,y:cy,pk:[(t[0]+.5)*TILE,(t[1]+.5)*TILE]})}
+ for(const b of B){const nm=PAT_NOMES[b.kind];if(!nm)continue;const fx=T(b.x+b.w/2),fy=T(b.y+b.h)+10,[cx,cy]=calcadaPerto(fx,fy);const t=nearestCarTile(cx,cy,8);if(!t||!patVaga(cx,cy))continue;L.push({id:b.kind,nome:nm,x:cx,y:cy,pk:[(t[0]+.5)*TILE,(t[1]+.5)*TILE]})}
  L.push({id:'praca',nome:'a praça',praca:true});PAT.lug=L;return L}
+// vaga da viatura: trecho reto de rua de mão dupla, encostado na calçada, sem cruzamento/lombada/ponte perto e sem outro carro em cima.
+// Devolve onde encostar (já no meio-fio), um ponto antes na mesma faixa (para chegar alinhada) e o ângulo da mão de direção.
+function patVaga(px,py){const tx0=Math.floor(px/TILE),ty0=Math.floor(py/TILE),ruaR=(x,y)=>tileAt(x,y)===G.ROAD&&!LOMBA.has(x+','+y);let best=null,bd=1e18;
+ const livre=(x,y)=>{for(const [k,o] of parados)if(k!=='vNPCpat'&&Math.hypot(o.x-x,o.y-y)<T(2))return false;for(const v of VAGAS){const i=vagasInfo.get(v.id);if(i&&i.ativo&&Math.hypot(v.x-x,v.y-y)<T(2))return false}return true};
+ for(let dy=-7;dy<=7;dy++)for(let dx=-7;dx<=7;dx++){const tx=tx0+dx,ty=ty0+dy;if(!ruaR(tx,ty))continue;
+  for(const hz of [1,0])for(const sd of [1,-1]){
+   // hz: rua horizontal (anda em x); sd: lado da calçada
+   const A=(e,o)=>hz?[tx+e,ty+o]:[tx+o,ty+e];let ok=walkP(...A(0,sd));
+   for(let e=-2;e<=2&&ok;e++){if(!ruaR(...A(e,0))||carOk(...A(e,sd))||!carOk(...A(e,-sd))||carOk(...A(e,-2*sd)))ok=false}
+   if(!ok)continue;const cxp=(tx+.5)*TILE+(hz?0:sd*TILE*.22),cyp=(ty+.5)*TILE+(hz?sd*TILE*.22:0);if(!livre(cxp,cyp))continue;
+   const d=(cxp-px)**2+(cyp-py)**2;if(d<bd){bd=d;
+    // mão de direção (direita): calçada embaixo -> anda para +x; em cima -> -x; calçada à esquerda -> +y; à direita -> -y
+    const ang=hz?(sd>0?0:Math.PI):(sd<0?Math.PI/2:-Math.PI/2),ux=Math.cos(ang),uy=Math.sin(ang);
+    best={x:cxp,y:cyp,ang,antes:[cxp-ux*TILE*1.6,cyp-uy*TILE*1.6],rua:[(tx+.5)*TILE-ux*TILE*2,(ty+.5)*TILE-uy*TILE*2]}}}}
+ return best}
+function patVaiVaga(l,cb,rapido){const g=patVaga(l.x,l.y);if(!g){PAT.chamado=false;const [x,y]=patRuaLonge();patVai(x,y,patProx);return}l.ang=g.ang;
+ patVai(g.rua[0],g.rua[1],()=>{PAT.fase='encostando';PAT.leg={pts:[g.antes,[g.x,g.y]],lento:true,cb:()=>{PAT.car.ang=g.ang;PAT.fase='rua';cb()}}},rapido)}
 function patVai(px,py,cb,rapido){const c=PAT.car,pts=pathTo({x:c.x,y:c.y},px,py,carOk,false);PAT.leg={pts,cb,v:rapido?165:95+Math.random()*30}}
 function patRuaLonge(){let best=null,bd=-1;const c=PAT.car,rec=PAT.rec||(PAT.rec=[]);
  for(let k=0;k<8;k++){const p=patRuaAleatoria();let d=Math.hypot(p[0]-c.x,p[1]-c.y);for(const q of rec)d=Math.min(d,Math.hypot(p[0]-q[0],p[1]-q[1])*1.5);if(d>bd){bd=d;best=p}}
@@ -9481,9 +9498,9 @@ function patEscolheLugar(){const L=patLugares(),ult=PAT.ult||(PAT.ult=[]);let op
  // a praça do bar só de vez em quando
  if(op.length>1&&Math.random()<.8)op=op.filter(l=>!l.praca)||op;const l=pick(op);ult.push(l.id);if(ult.length>4)ult.shift();return l}
 function patProx(){PAT.n++;const c=PAT.car;c.giro=Math.random()<.55?1:0;
- if(PAT.n>2&&Math.random()<.12){const l=patEscolheLugar();if(l.praca){patVai(T(23.5),T(31.5),patEstaciona,true)}else{c.giro=1;PAT.chamado=true;patVai(l.pk[0],l.pk[1],()=>patParaEm(l),true)}return}
+ if(PAT.n>2&&Math.random()<.12){const l=patEscolheLugar();if(l.praca){patVai(T(23.5),T(31.5),patEstaciona,true)}else{c.giro=1;PAT.chamado=true;patVaiVaga(l,()=>patParaEm(l),true)}return}
  if(PAT.n>=(PAT.paraEm||(PAT.paraEm=2+Math.floor(Math.random()*3)))){PAT.n=0;PAT.paraEm=2+Math.floor(Math.random()*3);const l=patEscolheLugar();
-  if(l.praca)patVai(T(23.5),T(31.5),patEstaciona);else patVai(l.pk[0],l.pk[1],()=>patParaEm(l));return}
+  if(l.praca)patVai(T(23.5),T(31.5),patEstaciona);else patVaiVaga(l,()=>patParaEm(l));return}
  const [x,y]=patRuaLonge();patVai(x,y,patProx)}
 function patFalaLugar(l,ch){const t=ch?pick(PAT_CHAMADO):pick(PAT_LUGAR_FALAS);const art=l.nome.slice(0,2),resto=l.nome.slice(2),na=(art==='a '?'na ':'no ')+resto;return t.replace('{l}',l.nome).replace('{na}',na)}
 function patPerto(l){for(let k=0;k<8;k++){const x=l.x+(Math.random()-.5)*T(4),y=l.y+(Math.random()-.5)*T(2);const [cx,cy]=calcadaPerto(x,y);if(walkP(Math.floor(cx/TILE),Math.floor(cy/TILE)))return[cx,cy]}return[l.x,l.y]}
