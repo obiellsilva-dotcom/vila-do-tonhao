@@ -1,0 +1,23 @@
+<!doctype html><html><body style="margin:0;background:transparent">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+// render(arquivo glb, nome do clipe ou índice, quadros, tamanho da célula) -> dataURL da folha (linhas = 8 direções, colunas = quadros)
+window.render=async(url,clip,frames,cell,clipIdx)=>{
+ const gl=await new GLTFLoader().loadAsync(url);const root=gl.scene;
+ const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(cell,cell);R.outputColorSpace=THREE.SRGBColorSpace;
+ const sc=new THREE.Scene();sc.add(root);
+ sc.add(new THREE.HemisphereLight(0xffffff,0x8a7a6a,2.2));const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(-3,6,4);sc.add(sun);
+ const box=new THREE.Box3().setFromObject(root),hgt=box.max.y-box.min.y;
+ const cam=new THREE.OrthographicCamera(-1,1,1,-1,.1,100);const half=hgt*.62;cam.left=-half;cam.right=half;cam.top=half*1.12;cam.bottom=-half*.88;cam.updateProjectionMatrix();
+ let hips=null;root.traverse(o=>{if(!hips&&o.isBone&&/hips/i.test(o.name))hips=o});const mixer=new THREE.AnimationMixer(root);const v=new THREE.Vector3();let A=null;
+ const anims=gl.animations;if(anims.length){A=typeof clip==='string'?(anims.find(a=>a.name.includes(clip))||anims[clipIdx|0]):anims[clipIdx|0];mixer.clipAction(A).play()}
+ const out=document.createElement('canvas');out.width=cell*frames;out.height=cell*8;const o=out.getContext('2d');
+ const el=Math.atan(.5)*0+Math.PI/6,dist=10,cy=hgt*.5;
+ for(let d=0;d<8;d++){const yaw=d*Math.PI/4;
+  for(let f=0;f<frames;f++){if(A){mixer.setTime(A.duration*f/frames)}root.position.set(0,0,0);root.updateMatrixWorld(true);if(hips){hips.getWorldPosition(v);root.position.x-=v.x;root.position.z-=v.z;root.updateMatrixWorld(true)}
+   cam.position.set(Math.sin(yaw)*Math.cos(el)*dist,cy+Math.sin(el)*dist,Math.cos(yaw)*Math.cos(el)*dist);cam.lookAt(0,cy,0);
+   R.render(sc,cam);o.drawImage(R.domElement,f*cell,d*cell)}}
+ return {png:out.toDataURL('image/png'),clips:anims.map(a=>a.name+':'+a.duration.toFixed(2))}};
+window.pronto=1;
+</script></body></html>
