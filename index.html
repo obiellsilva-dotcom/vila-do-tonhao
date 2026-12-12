@@ -1136,7 +1136,9 @@ const FIELDS=[ // a ordem dos 10 primeiros não pode mudar (códigos antigos TH)
  ['barba','Barba',OPC.barba],
  ['estampa','Estampa',['Lisa','Coração','Estrela','Florida','Xadrez','Listras','Bolinhas','Camuflada','Tie-dye','Raio','Caveirinha','Tonhão Wear','Vila 10']],
  // campos novos (16 em diante): cada acessório no seu lugar, dá pra usar todos juntos
- ['brinco','Brinco',OPC.brinco],['colar','Colar',OPC.colar],['relogio','Pulso',OPC.relogio],['oculos','Óculos',OPC.oculos],['rosto','Rosto',OPC.rosto],['maquiagem','Maquiagem',OPC.maquiagem],['batom','Batom',OPC.batom]
+ ['brinco','Brinco',OPC.brinco],['colar','Colar',OPC.colar],['relogio','Pulso',OPC.relogio],['oculos','Óculos',OPC.oculos],['rosto','Rosto',OPC.rosto],['maquiagem','Maquiagem',OPC.maquiagem],['batom','Batom',OPC.batom],
+ // boneco novo: altura e tipo de corpo (o desenho estica a imagem)
+ ['altura','Altura',['Média','Baixa','Alta','Muito alta','Bem baixa']],['corpo','Corpo',['Normal','Magro','Forte','Gordinho']]
 ];
 const NF_ACC=15; // campos a partir daqui são os acessórios separados
 // o "Detalhe" antigo (um só por vez) vira o acessório do lugar certo
@@ -1608,8 +1610,50 @@ function drawHead(c,v,o,dir,back){
 function MAO(c,x,y,sk,d,lado){const r=1.55;c.save();c.translate(x,y);c.fillStyle=sk;c.beginPath();c.ellipse(0,0,r*.95,r,0,0,7);c.fill();c.lineCap='round';c.strokeStyle=sk;c.lineWidth=.62;for(let i=0;i<4;i++){const fx=-.9+i*.6;c.beginPath();c.moveTo(fx,.4);c.lineTo(fx*1.05,1.75+(i===1||i===2?.25:0));c.stroke()}c.lineWidth=.7;c.beginPath();c.moveTo(lado*.9,-.3);c.lineTo(lado*1.5,.7);c.stroke();c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=.18;for(let i=1;i<4;i++){const fx=-1.2+i*.6;c.beginPath();c.moveTo(fx,.9);c.lineTo(fx*1.05,1.9);c.stroke()}c.fillStyle='rgba(0,0,0,.12)';c.beginPath();c.ellipse(d*.4,.5,.9,.6,0,0,7);c.fill();c.restore()}
 function VOLG(c,x,y,w,h,f=1){const g=c.createLinearGradient(x,0,x+w,0);g.addColorStop(0,`rgba(255,255,255,${.24*f})`);g.addColorStop(.38,'rgba(255,255,255,0)');g.addColorStop(.62,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${.3*f})`);c.fillStyle=g;c.fillRect(x,y,w,h)}
 // personagem pronto em cache (mesmo visual + mesma pose = reaproveita a imagem); poses especiais desenham normal
+// ===== BONECO NOVO (teste): corpo 3D do Meshy virado imagens em camadas (bonecos/). Liga com ?boneco=1 =====
+// cada camada (corpo, baixo, pés, cima, cabelo) tem 2 linhas (frente e costas, olhando para a direita; esquerda = espelho) e um quadro por coluna.
+// as camadas vêm claras e o jogo pinta (multiplica) com a cor escolhida; o boneco montado fica guardado por pessoa+animação.
+const BON={on:/[?&]boneco=1/.test(location.search),meta:null,img:new Map(),comp:new Map(),CW:72,CH:104,PE:8,ESC:.67,
+ Q:{andar:10,correr:8,parado:8,sentado:6,beber:10,dancar:12,acenar:10,conversar:10,palmas:8}};
+if(BON.on)fetch('bonecos/meta.json').then(r=>r.json()).then(m=>{BON.meta=m;Object.assign(BON.Q,m.clipes||{})}).catch(()=>{});
+function bonImg(n){let im=BON.img.get(n);if(!im){im=new Image();im.decoding='async';im.src='bonecos/'+n+'.webp';BON.img.set(n,im)}return im.complete&&im.naturalWidth?im:null}
+// cada item do catálogo atual vira uma peça do boneco novo (ninguém perde o que comprou). Peça 'fixa' tem cor própria (xadrez, camisa de time, jeans azul).
+const BON_ITEM={
+ cab:{m:{careca:0,curto:'hm1',degrade:'hm1',raspado:'hm2',black:'hm3',cacheado:'hm3',cachosfade:'hm3',comprido:'hm4',surfista:'hm4',dreads:'hm5',tranca:'hm5',moicano:'hm6',lateral:'hm7',topete:'hm7',coque:'hm8',rabo:'hm8',espetado:'hm9',crop:'hm9',undercut:'hm9',mullet:'hm10',_:'hm1'},
+  f:{comprido:'hf1',franja:'hf1',cortina:'hf1',rabo:'hf2',coque:'hf3',coqueB:'hf3',meiopreso:'hf3',cacheado:'hf4',cachoslongos:'hf4',black:'hf4',chanel:'hf5',lob:'hf5',boxbraids:'hf6',tranca:'hf6',curto:'hf7',duas:'hf8',chiquinha:'hf10',butterfly:'hf9',ondas:'hf9',_:'hf1'}},
+ barba:{nenhuma:0,rala:'m4',cheia:'m1',curta:'m1',desenhada:'m1',verdi:'m1',cavanhaque:'m2',bode:'m2',mosca:'m2',fechado:'m2',bigodeGrosso:'m3',bigodinho:'m3',chevron:'m3',imperial:'m3',lenhador:'m6',ancora:'m6',costeleta:'m7',balbo:'m8',_:0},
+ cima:{m:{camiseta:'m1',regata:'m2',social:'m3',terno:'m3',ternoBranco:'m3',smoking:'m3',ternoCas:'m3',polo:'m4',moletom:'m5',moletomVila:'m5',moletomNeon:'m5',jaqueta:'m6',couro:'m6',bomberOuro:'m6',bomberMil:'m6',varsity:'m6',veludo:'m6',jaquetaPatch:'m6',xadrez:'m7',time:'m8',timeVila:'m8',_:'m1'},
+  f:{camiseta:'f1',oversized:'f1',listrada:'f1',blusinha:'f3',ombro:'f3',cropped:'f2',topAlca:'f2',regataF:'f4',moletom:'f5',agasalho:'f5',moletomVila:'f5',moletomNeon:'f5',cortaVento:'f5',vestido:'f6',vestidoLongo:'f6',tubinho:'f6',gala:'f6',lantejoula:'f6',noiva:'f6',xadrez:'f7',cardigan:'f8',sueter:'f8',jaqueta:'f8',jaquetaJeans:'f8',puffer:'f8',blazer:'f8',colete:'f8',_:'f1'}},
+ baixo:{m:{jeans:['m1','#6f8fc2'],baggy:['m1','#6f8fc2'],barrel:['m1','#6f8fc2'],skinny:['m1','#4d6a9c'],preta:['m3','#3a3a3e'],marrom:['m3','#7a5a3c'],bege:['m3','#d2bf95'],verde:['m3','#6b7f4a'],branca:['m3',null],alfaiataria:['m3','#55565c'],wide:['m3','#8a8f99'],flare:['m1','#6f8fc2'],bermudaJeans:['m2','#6f8fc2'],shortJeans:['m2','#6f8fc2'],bermudaCaqui:['m2','#c9b182'],bermudaCargo:['m2','#9c946c'],tactel:['m2','#3c5a9a'],moletomCalca:['m5','#8d9096'],jogger:['m5','#4a4c52'],cargo:['m4','#8c8a66'],cargoLarga:['m4','#8c8a66'],_:['m1','#6f8fc2']},
+  f:{jeans:['f1','#6f8fc2'],baggy:['f1','#6f8fc2'],barrel:['f1','#6f8fc2'],flare:['f1','#6f8fc2'],wide:['f1','#c9c3b5'],branca:['f1',null],alfaiataria:['f1','#4a4b50'],pantalona:['f1','#2f2f33'],legging:['f4','#2b2b2e'],shortJeans:['f2','#6f8fc2'],saiaJeans:['f8','#6f8fc2'],saiaMiniJeans:['f8','#6f8fc2'],saiaRodada:['f8','#d94f6b'],saiaPreta:['f8','#2b2b2e'],saiaTenis:['f8',null],saiaTule:['f8','#f2b8c9'],saiaMiniCouro:['f8','#2b2b2e'],saiaEnvelope:['f8','#c9a97a'],saiaLonga:['f3','#7a4a6a'],saiaMidi:['f3','#c9a97a'],saiaLapis:['f3','#2b2b2e'],saiaMaxi:['f3','#6f8fc2'],cargo:['f5','#8c8a66'],jogger:['f5','#4a4c52'],_:['f1','#6f8fc2']}},
+ pes:{m:{tenis:['m1',null],chunky:['m4',null],cano:['m4',null],canoVila:['m4',null],tenisRaio:['m1',null],tenisOuro:['m1','#e3b53c'],tenisNeon:['m1','#6dff4a'],chinelo:['m2',null],sandalia:['m2','#7a5a3c'],social:['m3','#2b2420'],mocassim:['m3','#6b4a2f'],bota:['m6','#6b4a2f'],coturno:['m6','#2b2b2e'],botaCouro:['m6','#5a3a22'],_:['m1',null]},
+  f:{tenis:['f1',null],chunky:['f4',null],cano:['f4',null],canoVila:['f4',null],tenisRaio:['f1',null],tenisOuro:['f1','#e3b53c'],tenisNeon:['f1','#6dff4a'],chinelo:['f2',null],sandalia:['f6',null],sapatilha:['f6','#2b2b2e'],salto:['f3','#2b2b2e'],bota:['f8','#6b4a2f'],coturno:['f8','#2b2b2e'],botaCouro:['f7',null],mocassim:['f6','#6b4a2f'],_:['f1',null]}}};
+const BON_FIXO=new Set(['cima_m7','cima_m8','cima_f7','baixo_m7','baixo_f7','pes_m7','pes_f7']);
+function bonPeca(tab,sx2,v,campo){const t=tab[sx2]||tab,k=estilo(campo,v);return k in t?t[k]:t._}
+function bonCamadas(v){const S2=sx(v),cor=(i,pad)=>(i|0)>0?corRoupa((i|0)-1):pad;
+ const cimaI=bonPeca(BON_ITEM.cima,S2,v,'roupa'),vestido=cimaI==='f6';
+ let [baixoI,baixoCor]=bonPeca(BON_ITEM.baixo,S2,v,'calca');if(vestido){baixoI='f6';baixoCor=null}
+ const [pesI,pesCor]=bonPeca(BON_ITEM.pes,S2,v,'calcado');
+ const L=[['corpo',PELE[v.pele|0]||PELE[2]],['baixo_'+baixoI,vestido?corRoupa(v.camisa|0):cor(v.corCalca,baixoCor)],['pes_'+pesI,cor(v.corCalcado,pesCor)],['cima_'+cimaI,corRoupa(v.camisa|0)]];
+ if(S2==='m'){const b=bonPeca(BON_ITEM.barba,null,v,'barba');if(b)L.push(['barba_'+b,CORCAB[v.corCab|0]||CORCAB[0]])}
+ const h=bonPeca(BON_ITEM.cab,S2,v,'cabelo');if(h)L.push(['cab_'+h,CORCAB[v.corCab|0]||CORCAB[0]]);
+ for(const l of L)if(BON_FIXO.has(l[0]))l[1]=null;return L}
+function bonMonta(v,vk,clip){const k=vk+'|'+clip;let e=BON.comp.get(k);if(e){BON.comp.delete(k);BON.comp.set(k,e);return e}
+ const L=bonCamadas(v),S2=sx(v),ims=[];for(const [n,cor] of L){const im=bonImg(S2+'/'+n+'_'+clip);if(!im)return null;ims.push([im,cor])}
+ const W=ims[0][0].naturalWidth,H=ims[0][0].naturalHeight,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),t=document.createElement('canvas');t.width=W;t.height=H;const tg=t.getContext('2d');
+ for(const [im,cor] of ims){if(!cor){g.drawImage(im,0,0);continue}tg.globalCompositeOperation='source-over';tg.clearRect(0,0,W,H);tg.drawImage(im,0,0);tg.globalCompositeOperation='multiply';tg.fillStyle=cor;tg.fillRect(0,0,W,H);tg.globalCompositeOperation='destination-in';tg.drawImage(im,0,0);g.drawImage(t,0,0)}
+ e={cv,px:W*H};BON.comp.set(k,e);while(BON.comp.size>60){const k0=BON.comp.keys().next().value,o=BON.comp.get(k0);o.cv.width=o.cv.height=0;BON.comp.delete(k0)}return e}
+// desenha a pessoa com o boneco novo; devolve false quando ainda não dá (mulher, uniforme, abraço etc.) e o desenho antigo assume
+function bonDesenha(c,x,y,v,o){if(!BON.on||!v||o.policia||o.samu||o.noiva||o.suit||o.tonhao||o.belly||o.moto||o.sleep||o.arms||o.tray||o.maosRosto||o.ring===undefined&&false)return false;
+ let vk=VKEY.get(v);if(!vk){vk=JSON.stringify(v);VKEY.set(v,vk)}
+ const clip=o.sit?(o.beer?'beber':'sentado'):o.flex||o.amp!=null&&o.amp!==1?'dancar':o.walk!=null&&o.mv!=null?(o.corre?'correr':'andar'):'parado',Q=BON.Q[clip]||8;
+ const e=bonMonta(v,vk,clip);if(!e)return false;
+ let f;if(clip==='andar'||clip==='correr'){const ph=((o.walk%(Math.PI*2))+Math.PI*2)%(Math.PI*2);f=Math.floor(ph/(Math.PI*2)*Q)%Q}else f=Math.floor(now*Q/(clip==='parado'?4:clip==='dancar'?8:6))%Q;
+ const row=o.back?1:0,esq=(o.dir||1)<0,s=(o.s||1)*BON.ESC,EA=[1,.93,1.06,1.12,.87][v.altura|0]||1,EC=[1,.9,1.1,1.2][v.corpo|0]||1,w=BON.CW*s*EC*Math.sqrt(EA),h=BON.CH*s*EA;
+ c.save();c.translate(x,y+(o.sit?13*(o.s||1):0));if(esq)c.scale(-1,1);c.drawImage(e.cv,f*BON.CW,row*BON.CH,BON.CW,BON.CH,-w/2,-h+BON.PE*s*EA,w,h);c.restore();return true}
 const PCACHE=new Map(),VKEY=new WeakMap();
 function drawPerson(c,x,y,v,o={}){
+ if(BON.on&&bonDesenha(c,x,y,v,o))return;
  if(o.arms||o.headRot||o.bebado||o.ring||o.maosRosto||o.tray||o.sleep||o.palito||o.blink||o.amp!=null&&o.amp!==1||o.flex||c!==ctx)return drawPersonReal(c,x,y,v,o);
  let vk=VKEY.get(v);if(!vk){vk=JSON.stringify(v);VKEY.set(v,vk)}
  const fr=o.walk!=null?Math.floor(((o.walk%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI/5)):-1,s0=o.s||1;
@@ -5891,7 +5935,7 @@ function tap(sx,sy){const [wx,wy]=toWorld(sx,sy);
 
 /* ================= PROVADOR ================= */
 let prov=randomVis();
-const ABAS=[['corpo','🧍 Corpo',['sexo','pele']],['cabelo','💇 Cabelo e barba',['cabelo','corCab','barba']],['roupa','👕 Roupa',['roupa','camisa']],['calca','👖 Baixo',['calca','corCalca']],
+const ABAS=[['corpo','🧍 Corpo',['sexo','pele','altura','corpo']],['cabelo','💇 Cabelo e barba',['cabelo','corCab','barba']],['roupa','👕 Roupa',['roupa','camisa']],['calca','👖 Baixo',['calca','corCalca']],
  ['calcado','👟 Calçado',['calcado','corCalcado']],['chapeu','🧢 Cabeça',['chapeu','corChapeu']],['rosto','😊 Rosto',['rosto','maquiagem','batom']],['acess','💍 Acessórios',['oculos','brinco','colar','relogio']]];
 let abaProv='roupa';
 const souVip=()=>!!(eu&&eu.vip_ate&&Date.parse(eu.vip_ate)>Date.now());

@@ -13,7 +13,7 @@ node -e "const s=require('fs').readFileSync('index.html','utf8');const re=/<scri
 TMP=$(mktemp -d); for f in privacidade.html excluir-conta.html manifest.webmanifest; do cp "$f" "$TMP/"; done
 # index.html leve: imagens e sons embutidos viram arquivos em a/ (o celular guarda e não baixa de novo)
 python3 ferramentas/extrair-assets.py index.html "$TMP"
-cp .well-known/assetlinks.json "$TMP/assetlinks.json"; mkdir -p "$TMP/icones"; cp icones/* "$TMP/icones/"; [ -d novidades ] && cp -r novidades "$TMP/novidades"; [ -d pets ] && cp -r pets "$TMP/pets"; [ -d arvores ] && cp -r arvores "$TMP/arvores"; [ -d sons ] && cp -r sons "$TMP/sons"; [ -d carregar ] && cp -r carregar "$TMP/carregar"; [ -d viaturas ] && cp -r viaturas "$TMP/viaturas"; cp -r libs "$TMP/libs"
+cp .well-known/assetlinks.json "$TMP/assetlinks.json"; mkdir -p "$TMP/icones"; cp icones/* "$TMP/icones/"; [ -d novidades ] && cp -r novidades "$TMP/novidades"; [ -d pets ] && cp -r pets "$TMP/pets"; [ -d arvores ] && cp -r arvores "$TMP/arvores"; [ -d sons ] && cp -r sons "$TMP/sons"; [ -d carregar ] && cp -r carregar "$TMP/carregar"; [ -d viaturas ] && cp -r viaturas "$TMP/viaturas"; [ -d bonecos ] && cp -r bonecos "$TMP/bonecos"; cp -r libs "$TMP/libs"
 git fetch -q origin main
 git checkout -q -B main origin/main
 for f in index.html privacidade.html excluir-conta.html manifest.webmanifest; do cp "$TMP/$f" site/public/; done
@@ -24,6 +24,7 @@ cp "$TMP/assetlinks.json" site/public/.well-known/assetlinks.json; cp "$TMP/icon
 [ -d "$TMP/sons" ] && mkdir -p site/public/sons && cp -r "$TMP/sons/"* site/public/sons/
 [ -d "$TMP/carregar" ] && mkdir -p site/public/carregar && cp -r "$TMP/carregar/"* site/public/carregar/
 [ -d "$TMP/viaturas" ] && mkdir -p site/public/viaturas && cp -r "$TMP/viaturas/"* site/public/viaturas/
+[ -d "$TMP/bonecos" ] && mkdir -p site/public/bonecos && cp -r "$TMP/bonecos/"* site/public/bonecos/
 mkdir -p site/public/libs && cp -r "$TMP/libs/"* site/public/libs/
 # arquivos de a/ têm o nome = conteúdo (hash): o celular pode guardar para sempre e não precisa perguntar de novo ao abrir o jogo
 printf '/a/*\n  Cache-Control: public, max-age=31536000, immutable\n' > site/public/_headers
