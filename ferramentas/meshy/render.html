@@ -3,10 +3,27 @@
 <script type="module">
 import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 // render(arquivo glb, nome do clipe ou índice, quadros, tamanho da célula) -> dataURL da folha (linhas = 8 direções, colunas = quadros)
-window.render=async(url,clip,frames,cell,clipIdx)=>{
+window.render=async(url,clip,frames,cell,clipIdx,texGlb,hairGlb,hairCor)=>{
  const gl=await new GLTFLoader().loadAsync(url);const root=gl.scene;
+ if(texGlb){const tg=await new GLTFLoader().loadAsync(texGlb);let map=null;tg.scene.traverse(o=>{if(o.isMesh&&o.material.map&&!map)map=o.material.map});root.traverse(o=>{if(o.isMesh&&map){o.material=o.material.clone();o.material.map=map;o.material.needsUpdate=true}})}
  const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(cell,cell);R.outputColorSpace=THREE.SRGBColorSpace;
- const sc=new THREE.Scene();sc.add(root);
+ const sc=new THREE.Scene();sc.add(root);root.updateMatrixWorld(true);
+ if(hairGlb){// cabelo: mede a cabeça (vértices presos no osso da cabeça) e encaixa a peça nela, presa no osso
+  let sm=null;root.traverse(o=>{if(o.isSkinnedMesh&&!sm)sm=o});const bones=sm.skeleton.bones,hi=bones.findIndex(b=>/head$/i.test(b.name)||/^head/i.test(b.name)),head=bones[hi];
+  const pos=sm.geometry.attributes.position,si=sm.geometry.attributes.skinIndex,sw=sm.geometry.attributes.skinWeight,v=new THREE.Vector3(),hb=new THREE.Box3();
+  for(let i=0;i<pos.count;i++){let w=0;for(let k=0;k<4;k++)if(si.getComponent(i,k)===hi)w+=sw.getComponent(i,k);if(w>.5){v.fromBufferAttribute(pos,i);sm.applyBoneTransform(i,v);v.applyMatrix4(sm.matrixWorld);hb.expandByPoint(v)}}
+  const hg=(await new GLTFLoader().loadAsync(hairGlb)).scene;hg.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshStandardMaterial({color:new THREE.Color(hairCor||'#2a1d14'),roughness:.85})}});
+  const b0=new THREE.Box3().setFromObject(hg),hs=hb.getSize(new THREE.Vector3()),s0=b0.getSize(new THREE.Vector3());
+  const k=(hs.x*1.18)/s0.x;hg.scale.setScalar(k);hg.updateMatrixWorld(true);const b1=new THREE.Box3().setFromObject(hg),c1=b1.getCenter(new THREE.Vector3()),hc=hb.getCenter(new THREE.Vector3());
+  hg.position.x+=hc.x-c1.x;hg.position.z+=(hc.z-c1.z)-hs.z*.04;hg.position.y+=(hb.max.y+hs.y*.06)-b1.max.y;sc.add(hg);hg.updateMatrixWorld(true);
+  // tira o rosto de manequim que às vezes vem dentro da peça: triângulos na frente do rosto, abaixo da testa
+  hg.traverse(o=>{if(!o.isMesh)return;let g=o.geometry;if(g.index)g=g.toNonIndexed();const P=g.attributes.position,keep=[],w=new THREE.Vector3();
+   const dentro=i=>{w.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);return Math.abs(w.x-hc.x)<hs.x*.62&&w.z>hc.z-hs.z*.05&&w.y<hb.max.y-hs.y*.28&&w.y>hb.min.y-hs.y*.15};
+   for(let t=0;t<P.count;t+=3){if(!(dentro(t)&&dentro(t+1)&&dentro(t+2)))keep.push(t)}
+   const g2=new THREE.BufferGeometry();for(const nm in g.attributes){const at=g.attributes[nm],n=at.itemSize,arr=new at.array.constructor(keep.length*3*n);keep.forEach((t,j)=>{for(let q=0;q<3;q++)for(let c=0;c<n;c++)arr[(j*3+q)*n+c]=at.array[(t+q)*n+c]});g2.setAttribute(nm,new THREE.BufferAttribute(arr,n))}
+   g2.computeVertexNormals();o.geometry=g2;o.material.side=THREE.DoubleSide});
+  head.attach(hg);
+  window.__fit={head:hb.min.toArray().concat(hb.max.toArray()).map(x=>+x.toFixed(3)),bone:head.name}}
  sc.add(new THREE.HemisphereLight(0xffffff,0x8a7a6a,2.2));const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(-3,6,4);sc.add(sun);
  const box=new THREE.Box3().setFromObject(root),hgt=box.max.y-box.min.y;
  const cam=new THREE.OrthographicCamera(-1,1,1,-1,.1,100);const half=hgt*.62;cam.left=-half;cam.right=half;cam.top=half*1.12;cam.bottom=-half*.88;cam.updateProjectionMatrix();
