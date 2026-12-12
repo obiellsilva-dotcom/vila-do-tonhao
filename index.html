@@ -2631,22 +2631,24 @@ function paintFeatures(c,x0,y0,w,h){const ve=(ax,ay,bx,by)=>x0==null||!(T(bx)<x0
 function paintStatic(c,x0,y0,w,h){
  const tx0=Math.max(-MX,Math.floor(x0/TILE)-1),ty0=Math.max(-MY,Math.floor(y0/TILE)-1),tx1=Math.min(W+MX-1,Math.ceil((x0+w)/TILE)+1),ty1=Math.min(H+MY-1,Math.ceil((y0+h)/TILE)+1);
  for(let y=ty0;y<=ty1;y++)for(let x=tx0;x<=tx1;x++)paintTile(c,x,y);
+ // só pinta o que cai dentro deste pedaço do chão (antes pintava as faixas do mapa inteiro em cada pedaço)
+ const fr=(X,Y,W2,H2)=>{if(X+W2<x0-4||X>x0+w+4||Y+H2<y0-4||Y>y0+h+4)return;c.fillRect(X,Y,W2,H2)};
  // dashes
  c.fillStyle='#e2b42b';
- [13,31,50,63,77].forEach(r=>{const yy=r*TILE;for(let x=0;x<W;x++)if(!roadCols.includes(x))c.fillRect(x*TILE+7,yy-1,18,2)});
- [13,35,57,83,103].forEach(col=>{const xx=col*TILE;for(let y=0;y<H;y++)if(!roadRows.includes(y)&&(grid[y][col]===G.ROAD||grid[y][col]===G.BRIDGE))c.fillRect(xx-1,y*TILE+7,2,18)});
+ [13,31,50,63,77].forEach(r=>{const yy=r*TILE;for(let x=0;x<W;x++)if(!roadCols.includes(x))fr(x*TILE+7,yy-1,18,2)});
+ [13,35,57,83,103].forEach(col=>{const xx=col*TILE;for(let y=0;y<H;y++)if(!roadRows.includes(y)&&(grid[y][col]===G.ROAD||grid[y][col]===G.BRIDGE))fr(xx-1,y*TILE+7,2,18)});
  c.fillStyle='rgba(255,255,255,.75)';
  const isR=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&grid[y][x]===G.ROAD;
  [12,30,49,62,76].forEach(r=>[12,34,56,82,102].forEach(col=>{
   if(!isR(col,r))return;
-  for(let i=0;i<6;i++){if(isR(col-1,r))c.fillRect((col-1)*TILE+22,r*TILE+4+i*10.5,8,6);if(isR(col+2,r))c.fillRect((col+2)*TILE+2,r*TILE+4+i*10.5,8,6)}
-  for(let i=0;i<6;i++){if(isR(col,r-1))c.fillRect(col*TILE+4+i*10.5,(r-1)*TILE+22,6,8);if(isR(col,r+2))c.fillRect(col*TILE+4+i*10.5,(r+2)*TILE+2,6,8)}
+  for(let i=0;i<6;i++){if(isR(col-1,r))fr((col-1)*TILE+22,r*TILE+4+i*10.5,8,6);if(isR(col+2,r))fr((col+2)*TILE+2,r*TILE+4+i*10.5,8,6)}
+  for(let i=0;i<6;i++){if(isR(col,r-1))fr(col*TILE+4+i*10.5,(r-1)*TILE+22,6,8);if(isR(col,r+2))fr(col*TILE+4+i*10.5,(r+2)*TILE+2,6,8)}
  }));
  // faixa amarela da avenida de fora e das ruas novas do alto
  c.fillStyle='#e2b42b';
- for(const xx of [-2,122])for(let y=-10;y<=77;y++){if(xx<0&&y<12)continue;if([12,13,30,31,49,50,62,63,76,77,-10,-9].includes(y))continue;c.fillRect(T(xx)-1,T(y)+7,2,18)}
- for(const xx of [57,103])for(let y=-8;y<=-1;y++)c.fillRect(T(xx)-1,T(y)+7,2,18);
- for(const r of [13,31,50,63,77])for(const xx of [-3,-1,120,121])c.fillRect(T(xx)+7,T(r)-1,18,2);
+ for(const xx of [-2,122])for(let y=-10;y<=77;y++){if(xx<0&&y<12)continue;if([12,13,30,31,49,50,62,63,76,77,-10,-9].includes(y))continue;fr(T(xx)-1,T(y)+7,2,18)}
+ for(const xx of [57,103])for(let y=-8;y<=-1;y++)fr(T(xx)-1,T(y)+7,2,18);
+ for(const r of [13,31,50,63,77])for(const xx of [-3,-1,120,121])fr(T(xx)+7,T(r)-1,18,2);
  // curvas grandes nos cantos da avenida
  for(const [ix,iy,sx,sy] of CURVAS){const X0=T(ix),Y0=T(iy),Rr=T(2),bx=sx<0?X0-Rr:X0,by=sy<0?Y0-Rr:Y0;
   c.save();c.beginPath();c.rect(bx,by,Rr,Rr);c.moveTo(X0+Rr,Y0);c.arc(X0,Y0,Rr,0,Math.PI*2);c.clip('evenodd');c.fillStyle='#d6d2c8';c.fillRect(bx,by,Rr,Rr);c.restore();
@@ -2844,7 +2846,7 @@ function buildBg(){
  // o chão do mapa inteiro é pintado em 8 faixas, uma por vez: o celular não congela e a tela de carregamento continua andando
  const N=8,fh=MH/N;let i=0;const faixa=()=>{const y=WY0+i*fh;try{c.save();c.beginPath();c.rect(WX0,y-1,MW,fh+2);c.clip();paintStatic(c,WX0,y,MW,fh)}catch(e){}c.restore();if(++i<N)setTimeout(faixa,0)};faixa();
 }
-function getChunk(ix,iy){
+function getChunk(ix,iy,lim=MAXCH){
  const k=ix+','+iy;let e=chunkCache.get(k);
  if(e){chunkCache.delete(k);chunkCache.set(k,e);return e}
  if(chunkBudget<=0)return null;chunkBudget--;
@@ -2852,7 +2854,7 @@ function getChunk(ix,iy){
  const cv=document.createElement('canvas');cv.width=Math.ceil(w*BGS);cv.height=Math.ceil(h*BGS);
  const c=cv.getContext('2d');c.scale(BGS,BGS);c.translate(-x,-y);paintStatic(c,x,y,w,h);
  e={cv,x,y,w,h};chunkCache.set(k,e);
- while(chunkCache.size>MAXCH){const old=chunkCache.keys().next().value;const o=chunkCache.get(old);o.cv.width=o.cv.height=0;chunkCache.delete(old)}
+ while(chunkCache.size>lim){const old=chunkCache.keys().next().value;const o=chunkCache.get(old);o.cv.width=o.cv.height=0;chunkCache.delete(old)}
  return e;
 }
 function drawGround(vx0,vy0,vx1,vy1){
@@ -2862,7 +2864,7 @@ function drawGround(vx0,vy0,vx1,vy1){
  if(vistos.length>MAXCH-4||cam.z<.5){ctx.drawImage(OV,WX0,WY0,MW,MH);return}
  chunkBudget=1;QBUD=1;
  for(const [ix,iy] of vistos){
-  const e=getChunk(ix,iy);
+  const e=getChunk(ix,iy,Math.min(MAXCH,Math.max(30,Math.ceil(vistos.length*1.6))));
   if(e)ctx.drawImage(e.cv,e.x,e.y,e.cv.width/BGS,e.cv.height/BGS);
   else{const x=WX0+ix*CH,y=WY0+iy*CH,w=Math.min(CH,WX1-x),h=Math.min(CH,WY1-y);ctx.drawImage(OV,(x-WX0)*OVS,(y-WY0)*OVS,w*OVS,h*OVS,x,y,w,h)}}
 }
@@ -3462,7 +3464,7 @@ const vis2=(x,y)=>{const q=toScreen(x,y);return q[0]>-80&&q[0]<cw+80&&q[1]>-80&&
  Cada prédio é pintado uma vez numa imagem (uma de dia, outra de noite) e depois desenhado em fatias verticais da tela.
  Cada fatia ganha a profundidade da beirada do chão que fica embaixo dela: assim os bonecos ficam na frente ou atrás certinho. */
 const N3=new Map();
-try{document.fonts&&document.fonts.ready.then(()=>N3.clear())}catch(_){}
+try{document.fonts&&document.fonts.ready.then(()=>{for(const k of [...N3.keys()])n3Tira(k)})}catch(_){}
 const N3VID=n=>n?'#ffd27a':'#8db7d3',N3VID2=n=>n?'#f5b85a':'#6f9cbc';
 function n3Kit(g,S,L,Tp){
  const P=(x,y,z)=>{const q=isoP(x,y);return[q[0],q[1]-(z||0)]};
@@ -3643,7 +3645,10 @@ function n3Casa(K){const LT=!!K.b.lote,b=K.b,{X0,X1,Y0,Y1}=K,[t,m]=casaModelo(b)
    muro('cerca',null,gx0,bx1-4);portaoGaragem(gx0,bx1-4,22)}
  }}
 
-const N3K={},N3MAX=40;
+const N3K={},N3MAX=400,N3PX=10e6;let N3px=0,N3fr=0;const N3lixo=[];
+// libera a memória das imagens de prédios que saíram do cache (no começo do quadro seguinte, quando ninguém mais usa)
+function n3Limpa(){N3fr++;for(const c of N3lixo)c.width=c.height=0;N3lixo.length=0}
+function n3Tira(k){const o=N3.get(k);if(!o)return;N3.delete(k);N3px-=o.px||0;N3lixo.push(o.cv)}
 const hortaChave=b=>{let k='';for(let s=0;s<hortaSlots(b);s++)k+=hortaEst(hortaDe(b.n,s))+2;return k};
 const N3D={
  bloco:{H:175,chave:b=>'#'+b.i,f(K){const b=K.b,{X0,X1,Y0,Y1}=K,cx=(X0+X1)/2,wl=b.cor,AC=shade(wl,-45),BR='#fbf7ee',FH=24,T0=26;
@@ -4063,14 +4068,16 @@ Object.assign(N3D,{
    g.fillStyle=K.noite?'#fff1c2':'#f4f1ea';g.beginPath();g.arc(q[0],q[1],4,0,7);g.fill();g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=.6;g.stroke();g.fillStyle=PR;g.fillRect(q[0]-1.5,q[1]+3,3,2)}
  }}
 });
-function n3Desenha(list,b){const d=N3D[b.kind],noite=darkness()>.3,key=b.kind+(noite?'n':'d')+(d.chave?d.chave(b):''),kk=b.nk||(b.n!=null?'h'+b.n:b.kind+'@'+b.x+','+b.y); // etiqueta POR OBJETO: antes postes/quiosques/brinquedos do mesmo tipo dividiam a etiqueta e um apagava o outro (redesenho a cada quadro)
- let a=N3.get(key);if(a){N3.delete(key);N3.set(key,a)}
- if(!a){const X0=T(b.x),X1=T(b.x+b.w),Y0=T(b.y),Y1=T(b.y+b.h),m=30,S=d.S||2,L=isoP(X0,Y1)[0]-m,R=isoP(X1,Y0)[0]+m,Tp=isoP(X0,Y0)[1]-d.H-m,Bt=isoP(X1,Y1)[1]+m;
+function n3Desenha(list,b){const d=N3D[b.kind],noite=darkness()>.3,zs=cam.z*dpr,fS=zs>=1.15?1:zs>=.55?.5:.25,key=b.kind+(noite?'n':'d')+(d.chave?d.chave(b):'')+'|'+fS,kk=b.nk||(b.n!=null?'h'+b.n:b.kind+'@'+b.x+','+b.y); // etiqueta POR OBJETO: antes postes/quiosques/brinquedos do mesmo tipo dividiam a etiqueta e um apagava o outro (redesenho a cada quadro)
+ let a=N3.get(key);if(a){N3.delete(key);N3.set(key,a);a.fr=N3fr}
+ if(!a){const X0=T(b.x),X1=T(b.x+b.w),Y0=T(b.y),Y1=T(b.y+b.h),m=30,S=(d.S||2)*fS,L=isoP(X0,Y1)[0]-m,R=isoP(X1,Y0)[0]+m,Tp=isoP(X0,Y0)[1]-d.H-m,Bt=isoP(X1,Y1)[1]+m;
   const cv=document.createElement('canvas');cv.width=Math.ceil((R-L)*S);cv.height=Math.ceil((Bt-Tp)*S);const g=cv.getContext('2d');
   const K=n3Kit(g,S,L,Tp);Object.assign(K,{X0,X1,Y0,Y1,noite,b});
   try{d.f(K)}catch(e){console.error('predio',b.kind,e)}
   let lz=K.luzes.filter(l=>l[3]<60);const lp=K.luzes.filter(l=>l[3]>=60);if(lz.length>14){const st=lz.length/14;lz=Array.from({length:14},(_,i)=>lz[Math.floor(i*st)])}
-  a={cv,L,R,Tp,Bt,S,X0,X1,Y0,Y1,luzes:noite?lz.map(l=>[l[0],l[1],l[2],44,.5]).concat(lp):null};if(N3K[kk]&&N3K[kk]!==key)N3.delete(N3K[kk]);N3K[kk]=key;N3.set(key,a);while(N3.size>N3MAX){const k0=N3.keys().next().value;if(k0===key)break;N3.delete(k0)}}
+  a={cv,L,R,Tp,Bt,S,X0,X1,Y0,Y1,px:cv.width*cv.height,fr:N3fr,luzes:noite?lz.map(l=>[l[0],l[1],l[2],44,.5]).concat(lp):null};if(N3K[kk]&&N3K[kk]!==key)n3Tira(N3K[kk]);N3K[kk]=key;N3.set(key,a);N3px+=a.px;
+  // limite pela memória (pixels), não pela quantidade: de longe as imagens são pequenas e cabem todas; nunca tira uma que está na tela neste quadro
+  while(N3.size>N3MAX||N3px>N3PX){const k0=N3.keys().next().value,o=N3.get(k0);if(k0===key||o.fr===N3fr)break;n3Tira(k0)}}
  let fade=1;if(eu&&!eu.hidden){const pe=isoP(eu.x,eu.y);if(a.X1+a.Y1>eu.x+eu.y+8&&eu.x+eu.y<a.X1+a.Y1&&pe[0]>a.L+20&&pe[0]<a.R-20&&pe[1]>a.Tp+20&&pe[1]-40<a.Bt&&eu.y<a.Y1-4&&eu.x<a.X1-4)fade=.3}
  const sw=d.sw||16,cb=[a.X0,a.Y0,a.X1,a.Y1,d.H];
  // chave de profundidade: a MENOR das duas bordas da fatia (assim quem passa na calçada da frente nunca fica atrás de um pedaço do prédio)
@@ -5577,7 +5584,7 @@ function drawCena(){
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#2b1a20';ctx.fillRect(0,0,cv.width,cv.height);
  setWorld(ctx);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='low';
  const q4=[toWorld(-60,-60),toWorld(cw+60,-60),toWorld(-60,ch+120),toWorld(cw+60,ch+120)],vx0=Math.min(...q4.map(q=>q[0])),vx1=Math.max(...q4.map(q=>q[0])),vy0=Math.min(...q4.map(q=>q[1])),vy1=Math.max(...q4.map(q=>q[1]));
- PFM(0);drawGround(vx0,vy0,vx1,vy1);PFM('chão');
+ n3Limpa();PFM(0);drawGround(vx0,vy0,vx1,vy1);PFM('chão');
  const SALA=eu&&eu.rm?eu.rm.R:null;SALA_ON=!!SALA;if(SALA)drawSalaChao(SALA);
  const barVis=(()=>{const a=toScreen(T(24),T(22));return a[0]>-700*cam.z&&a[0]<cw+700*cam.z&&a[1]>-500*cam.z&&a[1]<ch+500*cam.z})();
  const BARA=barVis?artDe('bar',T(16),T(15)-12,T(17),T(14.5)+12,c=>paintBar(c)):null;
@@ -9197,7 +9204,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
 $('cardSocial').onclick=()=>{if(selected&&selected.isPlayer)verPerfil(selected)};
 
 /* ----- aviso de versão nova do site ----- */
-const VERSAO_JOGO='v20261211c';
+const VERSAO_JOGO='v20261212a';
 setInterval(()=>{if(location.protocol!=='https:')return;fetch('/?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t.includes("VERSAO_JOGO='v")&&!t.includes(VERSAO_JOGO))confirmar('🆕 Atualização!','Saiu uma versão nova da cidade. Recarregue para jogar com as novidades.',()=>location.reload())}).catch(()=>{})},180000);
 
 /* ----- menu lateral, empregos e boas-vindas ----- */
