@@ -1,0 +1,22 @@
+NARRAÇÃO – vídeo "Neste jogo você pode" (27 segundos)
+Cole o TEXTO PARA O ELEVENLABS de uma vez só. As reticências e vírgulas criam as pausas.
+
+TEXTO PARA O ELEVENLABS:
+Neste jogo, você pode... trabalhar de policial, médico, mecânico! Comprar a sua casa e decorar do seu jeito! Namorar... e até casar na igreja! Comprar o seu carro... a sua moto... e abrir a sua própria loja! Tudo isso com gente de verdade! Vila do Tonhão. Baixe grátis agora!
+
+TEMPO DE CADA PARTE NO VÍDEO:
+00:00 – 00:02  Neste jogo, você pode...
+00:02 – 00:06  trabalhar de policial, médico, mecânico!
+00:06 – 00:09  Comprar a sua casa e decorar do seu jeito!
+00:09 – 00:12  Namorar...
+00:12 – 00:15  e até casar na igreja!
+00:15 – 00:17  Comprar o seu carro...
+00:17 – 00:19  a sua moto...
+00:19 – 00:21  e abrir a sua própria loja!
+00:21 – 00:24  Tudo isso com gente de verdade!
+00:24 – 00:27  Vila do Tonhão. Baixe grátis agora!
+
+AJUSTES SUGERIDOS NO ELEVENLABS:
+- Voz masculina ou feminina jovem, animada, português do Brasil.
+- Stability: 30 a 40%  |  Style (exagero): 40 a 60%  |  Speed: 1.05 a 1.15
+- O áudio precisa ficar com cerca de 25 a 27 segundos.

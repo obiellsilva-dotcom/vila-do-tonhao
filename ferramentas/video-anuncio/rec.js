@@ -1,5 +1,5 @@
 // node rec.js cena [prev]  -> grava quadros 60 fps; prev = só fotos de conferência
-const base=require('./base.js'),fs=require('fs'),cp=require('child_process');const [cena,modo]=process.argv.slice(2);const C=require('./cenas.js')[cena];
+const base=require('./base.js'),fs=require('fs'),cp=require('child_process');const [cena,modo]=process.argv.slice(2);const C=require(process.env.CENAS||'./cenas.js')[cena];
 (async()=>{const c=await base();const {pg,E,step}=c;const prev=modo==='prev';
  await E(sv=>{const t=window.__t;t.eu.nome='Lucas';t.L.me.nome='Lucas';if(!sv)t.eu.v=t.visFromName('Lucas Promo 7');document.querySelectorAll('.modal,.sheet').forEach(m=>m.classList.add('hidden'))},!!C.semVis);
  await step(5);if(C.setup)await C.setup(c);await step(3);

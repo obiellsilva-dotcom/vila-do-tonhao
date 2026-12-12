@@ -1,6 +1,6 @@
 // anúncio vertical 1080x1920: abre a cópia com relógio controlado; legenda grande no alto (__ad) e cartão final (__fim)
 const {chromium}=require('playwright');
-const CSS=`#vcap{display:none!important}
+const CSS=`#vcap,#mEle{display:none!important}
 #adc{position:fixed;left:0;right:0;top:9.5%;z-index:9999;display:flex;flex-direction:column;align-items:center;pointer-events:none;opacity:0}
 #adc .t{font:800 54px/1.08 Fredoka,sans-serif;color:#fff;text-align:center;max-width:92%;text-shadow:0 5px 0 #3a1408,0 0 2px #3a1408,0 10px 30px rgba(0,0,0,.6);-webkit-text-stroke:2px #3a1408;paint-order:stroke fill}
 #adc .t em{font-style:normal;color:#ffc94a}

@@ -13,7 +13,7 @@ css="""<style>#top,#zoom,#bottom,#toast,#mini,#painelEsq,#agrBtn,#agr,#perto,#ca
 i=s.rfind('</body>');s=s[:i]+css+s[i+7:]
 open(p,'w').write(s)
 s=open(j).read()
-s=s.replace("window.__t={","window.__t={get follow(){return follow},set follow(v){follow=v},get CFG(){return CFG},fecharMob,APTOS,BLOCOS,get sin(){return sin},PRACA_SEATS,seats,leave,sitDown,casasInfo,get gm(){return gm},get MOB(){return MOB},get mobCat(){return mobCat},set mobCat(v){mobCat=v},entrarSala,closePlace,trocaAndar,abrirLugar,abrirCelular,celAbrirApp,abrirSinuca,abrirMobilia,abrirImobiliaria,meuApto,aptoVirtual,SHOPS,PUBB,bank,igreja,deleg,hosp,lanch,imob,emitEv,get gmOff(){return gmOff},set gmOff(v){gmOff=v},",1)
+s=s.replace("window.__t={","window.__t={lancaReacao,get LOTES(){return LOTES},get HORTA(){return HORTA},get follow(){return follow},set follow(v){follow=v},get CFG(){return CFG},fecharMob,APTOS,BLOCOS,get sin(){return sin},PRACA_SEATS,seats,leave,sitDown,casasInfo,get gm(){return gm},get MOB(){return MOB},get mobCat(){return mobCat},set mobCat(v){mobCat=v},entrarSala,closePlace,trocaAndar,abrirLugar,abrirCelular,celAbrirApp,abrirSinuca,abrirMobilia,abrirImobiliaria,meuApto,aptoVirtual,SHOPS,PUBB,bank,igreja,deleg,hosp,lanch,imob,emitEv,get gmOff(){return gmOff},set gmOff(v){gmOff=v},",1)
 s=s.replace('const a=msAlvo();if(a&&a.seta)','const a=null;if(a&&a.seta)').replace('function drawSetaPe(c,e){','function drawSetaPe(c,e){return;').replace('function drawEntrega(c,e){','function drawEntrega(c,e){return;')
 open(j,'w').write(s);print('ok',j)
 P
