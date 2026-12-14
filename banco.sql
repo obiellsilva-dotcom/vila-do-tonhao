@@ -4731,3 +4731,125 @@ begin
   return json_build_object('texto', ok);
 end $$;
 grant execute on function public.sussurrar(uuid, text) to authenticated;
+
+-- ===================== PARTE 36: nível máximo 150 =====================
+-- parte 36: nível máximo de 50 para 150
+-- O XP nunca parou de somar depois do nível 50; só o nível travava. Aqui o limite vira 150 e quem já tem XP sobe na hora.
+-- XP total para o nível N continua 25 × N × (N − 1)  (nível 100 = 247.500 XP, nível 150 = 558.750 XP).
+create or replace function public.nivel_de(p_xp integer) returns integer
+language plpgsql immutable as $$
+declare n integer := greatest(1, floor((1 + sqrt(1 + 4.0 * greatest(p_xp, 0) / 25)) / 2)::integer);
+begin
+  while public.xp_do_nivel(n + 1) <= p_xp loop n := n + 1; end loop;
+  while n > 1 and public.xp_do_nivel(n) > p_xp loop n := n - 1; end loop;
+  return least(n, 150);  -- nível máximo
+end $$;
+
+-- painel do admin: pode colocar nível de 1 a 150
+create or replace function public.admin_acao(p_nome text, p_acao text, p_valor text) returns json
+language plpgsql security definer set search_path = public as $$
+declare a public.moradores; n integer; c public.casas;
+begin
+  perform _adm();
+  a := _alvo(p_nome);
+  if p_acao = 'dinheiro' then
+    n := p_valor::integer;
+    update moradores set dinheiro = greatest(0, dinheiro + n) where id = a.id;
+  elsif p_acao = 'vip' then
+    n := greatest(1, p_valor::integer);
+    update moradores set vip_ate = greatest(coalesce(vip_ate, now()), now()) + make_interval(days => n) where id = a.id;
+  elsif p_acao = 'pet' then
+    if p_valor not in ('cachorro','gato','galinha','capivara','papagaio') then raise exception 'Pet inválido.'; end if;
+    update moradores set pets = (select array_agg(distinct x) from unnest(array_append(pets, p_valor)) x), pet = p_valor where id = a.id;
+  elsif p_acao = 'carro' then
+    update moradores set carros = (select array_agg(distinct x) from unnest(array_append(carros, p_valor)) x), carro = p_valor where id = a.id;
+  elsif p_acao = 'casa' then
+    select * into c from casas where id = p_valor::integer for update;
+    if not found then raise exception 'Casa não existe.'; end if;
+    update vagas set morador = null, carro = null, desde = null where casa in (select id from casas where dono = a.id);
+    update casas set dono = null, comprada_em = null, aberta = false where dono = a.id;
+    update casas set dono = a.id, comprada_em = now(), aberta = false where id = c.id;
+    update moradores set casa_id = c.id where id = a.id;
+  elsif p_acao = 'tirar_casa' then
+    update casas set dono = null, comprada_em = null, aberta = false where dono = a.id;
+    update moradores set casa_id = null where id = a.id;
+  elsif p_acao = 'nivel' then
+    n := greatest(1, least(150, p_valor::integer));
+    update moradores set nivel = n, xp = xp_do_nivel(n) where id = a.id;
+  elsif p_acao = 'silenciar' then
+    n := greatest(1, least(43200, coalesce(nullif(p_valor, '')::integer, 60)));
+    update moradores set silenciado_ate = now() + make_interval(mins => n) where id = a.id;
+  elsif p_acao = 'dessilenciar' then
+    update moradores set silenciado_ate = null, strikes = 0 where id = a.id;
+  elsif p_acao = 'banir' then
+    update moradores set banido = true where id = a.id;
+  elsif p_acao = 'desbanir' then
+    update moradores set banido = false where id = a.id;
+  else raise exception 'Ação desconhecida.'; end if;
+  return json_build_object('ok', true, 'id', a.id, 'nome', a.nome);
+end $$;
+
+
+-- ===================== ETAPA 45: comércios dos jogadores (Lanchonete e Loja de Roupas) =====================
+-- O jogador compra o ponto, compra mercadoria no fornecedor, escolhe o preço e recolhe o caixa.
+-- Os bonecos da cidade compram sozinhos (conta feita pelo tempo que passou, quando alguém abre a loja).
+-- Conta de luz e água semanal: sai do caixa (se faltar, do bolso do dono). Esse dinheiro some do jogo.
+create table if not exists public.comercios (
+  id integer primary key,
+  tipo text not null,                    -- lanchonete | butique
+  preco_ponto integer not null,
+  nivel_min integer not null,
+  despesa integer not null,              -- conta de luz e água por semana
+  dono uuid references public.moradores(id) on delete set null,
+  nome text,
+  caixa integer not null default 0,
+  vendas bigint not null default 0,
+  atrasos integer not null default 0,
+  atualizado timestamptz not null default now(),
+  pago_ate timestamptz,
+  comprado_em timestamptz
+);
+create table if not exists public.comercio_catalogo (
+  tipo text not null, item text not null, nome text not null,
+  custo integer not null, ref integer not null, pmin integer not null, pmax integer not null,
+  taxa numeric not null,                 -- vendas por hora para os bonecos, no preço de referência
+  fome integer not null default 0, sede integer not null default 0, roupa integer, maxq integer not null,
+  primary key (tipo, item)
+);
+create table if not exists public.comercio_itens (
+  comercio integer not null references public.comercios(id) on delete cascade,
+  item text not null, qtd integer not null default 0, preco integer not null, sobra numeric not null default 0,
+  primary key (comercio, item)
+);
+alter table public.comercios enable row level security;
+alter table public.comercio_catalogo enable row level security;
+alter table public.comercio_itens enable row level security;
+revoke all on public.comercios, public.comercio_catalogo, public.comercio_itens from anon, authenticated;
+
+insert into public.comercios(id, tipo, preco_ponto, nivel_min, despesa) values
+  (1, 'lanchonete', 300000, 20, 8000), (2, 'butique', 350000, 25, 10000)
+on conflict (id) do update set tipo = excluded.tipo, preco_ponto = excluded.preco_ponto, nivel_min = excluded.nivel_min, despesa = excluded.despesa;
+
+insert into public.comercio_catalogo(tipo, item, nome, custo, ref, pmin, pmax, taxa, fome, sede, roupa, maxq) values
+  ('lanchonete','burger','Hambúrguer da casa', 8, 20, 12, 40, 6, 45, 0, null, 300),
+  ('lanchonete','suco','Suco natural', 3, 8, 5, 16, 6, 0, 45, null, 300),
+  ('lanchonete','combo','Combo X-Tudo', 14, 32, 20, 60, 3, 70, 30, null, 300),
+  ('butique','r24','Jaqueta universitária', 400, 1200, 600, 4000, .1, 0, 0, 24, 40),
+  ('butique','r25','Camisa anos 70', 400, 1200, 600, 4000, .1, 0, 0, 25, 40),
+  ('butique','r26','Kimono florido', 400, 1200, 600, 4000, .1, 0, 0, 26, 40),
+  ('butique','r27','Poncho gaúcho', 400, 1200, 600, 4000, .1, 0, 0, 27, 40),
+  ('butique','r28','Camisa com suspensório', 400, 1200, 600, 4000, .1, 0, 0, 28, 40),
+  ('butique','r29','Jaqueta bomber', 400, 1200, 600, 4000, .1, 0, 0, 29, 40)
+on conflict (tipo, item) do update set nome = excluded.nome, custo = excluded.custo, ref = excluded.ref, pmin = excluded.pmin, pmax = excluded.pmax,
+  taxa = excluded.taxa, fome = excluded.fome, sede = excluded.sede, roupa = excluded.roupa, maxq = excluded.maxq;
+delete from public.comercio_catalogo where tipo = 'butique' and item not in ('r24','r25','r26','r27','r28','r29');
+
+-- coleção da semana na loja de roupas: 2 modelos por semana (o fornecedor só vende esses)
+create or replace function public._colecao(p_t timestamptz default now()) returns text[]
+language sql stable as $$
+  select array(select 'r' || (24 + ((floor(extract(epoch from p_t) / 604800)::integer * 2 + k) % 6)) from generate_series(0, 1) k)
+$$;
+grant execute on function public.admin_acao(text, text, text) to authenticated;
+
+-- quem já passou do XP do nível 50 sobe conforme o XP que tem (sem prêmio em dinheiro pelos níveis pulados)
+update public.moradores set nivel = public.nivel_de(xp) where public.nivel_de(xp) > nivel;
