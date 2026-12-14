@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<!-- VERSAO_JOGO='v20261214a' -->
+<!-- VERSAO_JOGO='v20261214b' -->
 <meta charset="utf-8">
 <script>window.__erroCarga=0;try{addEventListener("error",function(e){var t=e&&e.target;if(t&&t.tagName==="SCRIPT"||e&&e.message)window.__erroCarga=1},true)}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -30,7 +30,14 @@
 @keyframes fgPulse{to{transform:scale(1.07)}}@keyframes fbPulse{50%{transform:scale(1.04)}}
 .moedaV{position:fixed;left:0;top:0;z-index:96;font-size:22px;pointer-events:none;margin:-11px 0 0 -11px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 #money.pula{animation:dinPula .3s ease-out}#money.subindo{color:#d9ff7a;text-shadow:0 0 10px rgba(157,255,122,.9)}@keyframes dinPula{40%{transform:scale(1.22)}}
-.lvl{position:relative}.lvl i b{background:linear-gradient(90deg,#ffb020,#ffe066);box-shadow:0 0 6px rgba(255,210,63,.8);transition:width .6s cubic-bezier(.3,1.4,.5,1)}
+.lvl{position:relative}
+.lvl[data-t="1"] #lvlTxt{color:#ffc08a}.lvl[data-t="2"] #lvlTxt{color:#eef3f9;text-shadow:0 0 4px rgba(220,230,245,.6)}.lvl[data-t="3"] #lvlTxt{color:#ffe066;text-shadow:0 0 6px #ffc400}
+.lvl[data-t="4"] #lvlTxt{color:#7dffbf;text-shadow:0 0 6px #2bff8a}.lvl[data-t="5"] #lvlTxt{color:#a8f4ff;text-shadow:0 0 7px #4fe3ff}.lvl[data-t="6"] #lvlTxt{color:#ecc4ff;text-shadow:0 0 8px #c77dff}
+.lvl[data-t="5"],.lvl[data-t="6"]{box-shadow:0 0 10px rgba(120,220,255,.35)}.lvl[data-t="6"]{box-shadow:0 0 12px rgba(199,125,255,.45)}
+.lvl[data-t="7"]{background:linear-gradient(180deg,#5a1200,#2a0800)!important;border-color:#ff9a1f!important;animation:nivFogo 1.1s ease-in-out infinite alternate}
+.lvl[data-t="7"] #lvlTxt{background:linear-gradient(0deg,#ff5a00,#ffd23f 60%,#fff6c2);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;filter:drop-shadow(0 0 3px #ff6a00)}
+@keyframes nivFogo{from{box-shadow:0 0 8px #ff6a00,0 -2px 12px rgba(255,140,0,.5)}to{box-shadow:0 0 16px #ff3d00,0 -6px 20px rgba(255,200,60,.65)}}
+.lvl[data-t="7"] i b{background:linear-gradient(90deg,#ff3d00,#ffd23f)!important}.lvl i b{background:linear-gradient(90deg,#ffb020,#ffe066);box-shadow:0 0 6px rgba(255,210,63,.8);transition:width .6s cubic-bezier(.3,1.4,.5,1)}
 #lvl.xpUp{animation:xpUp .6s ease-out}@keyframes xpUp{30%{transform:scale(1.15);box-shadow:0 0 14px rgba(255,210,63,.9)}}
 body.jogando .lvl i{position:absolute;left:5px;right:5px;bottom:2px;width:auto!important;height:4px}body.jogando .lvl{padding-bottom:7px!important}
 </style>
@@ -1063,6 +1070,6 @@ window.CIDADE_CONFIG = {
 };
 </script>
 
-<script>(function(){var f=0;function vai(){if(f)return;f=1;["libs/supabase-2.118.0.js","a/9c353acd8dcba7b1.js"].forEach(function(u){var e=document.createElement("script");e.src=u;e.async=false;e.onerror=function(){window.__erroCarga=1};document.body.appendChild(e)})}try{requestAnimationFrame(function(){setTimeout(vai,30)})}catch(e){}setTimeout(vai,400)})()</script>
+<script>(function(){var f=0;function vai(){if(f)return;f=1;["libs/supabase-2.118.0.js","a/3f063571665fb587.js"].forEach(function(u){var e=document.createElement("script");e.src=u;e.async=false;e.onerror=function(){window.__erroCarga=1};document.body.appendChild(e)})}try{requestAnimationFrame(function(){setTimeout(vai,30)})}catch(e){}setTimeout(vai,400)})()</script>
 </body>
 </html>
