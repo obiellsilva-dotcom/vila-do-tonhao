@@ -29,7 +29,14 @@
 @keyframes fgPulse{to{transform:scale(1.07)}}@keyframes fbPulse{50%{transform:scale(1.04)}}
 .moedaV{position:fixed;left:0;top:0;z-index:96;font-size:22px;pointer-events:none;margin:-11px 0 0 -11px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 #money.pula{animation:dinPula .3s ease-out}#money.subindo{color:#d9ff7a;text-shadow:0 0 10px rgba(157,255,122,.9)}@keyframes dinPula{40%{transform:scale(1.22)}}
-.lvl{position:relative}.lvl i b{background:linear-gradient(90deg,#ffb020,#ffe066);box-shadow:0 0 6px rgba(255,210,63,.8);transition:width .6s cubic-bezier(.3,1.4,.5,1)}
+.lvl{position:relative}
+.lvl[data-t="1"] #lvlTxt{color:#ffc08a}.lvl[data-t="2"] #lvlTxt{color:#eef3f9;text-shadow:0 0 4px rgba(220,230,245,.6)}.lvl[data-t="3"] #lvlTxt{color:#ffe066;text-shadow:0 0 6px #ffc400}
+.lvl[data-t="4"] #lvlTxt{color:#7dffbf;text-shadow:0 0 6px #2bff8a}.lvl[data-t="5"] #lvlTxt{color:#a8f4ff;text-shadow:0 0 7px #4fe3ff}.lvl[data-t="6"] #lvlTxt{color:#ecc4ff;text-shadow:0 0 8px #c77dff}
+.lvl[data-t="5"],.lvl[data-t="6"]{box-shadow:0 0 10px rgba(120,220,255,.35)}.lvl[data-t="6"]{box-shadow:0 0 12px rgba(199,125,255,.45)}
+.lvl[data-t="7"]{background:linear-gradient(180deg,#5a1200,#2a0800)!important;border-color:#ff9a1f!important;animation:nivFogo 1.1s ease-in-out infinite alternate}
+.lvl[data-t="7"] #lvlTxt{background:linear-gradient(0deg,#ff5a00,#ffd23f 60%,#fff6c2);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;filter:drop-shadow(0 0 3px #ff6a00)}
+@keyframes nivFogo{from{box-shadow:0 0 8px #ff6a00,0 -2px 12px rgba(255,140,0,.5)}to{box-shadow:0 0 16px #ff3d00,0 -6px 20px rgba(255,200,60,.65)}}
+.lvl[data-t="7"] i b{background:linear-gradient(90deg,#ff3d00,#ffd23f)!important}.lvl i b{background:linear-gradient(90deg,#ffb020,#ffe066);box-shadow:0 0 6px rgba(255,210,63,.8);transition:width .6s cubic-bezier(.3,1.4,.5,1)}
 #lvl.xpUp{animation:xpUp .6s ease-out}@keyframes xpUp{30%{transform:scale(1.15);box-shadow:0 0 14px rgba(255,210,63,.9)}}
 body.jogando .lvl i{position:absolute;left:5px;right:5px;bottom:2px;width:auto!important;height:4px}body.jogando .lvl{padding-bottom:7px!important}
 </style>
@@ -4948,7 +4955,31 @@ function nomeVip(c,x,y,text){const w=c.measureText(text).width;
  c.fillStyle='#e8fbff';c.fillText(text,x,y);
  const t=(now*.5)%1.6;if(t<1){c.save();c.beginPath();rr(c,x-w/2-6,y-7.5,w+12,10,5);c.clip();const sx=x-w/2-6+t*(w+12),g=c.createLinearGradient(sx-5,0,sx+5,0);g.addColorStop(0,'rgba(160,230,255,0)');g.addColorStop(.5,'rgba(255,255,255,.85)');g.addColorStop(1,'rgba(160,230,255,0)');c.globalCompositeOperation='lighter';c.fillStyle=g;c.beginPath();c.moveTo(sx-3,y-7.5);c.lineTo(sx+5,y-7.5);c.lineTo(sx+3,y+2.5);c.lineTo(sx-5,y+2.5);c.fill();c.restore()}
  for(const sx of [-1,1])crGema(c,x+sx*(w/2+3.5),y-2.5,1.6,'#5fe3ff',(Math.sin(now*4+sx)+1)/2)}
-function nameTag(c,x,y,text,mine,online,vip){c.font='600 7px Fredoka, sans-serif';c.textAlign='center';c.lineWidth=2.4;c.strokeStyle='rgba(30,15,20,.85)';if(vip){nomeVip(c,x,y,text);c.textAlign='left';return}c.strokeText(text,x,y);if(false){}else{c.fillStyle=mine?'#ffc94a':online?'#9fe3ff':'#fff';c.fillText(text,x,y)}c.textAlign='left'}
+// ===== NÍVEL COM COR POR FAIXA: cada faixa tem cor, brilho e ícone; o 150 pega fogo =====
+const NIV_T=[{a:1,c:'#ffffff',f:'#3a3440',b:'#8a8090',i:'⭐',n:'Novato'},{a:10,c:'#ffc08a',f:'#6b3412',b:'#e0915a',i:'⭐',n:'Bronze'},{a:25,c:'#f2f6fb',f:'#3e4856',b:'#c7d2de',i:'⭐',n:'Prata'},
+ {a:50,c:'#ffe066',f:'#6e4600',b:'#ffc400',i:'🌟',n:'Ouro',g:'#ffc400'},{a:75,c:'#7dffbf',f:'#0b5232',b:'#2bff8a',i:'🌟',n:'Esmeralda',g:'#2bff8a'},{a:100,c:'#a8f4ff',f:'#0c4a66',b:'#4fe3ff',i:'💎',n:'Diamante',g:'#4fe3ff'},
+ {a:125,c:'#ecc4ff',f:'#4a1670',b:'#c77dff',i:'💎',n:'Lendário',g:'#c77dff'},{a:150,c:'#fff6c2',f:'#8f1a00',b:'#ff9a1f',i:'🔥',n:'Épico',g:'#ff6a00',fogo:1}];
+function nivT(n){n=n|0;let t=0;for(let i=0;i<NIV_T.length;i++)if(n>=NIV_T[i].a)t=i;return t}
+function nivIco(n){return NIV_T[nivT(n)].i}
+// selo do nível (pílula) começando em x0; devolve a largura
+function nivSelo(c,x0,y,n,med){const T=NIV_T[nivT(n)],tx=String(n|0);c.save();c.font='700 6.2px Fredoka, sans-serif';const w=c.measureText(tx).width+10.4,h=7.6,yy=y-5.9;if(med)return c.restore(),w;
+ if(T.fogo){const ch=(fx,base,hh,ww,k)=>{c.beginPath();c.moveTo(fx-ww,base);c.quadraticCurveTo(fx-ww*1.1,base-hh*.55,fx+Math.sin(now*9+k)*ww*.5,base-hh);c.quadraticCurveTo(fx+ww*1.1,base-hh*.55,fx+ww,base);c.closePath();c.fill()};
+  for(let i=0;i<6;i++){const fx=x0+2+i*(w-4)/5,k=i*1.9,hh=5.5+Math.sin(now*11+k)*1.6+(i%2)*1.4,ww=1.9;c.fillStyle='rgba(230,40,0,.85)';ch(fx,yy+2.5,hh+1.6,ww+.5,k);c.fillStyle='rgba(255,140,0,.95)';ch(fx,yy+2.5,hh,ww,k+1);c.fillStyle='rgba(255,230,110,.95)';ch(fx,yy+2.5,hh*.55,ww*.55,k+2)}
+  for(let i=0;i<4;i++){const kk=(now*1.1+i*.25)%1;c.fillStyle=`rgba(255,${160+kk*60|0},40,${(1-kk)*.9})`;c.beginPath();c.arc(x0+3+((i*7.3)%(w-6))+Math.sin(now*5+i)*1.2,yy-4-kk*8,.55,0,7);c.fill()}}
+ if(T.g){c.shadowColor=T.g;c.shadowBlur=T.fogo?7+Math.sin(now*9)*3:4}
+ const g=c.createLinearGradient(0,yy,0,yy+h);if(T.fogo){g.addColorStop(0,'#ffcf3a');g.addColorStop(.5,'#ff6a00');g.addColorStop(1,'#b31a00')}else{g.addColorStop(0,shade(T.f,18));g.addColorStop(1,T.f)}
+ c.fillStyle=g;rr(c,x0,yy,w,h,h/2);c.fill();c.shadowBlur=0;c.lineWidth=.7;c.strokeStyle=T.b;rr(c,x0,yy,w,h,h/2);c.stroke();
+ if(nivT(n)>=3){c.fillStyle='rgba(255,255,255,.28)';rr(c,x0+1.2,yy+.8,w-2.4,2.1,1);c.fill()}
+ {const ix=x0+3.9,iy=yy+h/2,t=nivT(n);c.lineJoin='round';c.lineWidth=.45;c.strokeStyle='rgba(30,10,10,.85)';c.beginPath();
+  if(t>=7){const fl=1+Math.sin(now*14)*.08;c.moveTo(ix,iy+2.4);c.bezierCurveTo(ix-2.6,iy+2.2,ix-2.4,iy-.6,ix-.6,iy-3.2*fl);c.bezierCurveTo(ix-.4,iy-1.6,ix+.4,iy-1.2,ix+.8,iy-2.2*fl);c.bezierCurveTo(ix+2.8,iy,ix+2.4,iy+2.2,ix,iy+2.4);const gf=c.createLinearGradient(0,iy-3,0,iy+2.4);gf.addColorStop(0,'#fff3a0');gf.addColorStop(.5,'#ffb020');gf.addColorStop(1,'#ff4a00');c.fillStyle=gf}
+  else if(t>=5){c.moveTo(ix-2.4,iy-.9);c.lineTo(ix-1.3,iy-2.3);c.lineTo(ix+1.3,iy-2.3);c.lineTo(ix+2.4,iy-.9);c.lineTo(ix,iy+2.5);c.closePath();c.fillStyle=t===5?'#7fe9ff':'#e0a6ff'}
+  else{for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?1.15:2.7;c.lineTo(ix+Math.cos(a)*r,iy+.2+Math.sin(a)*r)}c.closePath();c.fillStyle=['#ffd23f','#f39a5a','#eef3f9','#ffe066','#7dffbf'][t]}
+  c.fill();c.stroke();if(t>=5&&t<7){c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=.3;c.beginPath();c.moveTo(ix-2.3,iy-.9);c.lineTo(ix+2.3,iy-.9);c.moveTo(ix-.5,iy-2.2);c.lineTo(ix,iy+2.2);c.stroke()}}
+ c.textAlign='left';c.font='700 6.2px Fredoka, sans-serif';c.lineWidth=1.6;c.strokeStyle='rgba(20,8,10,.8)';c.strokeText(tx,x0+7.2,y);c.fillStyle=T.c;c.fillText(tx,x0+7.2,y);c.restore();return w}
+function nomeLarg(c,text,nv){c.font='600 7px Fredoka, sans-serif';return c.measureText(text).width+(nv?nivSelo(c,0,0,nv,1)+2:0)}
+function nameTag(c,x,y,text,mine,online,vip,nv){if(nv){const ws=nivSelo(c,0,0,nv,1);c.font='600 7px Fredoka, sans-serif';const wn=c.measureText(text).width,x0=x-(ws+2+wn)/2;nivSelo(c,x0,y,nv);x=x0+ws+2+wn/2}
+ nameTag0(c,x,y,text,mine,online,vip)}
+function nameTag0(c,x,y,text,mine,online,vip){c.font='600 7px Fredoka, sans-serif';c.textAlign='center';c.lineWidth=2.4;c.strokeStyle='rgba(30,15,20,.85)';if(vip){nomeVip(c,x,y,text);c.textAlign='left';return}c.strokeText(text,x,y);if(false){}else{c.fillStyle=mine?'#ffc94a':online?'#9fe3ff':'#fff';c.fillText(text,x,y)}c.textAlign='left'}
 const vipP=p=>!!(p&&p.vip_ate&&Date.parse(p.vip_ate)>Date.now());
 const vipId=id=>id&&eu&&id===eu.id?vipP(eu):vipP(others.get(id)||perfis.get(id));
 const headTop=r=>r.y-(r.sit?39:46)*PS*(r.belly?1.03:1)-(estilo('chapeu',r.v)==='cartola'?9*PS:0);
@@ -5753,7 +5784,7 @@ function drawCena(){
  if(cam.z>=.9)for(const b of houses){if(b.off)continue;const hx=T(b.x+b.w/2);if(!vis(hx,T(b.y+b.h)))continue;const info=casasInfo.get(b.n);
   bbSet(ctx,hx,T(b.y+b.h));if(info&&info.dono){if(info.nome)nameTag(ctx,hx,T(b.y+b.h)-b.h*TILE*WK-4,'🏠 '+info.nome,eu&&info.dono===eu.id,true)}
   else if(eu){const px=T(b.front[0])+22,py=T(b.y+b.h)-18;ctx.fillStyle='#6d4426';ctx.fillRect(px+13,py+8,2,9);ctx.fillStyle='#c0392b';rr(ctx,px,py,28,9,2);ctx.fill();ctx.fillStyle='#fff';ctx.font='700 5.5px Fredoka, sans-serif';ctx.textAlign='center';ctx.fillText('VENDE-SE',px+14,py+6.4);ctx.textAlign='left'}}
- for(const p of plist){if(!vis(p.x,p.y))continue;bbSet(ctx,p.x,p.y);const top=p.y-(carOf(p)?(p.sit?0:26):(p.sit?39:46)*PS*(SALA_ON?SALA_ESC:1))-3-((p===eu?eu.deitado:p.deitado)?-10:0);const vp=p.vip_ate&&Date.parse(p.vip_ate)>Date.now(),lb='⭐'+(p.nivel||1)+' '+p.nome,noCar=!!carOf(p);if(p.foto&&!noCar){ctx.font='600 7px Fredoka, sans-serif';fotoMini(ctx,p.foto,p.x-ctx.measureText(lb).width/2-7,top-2.4,5.2,vp)}if(!noCar)nameTag(ctx,p.x,top,lb,p===eu,true,vp);const tO=!noCar&&p.titulo&&TITULOS[p.titulo]?(vp?9:8):0;if(tO)tituloTag(ctx,p.x,top-(vp?8.6:7.2),p.titulo);const ehP=!noCar&&PREF_ID&&p.id===PREF_ID,ehA=!noCar&&ehAdm(p.id);{let yy=top-tO-(ehA?24:12)-(ehP?13:0);if(vp&&!noCar){coroaVip(ctx,p.x,yy+2);yy-=12}if(!noCar&&!ehP&&TOP_ID&&p.id===TOP_ID)trofeuTop(ctx,p.x,yy+1)}if(ehA)tagAdm(ctx,p.x,top-tO-12);if(ehP)trofeu(ctx,p.x,top-tO-(ehA?24:13));{const rs=p.rastro==='natal'?'natal':(vp&&p.rastro!=='nenhum')?'vip':null;if(rs==='vip'){if(p.moving&&!p.driving&&(!p._pg||Math.hypot(p.x-p._pg[0],p.y-p._pg[1])>9)){p._pg=[p.x,p.y];p._pl=!p._pl;brilhos.push({x:p.x+(p._pl?-2.5:2.5),y:p.y,t:now,k:'vip'})}}else if(rs&&(p.moving||p.driving)&&Math.random()<.5)brilhos.push({x:p.x+rand(-5,5),y:p.y-rand(0,8),t:now,k:rs})}if(p.bub&&p.bub.until>now)bubble(ctx,p.x,top-tO-(ehP||ehA?(ehP&&ehA?36:24):8)-(vp&&!noCar?17:0),p.bub.t,vp&&!noCar)}
+ for(const p of plist){if(!vis(p.x,p.y))continue;bbSet(ctx,p.x,p.y);const top=p.y-(carOf(p)?(p.sit?0:26):(p.sit?39:46)*PS*(SALA_ON?SALA_ESC:1))-3-((p===eu?eu.deitado:p.deitado)?-10:0);const vp=p.vip_ate&&Date.parse(p.vip_ate)>Date.now(),lb=p.nome,nvP=p.nivel||1,noCar=!!carOf(p);if(p.foto&&!noCar){fotoMini(ctx,p.foto,p.x-nomeLarg(ctx,lb,nvP)/2-7,top-2.4,5.2,vp)}if(!noCar)nameTag(ctx,p.x,top,lb,p===eu,true,vp,nvP);const tO=!noCar&&p.titulo&&TITULOS[p.titulo]?(vp?9:8):0;if(tO)tituloTag(ctx,p.x,top-(vp?8.6:7.2),p.titulo);const ehP=!noCar&&PREF_ID&&p.id===PREF_ID,ehA=!noCar&&ehAdm(p.id);{let yy=top-tO-(ehA?24:12)-(ehP?13:0);if(vp&&!noCar){coroaVip(ctx,p.x,yy+2);yy-=12}if(!noCar&&!ehP&&TOP_ID&&p.id===TOP_ID)trofeuTop(ctx,p.x,yy+1)}if(ehA)tagAdm(ctx,p.x,top-tO-12);if(ehP)trofeu(ctx,p.x,top-tO-(ehA?24:13));{const rs=p.rastro==='natal'?'natal':(vp&&p.rastro!=='nenhum')?'vip':null;if(rs==='vip'){if(p.moving&&!p.driving&&(!p._pg||Math.hypot(p.x-p._pg[0],p.y-p._pg[1])>9)){p._pg=[p.x,p.y];p._pl=!p._pl;brilhos.push({x:p.x+(p._pl?-2.5:2.5),y:p.y,t:now,k:'vip'})}}else if(rs&&(p.moving||p.driving)&&Math.random()<.5)brilhos.push({x:p.x+rand(-5,5),y:p.y-rand(0,8),t:now,k:rs})}if(p.bub&&p.bub.until>now)bubble(ctx,p.x,top-tO-(ehP||ehA?(ehP&&ehA?36:24):8)-(vp&&!noCar?17:0),p.bub.t,vp&&!noCar)}
  if(cam.z>=1.3)for(const v of VAGAS){const i=vagasInfo.get(v.id);if(i&&i.ativo&&i.nome&&vis(v.x,v.y)&&!(eu&&i.morador===eu.id&&eu.driving)){bbSet(ctx,v.x,v.y);nameTag(ctx,v.x,v.y-26,'🅿️ '+i.nome,eu&&i.morador===eu.id,true)}}
  setWorld(ctx);
  if(trabalho&&trabalho.ronda&&trabalho.ronda.i<4){const p=trabalho.ronda.pts[trabalho.ronda.i],k=(now*1.5)%1;
@@ -5799,7 +5830,7 @@ const SEG_EU=new Map();
 /* Leve para o banco: "eu sigo?" é uma consulta de 1 linha (guardada), e os números de seguidores ficam guardados 60 s. */
 function carregaSeg(r){if(!ONLINE||!r||!r.isPlayer)return;if(r!==eu&&r.remote&&eu&&!SEG_EU.has(r.id)){SEG_EU.set(r.id,undefined);sb.from('seguidores').select('seguido').eq('seguidor',eu.id).eq('seguido',r.id).limit(1).then(({data,error})=>{if(error){SEG_EU.delete(r.id);return}SEG_EU.set(r.id,!!(data&&data.length));if(selected===r)refreshCard()},()=>SEG_EU.delete(r.id))}
  const sc=segC.get(r.id);if(sc&&sc.t&&Date.now()-sc.t<60000)return;Promise.all([sb.from('seguidores').select('*',{count:'exact',head:true}).eq('seguido',r.id),sb.from('seguidores').select('*',{count:'exact',head:true}).eq('seguidor',r.id)]).then(([a,b])=>{segC.set(r.id,{a:a.count||0,b:b.count||0,t:Date.now()});if(selected===r)refreshCard()}).catch(()=>{})}
-function moneyOf(r){if(r===eu)return`⭐ Nível ${eu.nivel} · 💰 ${money(eu.dinheiro)}`+(eu.casa_id?' · 🏠 '+eu.casa_id:'')+(eu.carros.length?' · 🚗 '+eu.carros.length:'')+segTxt(eu);if(r.isPlayer)return`⭐ Nível ${r.nivel||1}`+(r.casa_id?' · 🏠 dono(a) da casa '+r.casa_id:' · 🌐 online')+segTxt(r);if(r===tonhao)return'Caixa de hoje: '+money(caixa);if(r.tipo==='juvenal')return'📒 Deve no fiado: '+money(r.fiado);if(r.tipo==='rodrigo')return'💼 Gerente do banco. Não bebe em serviço.';return'💸 Gastou hoje no bar: '+money(r.spent)}
+function moneyOf(r){if(r===eu)return`${nivIco(eu.nivel)} Nível ${eu.nivel} · 💰 ${money(eu.dinheiro)}`+(eu.casa_id?' · 🏠 '+eu.casa_id:'')+(eu.carros.length?' · 🚗 '+eu.carros.length:'')+segTxt(eu);if(r.isPlayer)return`⭐ Nível ${r.nivel||1}`+(r.casa_id?' · 🏠 dono(a) da casa '+r.casa_id:' · 🌐 online')+segTxt(r);if(r===tonhao)return'Caixa de hoje: '+money(caixa);if(r.tipo==='juvenal')return'📒 Deve no fiado: '+money(r.fiado);if(r.tipo==='rodrigo')return'💼 Gerente do banco. Não bebe em serviço.';return'💸 Gastou hoje no bar: '+money(r.spent)}
 function drawAvatar(cv2,r,s){const c=cv2.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv2.width,cv2.height);
  if(r===tonhao)drawPerson(c,cv2.width/2,cv2.height-8,r.v,{s:s*.9,belly:true,regata:true,apron:true,palito:true});else drawPerson(c,cv2.width/2,cv2.height-8,r.v,{s,suit:r.suit,belly:r.belly,beer:r.place==='bar'})}
 function openCard(r){closePlace();selected=r;$('card').classList.remove('hidden');$('cardName').textContent=r.nome+(r===eu?' (você)':'');{const f=$('cardFoto');if(r.foto){f.src=r.foto;f.classList.remove('hidden')}else f.classList.add('hidden')}drawAvatar($('cardAv'),r,1.65);refreshCard();carregaSeg(r)}
@@ -6531,14 +6562,18 @@ async function celAvisos(){if(!eu)return;try{const r=await api.naoLidas();if(!r)
 setInterval(()=>{if(eu&&!document.hidden)celAvisos()},25000);
 
 /* ----- novidades da atualização: aparece 1 vez para cada pessoa ----- */
-const NOVID='v20261203a'; // polícia nova: ponto, viaturas, ocorrências, patentes
+const NOVID='v20261214a'; // nível máximo 150 + cores por faixa
 const novEmo=(g,t,a,b)=>{g.textAlign='center';g.font='70px sans-serif';g.fillText(a,110,128+Math.sin(t*2.2)*6);if(b){g.font='44px sans-serif';const L=b.split(' ');g.fillText(L[Math.floor(t/1.1)%L.length],220,122+Math.cos(t*2)*5)}};
 const NOV_VID='novidades/';
+// selo do nível grande, centralizado (mesmo desenho do nome na cidade)
+const novSelo=(g,n,cx,cy,k)=>{g.save();g.translate(cx,cy);g.scale(k,k);const w=nivSelo(g,0,0,n,1);nivSelo(g,-w/2,2.6,n);g.restore()};
 const NOV_SLIDES=[
- {t:'🚓 Polícia nova',v:'v20261203a/policia',x:'Policial agora <b>bate o ponto</b>: escolha a <b>unidade</b> e a <b>viatura</b>. Viaturas novas: <b>Spin</b> da Radiopatrulha, <b>Força Tática</b>, <b>BAEP</b> e <b>ROTA</b>, com <b>giroflex vermelho e azul</b> de verdade (modo Duplo e Rápido), pneus girando e faróis acesos.'},
- {t:'📻 Ocorrências pelo rádio',x:'O COPOM chama no rádio: <b>som alto</b>, <b>briga</b>, <b>furto</b>, <b>atitude suspeita</b>, <b>assalto</b> e <b>carro em fuga</b>! Siga a seta, resolva com os <b>mini jogos</b> (abordagem, revista, algemas) e leve o preso na viatura até a <b>delegacia</b>.',d:(g,t)=>novEmo(g,t,'📻','🟢 🟡 🔴')},
- {t:'🎖️ Patentes e unidades',x:'Cada ocorrência conta para a sua <b>patente</b>: Soldado, Cabo, 3º Sargento, Subtenente, Tenente e <b>Capitão</b>. Libera a <b>Força Tática</b> no Cabo, a <b>BAEP</b> no 3º Sargento e a <b>ROTA</b> no Tenente, cada uma com o seu <b>uniforme</b> e a <b>boina preta</b>.',d:(g,t)=>novEmo(g,t,'🎖️','⭐ 🛡️ ⚡ 🦅')},
- {t:'💰 Polícia paga melhor',x:'Salário maior, <b>ronda de R$ 150</b> a cada 1 min e meio e as <b>ocorrências pagam bem mais</b> (quanto mais grave, mais paga). Cada patente dá <b>+5%</b>.',d:(g,t)=>novEmo(g,t,'💰','🚓 💵 ✅')}
+ {t:'🔥 Nível máximo agora é 150!',x:'O limite subiu de <b>50</b> para <b>150</b>! Quem já tinha XP guardado <b>subiu na hora</b>: olha o seu nível lá em cima. Cada nível novo continua dando <b>prêmio em dinheiro</b>.',
+  d:(g,t)=>{novSelo(g,150,160,112+Math.sin(t*2)*3,6.2);g.textAlign='center';g.font='700 15px Fredoka, sans-serif';g.fillStyle='#ffd23f';g.fillText('NÍVEL ÉPICO',160,178)}},
+ {t:'🎨 Cada nível tem a sua cor',x:'<b>Bronze</b> no 10, <b>Prata</b> no 25, <b>Ouro</b> no 50, <b>Esmeralda</b> no 75, <b>Diamante</b> no 100, <b>Lendário</b> no 125 e o <b>Épico</b> no 150, com <b>fogo de verdade</b> em cima do seu nome! A cor aparece para toda a cidade ver.',
+  d:(g,t)=>{const L=[5,10,25,50,75,100,125,150];L.forEach((n,i)=>{const col=i%2,lin=i>>1,on=Math.floor(t*1.6)%8===i;novSelo(g,n,col?232:88,34+lin*44+(on?-3:0),on?3.3:2.9)})}},
+ {t:'🏆 Conquistas novas',x:'No seu perfil agora tem as conquistas <b>💎 Nível 100</b> e <b>🌟 Nível 150</b>. Quem vai ser o primeiro da Vila a pegar fogo? 🔥',d:(g,t)=>novEmo(g,t,'🏆','💎 🌟 🔥')},
+ {t:'👕 Personagens caprichados',x:'As roupas ganharam <b>dobras de tecido</b>, a calça tem <b>costura e joelho</b> (o jeans tem até pesponto) e as <b>mãos</b> ficaram arredondadas.',d:(g,t)=>novEmo(g,t,'👕','👖 ✋ ✨')}
 ];
 
 /* ===== Agradecimento aos testadores + título Pioneiro (até 31/12/2026). Aparece 1 vez depois das novidades; depois fica o botão 🎉 no canto ===== */
@@ -6630,7 +6665,7 @@ function refreshHud(){
  if(!eu)return;
  {const v=eu.dinheiro||0;dinHud(v);const pp=$('peixeP');if(pp){pp.textContent='🐟 '+(eu.peixes||0);pp.classList.toggle('hidden',!eu.peixes)}}
  const b=LV.base(eu.nivel),nx=LV.base(Math.min(eu.nivel+1,NIVEL_MAX));
- $('lvlTxt').textContent=`⭐ Nv ${eu.nivel}`;$('lvlBar').style.width=(eu.nivel>=NIVEL_MAX?100:Math.max(4,Math.min(100,(eu.xp-b)/(nx-b)*100)))+'%';$('lvl').title=`${eu.xp-b} / ${nx-b} XP para o nível ${eu.nivel+1}`;if(XP_ULT!=null&&eu.xp>XP_ULT){const L=$('lvl');L.classList.remove('xpUp');void L.offsetWidth;L.classList.add('xpUp')}XP_ULT=eu.xp;
+ $('lvlTxt').textContent=`${nivIco(eu.nivel)} Nv ${eu.nivel}`;$('lvl').dataset.t=nivT(eu.nivel);$('lvlBar').style.width=(eu.nivel>=NIVEL_MAX?100:Math.max(4,Math.min(100,(eu.xp-b)/(nx-b)*100)))+'%';$('lvl').title=`${eu.xp-b} / ${nx-b} XP para o nível ${eu.nivel+1}`;if(XP_ULT!=null&&eu.xp>XP_ULT){const L=$('lvl');L.classList.remove('xpUp');void L.offsetWidth;L.classList.add('xpUp')}XP_ULT=eu.xp;
  const f=Math.max(0,Math.round(eu.fome));$('fomeP').textContent='🍗 '+f+'%';$('fomeP').classList.toggle('baixa',f<30);$('fomeP').classList.toggle('ok',f>=50);const sd=Math.max(0,Math.round(eu.sede??100));$('sedeP').textContent='💧 '+sd+'%';$('sedeP').classList.toggle('baixa',sd<30);$('sedeP').classList.toggle('ok',sd>=50);{const gp=$('gasP'),gc=carOf(eu),gv=Math.round(eu.gas??100);gp.classList.toggle('hidden',!gc||SERVICO(gc));gp.textContent='⛽ '+gv+'%';gp.classList.toggle('baixa',gv<20)}
  document.body.classList.toggle('faminto',f<15);
  {const no=ONLINE?(sala?others.size+1:0):1;$('irBtn').textContent=no>=3?'🟢 '+no+' online':'🏘️ '+(residents.length+no)+' na Vila'}$('salaPill').textContent=ONLINE?(sala?`🌐 Sala ${sala} · ${others.size+1} online`:'🌐 conectando…'):'🧪 Modo teste';
@@ -9144,7 +9179,7 @@ $('pfSalvar').onclick=()=>acao(async()=>{
 /* ----- perfil social: seguidores e fotos ----- */
 let soAlvo=null,soDados=null,soBlob=null,soPost=null;
 async function abrirSocial(r){if(!r)return;if(!ONLINE){toast('Perfil social só funciona online.');return}closeCard();closePlace();$('mPerfil').classList.add('hidden');
- soAlvo=r;const me=r===eu||r.id===eu.id;pintarFoto($('soFoto'),r.foto);$('soNome').textContent=(vipP(r)?'👑 ':'')+r.nome;$('soBio').textContent=bioOf(r)||(r.nivel?'⭐ Nível '+r.nivel:'');
+ soAlvo=r;const me=r===eu||r.id===eu.id;pintarFoto($('soFoto'),r.foto);$('soNome').textContent=(vipP(r)?'👑 ':'')+r.nome;$('soBio').textContent=bioOf(r)||(r.nivel?nivIco(r.nivel)+' Nível '+r.nivel+' · '+NIV_T[nivT(r.nivel)].n:'');
  $('soSeguir').classList.toggle('hidden',me);$('soPostar').classList.toggle('hidden',!me);$('soTrocaFoto').classList.toggle('hidden',!me);$('soFoto').style.cursor=me?'pointer':'';$('soFoto').onclick=me?()=>$('pfArquivo').click():null;$('soNovo').classList.add('hidden');$('soVer').classList.add('hidden');$('soGrade').classList.remove('hidden');
  $('soNums').textContent='⏳';$('soGrade').innerHTML='';$('mSocial').classList.remove('hidden');
  try{soDados=await api.social(r.id);pintaSocial()}catch(e){$('soNums').textContent='';toast(e.message)}}
@@ -9209,7 +9244,7 @@ function verPerfil(r){if(!r)return;const me=r===eu||(eu&&r.id===eu.id);if(me)r=e
 $('cardSocial').onclick=()=>{if(selected&&selected.isPlayer)verPerfil(selected)};
 
 /* ----- aviso de versão nova do site ----- */
-const VERSAO_JOGO='v20261214a';
+const VERSAO_JOGO='v20261214b';
 setInterval(()=>{if(location.protocol!=='https:')return;fetch('/?nv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t.includes("VERSAO_JOGO='v")&&!t.includes(VERSAO_JOGO))confirmar('🆕 Atualização!','Saiu uma versão nova da cidade. Recarregue para jogar com as novidades.',()=>location.reload())}).catch(()=>{})},180000);
 
 /* ----- menu lateral, empregos e boas-vindas ----- */
@@ -10002,7 +10037,7 @@ function openStory(r,semFoto){
  else drawPerson(g,540,1480,r.v,{s:15.5,suit:r.suit,belly:r.belly,beer:true,dir:1});
  g.font='700 92px Fredoka, sans-serif';const nm=r.nome.length>16?r.nome.slice(0,16)+'…':r.nome;g.lineWidth=14;g.strokeStyle='#1e0f14';g.strokeText(nm,540,1620);g.fillStyle='#fff';g.fillText(nm,540,1620);
  g.font='500 44px Fredoka, sans-serif';g.fillStyle='#ffe9c7';
- const line=r.isPlayer?`⭐ Nível ${r.nivel||1} · `+(r.casa_id?`dono(a) da casa ${r.casa_id} 🏠`:r===eu?`${money(eu.dinheiro)} no bolso 💰`:'morador(a) da cidade 🏠'):r===tonhao?'Caixa de hoje: '+money(caixa):r.tipo==='juvenal'?'Deve '+money(r.fiado)+' no fiado 📒':r.spent>0?'Já gastou '+money(r.spent)+' no Tonhão hoje 🍺':'Mora na casa '+houses[r.casa].n+' 🏠';
+ const line=r.isPlayer?`${nivIco(r.nivel||1)} Nível ${r.nivel||1} · `+(r.casa_id?`dono(a) da casa ${r.casa_id} 🏠`:r===eu?`${money(eu.dinheiro)} no bolso 💰`:'morador(a) da cidade 🏠'):r===tonhao?'Caixa de hoje: '+money(caixa):r.tipo==='juvenal'?'Deve '+money(r.fiado)+' no fiado 📒':r.spent>0?'Já gastou '+money(r.spent)+' no Tonhão hoje 🍺':'Mora na casa '+houses[r.casa].n+' 🏠';
  g.lineWidth=10;g.strokeStyle='rgba(30,15,20,.8)';g.strokeText(line,540,1700);g.fillText(line,540,1700);
  g.fillStyle='rgba(30,15,20,.75)';rr(g,120,1760,840,110,30);g.fill();g.fillStyle='#ffc94a';g.font='700 40px Fredoka, sans-serif';g.fillText('VEM MORAR NA CIDADE TAMBÉM 👇',540,1828);
  const fi=!semFoto&&r.foto&&fotoImg(r.foto);
